@@ -47,7 +47,7 @@ function perfil(b) {
         horas: clean(p.horas, 60), horario: lista(p.horario, 6), responsabilidades: lista(p.responsabilidades, 6), movilidad: clean(p.movilidad, 220),
         habilidades: lista(p.habilidades, 10), fuertes: lista(p.fuertes, 4), experiencia: clean(p.experiencia, 100), piden: lista(p.piden, 8, 100),
         estudios: clean(p.estudios, 60), idiomas: lista(p.idiomas, 5), sabe: clean(p.sabe, 400), idea: clean(p.idea, 300),
-        recursos: lista(p.recursos, 12, 100), red: clean(p.red, 100), redes: clean(p.redes, 100), riesgo: clean(p.riesgo, 100), prefiere: lista(p.prefiere, 3), obstaculos: lista(p.obstaculos, 3, 100),
+        recursos: lista(p.recursos, 12, 100), red: clean(p.red, 100), redes: clean(p.redes, 100), riesgo: clean(p.riesgo, 100), prefiere: lista(p.prefiere, 8), obstaculos: lista(p.obstaculos, 3, 100),
         fuertesHabitos: lista(p.fuertesHabitos, 4, 80), debilesHabitos: lista(p.debilesHabitos, 4, 80)
     };
 }

@@ -152,7 +152,7 @@
     add({ id: 'redes', sec: 'Lo que tienes a mano', tipo: 'uno', q: '¿Cómo usas las redes sociales?', ops: function () { return L(REDES); } });
     add({ id: 'riesgo', sec: 'Lo que tienes a mano', tipo: 'uno', q: '¿Cuánto estás dispuesto/a a invertir o arriesgar para ganar más?', ops: function () { return L(RIESGO); } });
     R.forEach(function (r, i) { add({ id: 'r' + i, sec: 'Cómo eres (sin respuestas buenas ni malas)', tipo: 'rasgo', dim: r[0], q: r[1], ops: r[2], idx: i }); });
-    add({ id: 'pref', sec: 'Lo que te frena', tipo: 'multi', q: '¿Con qué tipo de trabajo te sientes más cómodo/a? Elige hasta 2.', ops: function () { return PREF; }, max: 2 });
+    add({ id: 'pref', sec: 'Lo que te frena', tipo: 'multi', q: '¿Con qué tipo de trabajo te sientes más cómodo/a?', sub: 'Elige todo lo que te guste.', ops: function () { return PREF; }, max: 8 });
     add({ id: 'obst', sec: 'Lo que te frena', tipo: 'multi', q: '¿Qué es lo que más te frena hoy? Elige hasta 2.', ops: function () { return OBST; }, max: 2 });
     return p;
   })();
