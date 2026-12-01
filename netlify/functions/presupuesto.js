@@ -1,10 +1,9 @@
 // Presupuesto privado del dueño: inicio de sesión con Google (solo el correo del dueño) y datos guardados en Supabase.
-//   GET            → { supabaseUrl }
+//   GET            → { clientId }
 //   POST login     → verifica el token de Google; si es el dueño devuelve sesión + datos
 //   GET  (Bearer)  → { data, rev }
 //   POST guardar   → guarda { data, rev } (rechaza si otra pestaña guardó antes)
-// Variables de Netlify: SUPABASE_URL, SUPABASE_SERVICE_KEY.
-// Requiere el proveedor Google activado en Supabase → Authentication (igual que Superlivechat).
+// Variables de Netlify: GOOGLE_CLIENT_ID (cliente OAuth «Aplicación web» de Google, sin secreto), SUPABASE_URL, SUPABASE_SERVICE_KEY.
 const crypto = require('crypto');
 const { json, sb } = require('./_lib/rot-core');
 const DUENO = 'bonillapretiz@gmail.com';   // único correo con acceso
@@ -20,25 +19,24 @@ function leer(ev) {
     if (dado.length !== esperado.length || !crypto.timingSafeEqual(dado, esperado)) return null;
     try { const o = JSON.parse(Buffer.from(p, 'base64url').toString()); return o.x > Date.now() && DUENO && o.e === DUENO ? o.e : null; } catch { return null; }
 }
-async function verificarGoogle(accessToken) {   // la sesión de Google la maneja Supabase Auth (el mismo Google que ya usa Superlivechat)
-    const base = (process.env.SUPABASE_URL || '').replace(/\/$/, ''); if (!base || !accessToken) return null;
-    const r = await fetch(base + '/auth/v1/user', { headers: { apikey: process.env.SUPABASE_SERVICE_KEY, Authorization: 'Bearer ' + accessToken } }); if (!r.ok) return null;
-    const u = await r.json(), prov = (u.app_metadata && u.app_metadata.provider) || '';
-    if (prov !== 'google' || !u.email || !u.email_confirmed_at && !u.confirmed_at) return null;
-    return String(u.email).toLowerCase();
+async function verificarGoogle(cred) {
+    const r = await fetch('https://oauth2.googleapis.com/tokeninfo?id_token=' + encodeURIComponent(cred)); if (!r.ok) return null;
+    const t = await r.json(), id = process.env.GOOGLE_CLIENT_ID;
+    if (!id || t.aud !== id || String(t.email_verified) !== 'true' || !/^(accounts\.google\.com|https:\/\/accounts\.google\.com)$/.test(t.iss || '')) return null;
+    return String(t.email || '').toLowerCase();
 }
 async function fila() { const r = await sb('/rest/v1/presupuesto_privado?email=eq.' + CLAVE + '&select=data,rev'); return r && r[0] ? r[0] : null; }
 exports.handler = async (event) => {
     try {
         if (event.httpMethod === 'GET') {
             const e = leer(event);
-            if (!e) return json(200, { supabaseUrl: (process.env.SUPABASE_URL || '').replace(/\/$/, '') });
+            if (!e) return json(200, { clientId: process.env.GOOGLE_CLIENT_ID || '' });
             const f = await fila(); return json(200, { email: e, data: f ? f.data : null, rev: f ? f.rev : 0 });
         }
         if (event.httpMethod !== 'POST') return json(405, { error: 'Método no permitido' });
         let b; try { b = JSON.parse(event.body || '{}'); } catch { return json(400, { error: 'Solicitud inválida' }); }
         if (b.accion === 'login') {
-            const email = await verificarGoogle(String(b.access_token || ''));
+            const email = await verificarGoogle(String(b.credential || ''));
             if (!email) return json(401, { error: 'No se pudo verificar tu cuenta de Google.' });
             if (!DUENO || email !== DUENO) return json(403, { error: 'Esta cuenta no tiene acceso a datos privados.', email });
             const f = await fila(); return json(200, { token: firmar(email), email, data: f ? f.data : null, rev: f ? f.rev : 0 });

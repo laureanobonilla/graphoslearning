@@ -123,3 +123,4 @@ td.nmc{width:auto;min-width:0}table{table-layout:auto}.mid .card{overflow:hidden
 #toast[hidden]{display:none!important}td.nmc{min-width:120px}input.num{max-width:84px}.grid{grid-template-columns:310px minmax(470px,1fr) 400px}
 .row input.num{max-width:120px}td.nmc{width:38%}td.nmc input{min-width:0}table input.num{max-width:78px}.grid{grid-template-columns:300px minmax(470px,1fr) 380px}
 .row input.nm{flex:1 1 auto;min-width:90px}.row input.num{max-width:100px;width:100px}
+a.btn{display:inline-block;text-decoration:none}

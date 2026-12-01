@@ -357,26 +357,26 @@
     if (res.data && res.data.v === 1) { D = res.data; pintar(); }
     else { D = datosIniciales(); pintar(); aviso('Aún no hay datos guardados en tu cuenta: empieza a llenar o importa un respaldo.'); guardarYa(); }
   }
-  function loginSupabase(tok) {
-    pantalla('<p>Entrando…</p>');
-    fetch(API, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ accion: 'login', access_token: tok }) }).then(function (r) { return r.json().then(function (j) { return [r.status, j]; }); }).then(function (x) {
-      if (x[0] === 200) entrar(x[1]); else puertaGoogle(x[0] === 403 ? 'Esa cuenta de Google no tiene acceso a esta página.' : (x[1].error || 'No se pudo entrar.'));
-    }).catch(function () { puertaGoogle('No se pudo conectar. Intenta de nuevo.'); });
-  }
   function puertaGoogle(msg) {
-    pantalla('<h1 class="serif">Mi presupuesto</h1><p>Entra con tu cuenta de Google.</p>' + (msg ? '<p class="warn">' + esc(msg) + '</p>' : '') + '<button class="btn" id="gbtn">Continuar con Google</button>');
-    document.getElementById('gbtn').onclick = function () {
-      fetch(API).then(function (r) { return r.json(); }).then(function (cfg) {
-        if (!cfg.supabaseUrl) { puertaGoogle('Falta configurar SUPABASE_URL en Netlify.'); return; }
-        location.href = cfg.supabaseUrl + '/auth/v1/authorize?provider=google&redirect_to=' + encodeURIComponent(location.origin + location.pathname);
-      }).catch(function () { puertaGoogle('No se pudo conectar. Intenta de nuevo.'); });
-    };
+    pantalla('<h1 class="serif">Mi presupuesto</h1><p>Entra con tu cuenta de Google.</p>' + (msg ? '<p class="warn">' + esc(msg) + '</p>' : '') + '<div id="gbtn" style="min-height:44px"></div><p style="margin:22px 0 0"><a class="btn ghost" href="/presupuesto/">Ver página de prueba</a></p>');
+    fetch(API).then(function (r) { return r.json(); }).then(function (cfg) {
+      if (!cfg.clientId) { document.getElementById('gbtn').innerHTML = '<p class="warn">Falta configurar GOOGLE_CLIENT_ID en Netlify.</p>'; return; }
+      var sc = document.createElement('script'); sc.src = 'https://accounts.google.com/gsi/client'; sc.async = true;
+      sc.onload = function () {
+        google.accounts.id.initialize({ client_id: cfg.clientId, callback: function (resp) {
+          fetch(API, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ accion: 'login', credential: resp.credential }) }).then(function (r) { return r.json().then(function (j) { return [r.status, j]; }); }).then(function (x) {
+            if (x[0] === 200) entrar(x[1]); else puertaGoogle(x[0] === 403 ? 'Esa cuenta de Google no tiene acceso a esta página.' : (x[1].error || 'No se pudo entrar.'));
+          }).catch(function () { puertaGoogle('No se pudo conectar. Intenta de nuevo.'); });
+        } });
+        google.accounts.id.renderButton(document.getElementById('gbtn'), { theme: 'outline', size: 'large', text: 'signin_with', locale: 'es' });
+      };
+      document.head.appendChild(sc);
+    }).catch(function () { puertaGoogle('No se pudo conectar. Intenta de nuevo.'); });
   }
   if (!PRIV) { D = cargar(); guardarYa(); pintar(); }
   else {
-    pantalla('<p>Cargando…</p>'); var tk = localStorage.getItem(TK), hm = /access_token=([^&]+)/.exec(location.hash || '');
-    if (hm) { history.replaceState(null, '', location.pathname); loginSupabase(decodeURIComponent(hm[1])); }
-    else if (!tk) puertaGoogle();
+    pantalla('<p>Cargando…</p>'); var tk = localStorage.getItem(TK);
+    if (!tk) puertaGoogle();
     else fetch(API, { headers: { Authorization: 'Bearer ' + tk } }).then(function (r) { return r.json(); }).then(function (j) { if (j.email) entrar(j); else { localStorage.removeItem(TK); puertaGoogle(); } }).catch(function () { puertaGoogle('No se pudo conectar. Intenta de nuevo.'); });
   }
 })();
