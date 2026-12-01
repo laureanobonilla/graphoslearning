@@ -67,7 +67,7 @@ textarea.big{font-size:17px;min-height:120px}
 .dims{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
 .dims div{padding:12px;border-radius:12px;background:var(--card);border:1px solid var(--line);font-size:15px}
 .list{list-style:none;padding:0;margin:0}
-.it{display:flex;gap:8px;align-items:flex-start;padding:6px 0;border-bottom:1px solid var(--line)}
+.it{flex-wrap:wrap;display:flex;gap:8px;align-items:flex-start;padding:6px 0;border-bottom:1px solid var(--line)}
 .it textarea{border-color:transparent;background:transparent;padding:9px 6px;resize:none;min-height:44px}
 .it textarea:hover,.it textarea:focus{border-color:var(--line);background:var(--card)}
 .it.done textarea{text-decoration:line-through;color:var(--mute)}
@@ -115,6 +115,10 @@ summary{cursor:pointer;min-height:44px;display:flex;align-items:center}
 #toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:12px;display:none;gap:12px;align-items:center;z-index:9;box-shadow:0 10px 30px #0005}
 #toast.show{display:flex}
 #toast button{background:none;border:0;color:var(--acc);font-weight:800;cursor:pointer;min-height:36px;font-size:15px}
+.it>textarea:not(.ans){flex:1 1 220px}
+.it .ans{flex:1 0 100%;margin:0 0 6px 44px;max-width:calc(100% - 44px);font-size:15px;background:var(--card);border-color:var(--line);min-height:40px}
+.it.done textarea.ans{text-decoration:none;color:var(--ink)}
+.now{background:var(--card);border:2px solid var(--plum);border-radius:20px;padding:clamp(16px,3vw,28px);box-shadow:0 10px 30px #4a1a4418}
 @media(max-width:820px){.grid2,.cols{grid-template-columns:minmax(0,1fr)}.dims{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:600px){.ch{flex-basis:52px}.mt{height:140px}.fader{height:140px}.cl{font-size:11px}.num{width:56px;height:56px;font-size:28px}.mx{font-size:14px}.it select{max-width:7em}}
 @media(prefers-reduced-motion:no-preference){.meter i{transition:height .5s ease}}
@@ -127,7 +131,7 @@ const T=(t,o={})=>({id:nid(),t,done:false,off:false,...o});
 const HZ=['corto plazo','mediano plazo','largo plazo'];
 const TIERS=[['nucleo','Pilar'],['importante','Importante'],['considerar','Por decidir'],['no','Descartado']];
 
-let S=null,REV=0,blocked=false;
+let S=null,REV=0,blocked=false,needRender=false;
 const API='/.netlify/functions/habitos',ID=window.netlifyIdentity;
 
 let tm=null,stTxt='Cargando…',lastDel=null,toastT=null;
@@ -142,9 +146,10 @@ function route(){let h=location.hash.slice(1);if(!h){try{h=sessionStorage.getIte
  return[VIEWS.some(v=>v[0]===h)?h:'panel',null]}
 
 function list(key,opts={}){
- const arr=S.L[key]||(S.L[key]=[]);const act=arr.filter(x=>!x.off),off=arr.filter(x=>x.off);
+ const arr=S.L[key]||(S.L[key]=[]);const act=arr.filter(x=>!x.off&&(!opts.pend||!x.done)),off=opts.bare?[]:arr.filter(x=>x.off);
  const sel=(x,f,o)=>`<select data-a="sel" data-sf="${f}" aria-label="${f==='h'?'Plazo':'Categoría'}">${o.map(v=>`<option ${x[f]===v?'selected':''}>${esc(v)}</option>`).join('')}</select>`;
- const row=x=>`<li class="it ${x.done?'done':''} ${x.off?'offi':''}" data-k="${key}" data-id="${x.id}"><label class="ck"><input type="checkbox" data-a="tog" ${x.done?'checked':''} ${x.off?'disabled':''} aria-label="Hecho"><span></span></label><textarea rows="1" data-a="txt" aria-label="Texto de la tarea">${esc(x.t)}</textarea>${(opts.sels||[]).map(s=>sel(x,s.f,s.o)).join('')}<button class="ib" data-a="${x.off?'on':'off'}" title="${x.off?'Recuperar':'No me interesa (descartar)'}" aria-label="${x.off?'Recuperar':'Descartar'}">${x.off?'↺':'⊘'}</button><button class="ib" data-a="del" title="Eliminar" aria-label="Eliminar">×</button></li>`;
+ const row=x=>`<li class="it ${x.done?'done':''} ${x.off?'offi':''}" data-k="${key}" data-id="${x.id}"><label class="ck"><input type="checkbox" data-a="tog" ${x.done?'checked':''} ${x.off?'disabled':''} aria-label="Hecho"><span></span></label><textarea rows="1" data-a="txt" aria-label="Texto de la tarea">${esc(x.t)}</textarea>${(opts.sels||[]).map(s=>sel(x,s.f,s.o)).join('')}<button class="ib" data-a="${x.off?'on':'off'}" title="${x.off?'Recuperar':'No me interesa (descartar)'}" aria-label="${x.off?'Recuperar':'Descartar'}">${x.off?'↺':'⊘'}</button><button class="ib" data-a="del" title="Eliminar" aria-label="Eliminar">×</button>${opts.ans&&!x.off?`<textarea class="ans" rows="1" data-a="ans" placeholder="Escribe aquí tu respuesta o avance (al llenarlo, la tarea queda lista)…" aria-label="Tu respuesta o avance">${esc(x.r||'')}</textarea>`:''}</li>`;
+ if(opts.bare)return `<ul class="list">${act.map(row).join('')}</ul>`;
  return `<ul class="list">${act.map(row).join('')||'<li class="empty">Nada todavía.</li>'}</ul><form class="add" data-k="${key}"><input aria-label="Agregar" placeholder="${esc(opts.ph||'Agregar tarea…')}"><button>Agregar</button></form>${off.length?`<details class="offs"><summary>Descartadas, no me interesan (${off.length})</summary><ul class="list">${off.map(row).join('')}</ul></details>`:''}`;
 }
 
@@ -159,10 +164,14 @@ function vPanel(){
  const all=hs.map(h=>pct(h.id)),avgP=Math.round(all.reduce((a,b)=>a+b,0)/all.length);
  const chs=hs.map(h=>`<div class="ch"><a class="cn" href="#${h.id}" aria-label="Ir al hábito ${h.n}">${h.n}</a><div class="mt"><div class="meter" title="Tareas hechas: ${pct(h.id)}%"><i style="height:${pct(h.id)}%"></i></div><input type="range" class="fader" min="0" max="10" step="1" value="${h.rating}" data-r="${h.id}" aria-label="Autoevaluación: ${esc(h.title)}"></div><b class="rv" id="rv-${h.id}">${h.rating||'—'}</b><span class="cl">${esc(h.short)}</span></div>`).join('');
  const nuc=S.V.filter(v=>v.tier==='nucleo');
- const pend=[];for(const c of S.C)for(const x of (S.L[c.id]||[]))if(!x.done&&!x.off&&pend.length<7)pend.push([c,x]);
+ const falta=c=>(S.L[c.id]||[]).filter(x=>!x.off&&!x.done).length,total=c=>(S.L[c.id]||[]).filter(x=>!x.off).length;
+ const ahora=S.C.find(c=>falta(c)>0),pos=ahora?S.C.indexOf(ahora):S.C.length;
+ const luego=S.C.slice(pos+1).filter(c=>falta(c)>0),hechos=S.C.filter(c=>total(c)>0&&falta(c)===0);
+ const paso=ahora?`<section class="band"><div class="wrap"><div class="now"><p class="grp">Siguiente paso, en el orden de los hábitos · ${esc(ahora.grp)}</p><h2 style="font-size:clamp(24px,3.4vw,32px)"><a href="#${ahora.id}" style="text-decoration:none">${esc(ahora.n)}. ${esc(ahora.title)}</a></h2><p class="note">Te faltan ${falta(ahora)} de ${total(ahora)}. Llénalas aquí mismo: lo que escribas queda guardado en el capítulo, y al completarse la tarea sale de esta lista.</p>${list(ahora.id,{ans:true,bare:true,pend:true})}<p style="margin-top:12px"><a class="pill" href="#${ahora.id}">Abrir el capítulo completo</a></p></div></div></section>`:`<section class="band"><div class="wrap"><div class="now"><h2>Todo al día</h2><p class="note">No hay tareas pendientes. Puedes agregar nuevas en cada capítulo.</p></div></div></section>`;
  return `<section class="band cb"><div class="wrap"><h2>¿Cómo estoy en cada hábito?</h2><p class="lead">Cada canal es un hábito: el fader es mi autoevaluación del 0 al 10 y el medidor muestra las tareas completadas. El canal M es el promedio.</p><div class="desk scroll">${chs}<div class="ch master"><span class="cn">M</span><div class="mt"><div class="meter" title="Promedio de tareas: ${avgP}%"><i style="height:${avgP}%"></i></div><div class="meter" title="Promedio de autoevaluación"><i style="height:${avg*10}%"></i></div></div><b class="rv">${avg?avg.toFixed(1):'—'}</b><span class="cl">Promedio</span></div></div></div></section>
+ ${paso}
  <section class="band"><div class="wrap grid2"><div><h3 style="margin-top:0">Principio rector</h3><textarea class="big" data-f="principio" aria-label="Principio rector">${esc(S.principio)}</textarea><h3>Mis pilares</h3><div>${nuc.map(v=>`<a class="pill" href="#valores">${esc(v.name)}</a>`).join('')||'<span class="note">Aún no hay pilares marcados.</span>'}</div></div>
- <div><h3 style="margin-top:0">Lo siguiente</h3><ul class="next">${pend.map(([c,x])=>`<li><a href="#${c.id}">${esc(c.n)}</a><span>${esc(x.t)}</span></li>`).join('')||'<li>Todo al día.</li>'}</ul></div></div></section>`;
+ <div><h3 style="margin-top:0">Lo que viene después</h3><p class="note">Siempre en el orden de los hábitos: primero sé a dónde voy, luego me relaciono con otros.</p><ul class="next">${luego.map(c=>`<li><a href="#${c.id}">${esc(c.n)}</a><span>${esc(c.title)} <span class="note">· ${falta(c)} pendientes</span></span></li>`).join('')||'<li>Nada más por ahora.</li>'}</ul>${hechos.length?`<details class="offs"><summary>Capítulos completados (${hechos.length})</summary><ul class="next">${hechos.map(c=>`<li><a href="#${c.id}">${esc(c.n)}</a><span>${esc(c.title)}</span></li>`).join('')}</ul></details>`:''}</div></div></section>`;
 }
 function vCap(sel){
  const c=chap(sel)||S.C[0],i=S.C.indexOf(c),pv=S.C[i-1],nx=S.C[i+1];
@@ -173,7 +182,7 @@ function vCap(sel){
  ${c.rating!==undefined?`<div class="rate"><span>¿Cómo estoy en este hábito?</span><input type="range" min="0" max="10" step="1" value="${c.rating}" data-r="${c.id}" aria-label="Autoevaluación"><b id="rv-${c.id}">${c.rating||'—'}</b></div>`:''}
  <div class="cols"><div><h3>La idea en limpio</h3><textarea data-f="C.${c.id}.resumen" aria-label="Resumen">${esc(c.resumen)}</textarea></div><div><h3>Lo que tomo con pinzas</h3><textarea data-f="C.${c.id}.critica" aria-label="Lectura crítica">${esc(c.critica)}</textarea></div></div>
  ${EXTRA[c.id]||''}
- <h3>Tareas y prácticas <span class="note">· ${pct(c.id)}% hecho</span></h3>${list(c.id)}
+ <h3>Tareas y prácticas <span class="note">· ${pct(c.id)}% hecho</span></h3>${list(c.id,{ans:true})}
  <h3>Notas</h3><textarea data-f="C.${c.id}.notes" placeholder="Reflexiones, avances, dudas…" aria-label="Notas">${esc(c.notes)}</textarea>
  <div class="pn">${pv?`<a href="#${pv.id}">← ${esc(pv.title)}</a>`:'<span></span>'}${nx?`<a href="#${nx.id}">${esc(nx.title)} →</a>`:''}</div></div></section>`;
 }
@@ -230,12 +239,15 @@ function del(arr,obj,label){const i=arr.indexOf(obj);if(i<0)return;arr.splice(i,
 
 root.addEventListener('input',e=>{const t=e.target;
  if(t.dataset.a==='txt'){const[,x]=item(t);if(x)x.t=t.value}
+ else if(t.dataset.a==='ans'){const[,x]=item(t);if(x){x.r=t.value;const had=x.done;if(t.value.trim()){if(!x.done){x.done=true;x.auto=true}}else if(x.auto){x.done=false;x.auto=false}
+  if(x.done!==had){needRender=true;const li=t.closest('.it');li.classList.toggle('done',x.done);const cb=li.querySelector('input[type=checkbox]');if(cb)cb.checked=x.done}}}
  else if(t.dataset.f){const[o,k]=ref(t.dataset.f);if(o)o[k]=t.value}
  else if(t.dataset.r){const c=chap(t.dataset.r);c.rating=+t.value;const b=document.getElementById('rv-'+c.id);if(b)b.textContent=c.rating||'—'}
  if(t.tagName==='TEXTAREA'&&!CSS.supports('field-sizing','content'))fit(t);
 });
 root.addEventListener('change',e=>{const t=e.target,a=t.dataset.a;
- if(a==='tog'){const[,x]=item(t);if(x){x.done=t.checked;save();render()}return}
+ if(a==='tog'){const[,x]=item(t);if(x){x.done=t.checked;x.auto=false;save();render()}return}
+ if(a==='ans'){save();if(needRender){needRender=false;setTimeout(()=>{const ae=document.activeElement;if(!ae||ae===document.body)render()},300)}return}
  if(a==='sel'){const[,x]=item(t);if(x){x[t.dataset.sf]=t.value;save()}return}
  if(a==='txt'||t.dataset.f||t.dataset.r)save();
 });
