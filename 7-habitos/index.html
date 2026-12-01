@@ -121,6 +121,7 @@ summary{cursor:pointer;min-height:44px;display:flex;align-items:center}
 .it .est{flex:1 0 100%;margin-left:44px;font-size:13px;color:var(--ok)}.it .est.toca{color:var(--acc2);font-weight:600}
 .chip{font:inherit;cursor:pointer;color:inherit}
 .sx{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px 18px;margin:12px 0}.sxh{display:flex;justify-content:space-between;gap:12px;align-items:baseline;flex-wrap:wrap}.sxh h3{margin:0}.sxh .lnk{align-self:center}
+.wk{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-top:14px}.wd{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px}.wd h4{margin:0 0 6px}.wb{padding:6px 0;border-top:1px solid var(--line);font-size:14px}.wb small{display:block;color:var(--mute)}.wd .empty{margin:0;font-size:13px}
 .gt{font-size:clamp(20px,2.6vw,26px);margin:30px 0 4px;color:var(--plum)}.fm{white-space:normal;font-size:16.5px;max-width:74ch}.sx h4{margin:14px 0 4px;font-size:15px;color:var(--mute)}
 .pr{margin:6px 0 0;padding-left:20px}.pr li{margin:5px 0}.pr .pf{display:inline-block;font-size:12px;font-weight:700;background:var(--line);color:var(--ink);padding:1px 8px;border-radius:99px;margin-right:4px}.pr .est{color:var(--ok)}.pr .est.toca{color:var(--acc2);font-weight:600}.hr2 ul{margin:2px 0 6px}
 .hr{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}.hr input[type=time],.hr select{height:44px;border:1px solid var(--line);border-radius:8px;background:var(--card);padding:0 8px;font-size:15px}.hr .q{flex:1 1 220px;height:44px;border:1px solid var(--line);border-radius:8px;background:var(--card);padding:0 10px}
@@ -143,7 +144,7 @@ const API='/.netlify/functions/habitos',ID=window.netlifyIdentity;
 
 let tm=null,stTxt='Cargando…',lastDel=null,toastT=null;
 const status=t=>{stTxt=t;const e=document.getElementById('st');if(e)e.textContent=t};
-const VIEWS=[['panel','Panel'],['sistema','Mi sistema'],['capitulos','Capítulos'],['valores','Valores'],['mision','Misión y visión'],['metas','Metas'],['horarios','Horarios'],['revision','Revisión semanal']];
+const VIEWS=[['panel','Mi semana'],['sistema','Mi sistema'],['capitulos','Capítulos'],['valores','Valores'],['mision','Misión y visión'],['metas','Metas'],['horarios','Horarios'],['revision','Revisión semanal']];
 const DIAS=['Todos los días','Lunes a viernes','Lunes','Martes','Miércoles','Jueves','Viernes','Sábado','Domingo'];
 const GUIA={
  p1:['Mis paradigmas vigentes','Los mapas con que hoy decido y cuáles quiero revisar.'],
@@ -196,22 +197,26 @@ h4:`<h3>Los paradigmas de interacción</h3><div class="mx"><div class="hd"></div
 h7:`<h3>Las cuatro dimensiones</h3><div class="dims"><div><b>Física</b><br>Ejercicio, sueño, alimentación.</div><div><b>Mental</b><br>Leer, estudiar, informarme, escribir.</div><div><b>Social/emocional</b><br>Pareja, familia, amigos, empatía.</div><div><b>Sentido</b><br>Experiencias estéticas, música, volver a mis valores.</div></div>`,
 h2:`<p class="note" style="margin-top:14px">Este hábito se trabaja en <a href="#valores">Valores</a>, <a href="#mision">Misión y visión</a> y <a href="#metas">Metas</a>.</p>`};
 
+const LV=['Lunes','Martes','Miércoles','Jueves','Viernes','Sábado','Domingo'];
+function semana(){
+ const en=(h,i)=>h.dia===LV[i]||h.dia==='Todos los días'||(h.dia==='Lunes a viernes'&&i<5);
+ if(!S.H.length)return '<p class="empty">Aún no hay bloques. Se arman en <a href="#horarios">Horarios</a> y aquí se ve la semana completa.</p>';
+ return `<div class="wk">${LV.map((d,i)=>`<div class="wd"><h4>${d}</h4>${S.H.filter(h=>en(h,i)).sort((a,b)=>(a.de||'').localeCompare(b.de||'')).map(h=>`<div class="wb"><b>${esc(h.de||'')}${h.a?'–'+esc(h.a):''}</b> ${esc(h.que||'')}${h.rol?`<small>${esc(h.rol)}</small>`:''}</div>`).join('')||'<p class="empty">Libre</p>'}</div>`).join('')}</div>`;
+}
 function vPanel(){
- const hs=habits(),rated=hs.filter(h=>h.rating>0),avg=rated.length?(rated.reduce((a,h)=>a+h.rating,0)/rated.length):0;
- const all=hs.map(h=>pct(h.id)),avgP=Math.round(all.reduce((a,b)=>a+b,0)/all.length);
- const chs=hs.map(h=>`<div class="ch"><a class="cn" href="#${h.id}" aria-label="Ir al hábito ${h.n}">${h.n}</a><div class="mt"><div class="meter" title="Prácticas al día: ${pct(h.id)}%"><i style="height:${pct(h.id)}%"></i></div><input type="range" class="fader" min="0" max="10" step="1" value="${h.rating}" data-r="${h.id}" aria-label="Autoevaluación: ${esc(h.title)}"></div><b class="rv" id="rv-${h.id}">${h.rating||'—'}</b><span class="cl">${esc(h.short)}</span></div>`).join('');
  const nuc=S.V.filter(v=>v.tier==='nucleo');
- const conPr=S.C.filter(c=>(S.L[c.id]||[]).some(x=>!x.off));
- const toca=S.C.reduce((a,c)=>a+(S.L[c.id]||[]).filter(x=>!x.off&&!ok(x,c.id)).length,0);
- return `<section class="band cb"><div class="wrap"><h2>¿Cómo estoy en cada hábito?</h2><p class="lead">Cada canal es un hábito: el fader es mi autoevaluación del 0 al 10 y el medidor muestra qué porcentaje de mis prácticas está al día. El canal M es el promedio.</p><div class="desk scroll">${chs}<div class="ch master"><span class="cn">M</span><div class="mt"><div class="meter" title="Promedio de prácticas al día: ${avgP}%"><i style="height:${avgP}%"></i></div><div class="meter" title="Promedio de autoevaluación"><i style="height:${avg*10}%"></i></div></div><b class="rv">${avg?avg.toFixed(1):'—'}</b><span class="cl">Promedio</span></div></div></div></section>
- <section class="band"><div class="wrap"><div class="now"><h2 style="font-size:clamp(22px,3vw,28px)">Prácticas que repito</h2><p class="note">${toca?`Ahora tocan ${toca}.`:'Todo al día.'} Marca una cuando la hagas: vuelve a tocar según su frecuencia. Para leer todo lo que tengo definido, entra a <a href="#sistema">Mi sistema</a>.</p>
- ${conPr.map(c=>`<h3 style="margin:18px 0 4px;font-size:18px"><a href="#${c.id}" style="text-decoration:none">${esc(c.n)}. ${esc(c.title)}</a></h3>${list(c.id,{ans:true,bare:true})}`).join('')||'<p class="empty">Aún no hay prácticas. Agrégalas dentro de cada capítulo.</p>'}</div></div></section>
- <section class="band"><div class="wrap"><h3 style="margin-top:0">Principio rector</h3><p class="fm">${esc(S.principio||'Sin definir todavía.').replace(/\n/g,'<br>')}</p><p class="note"><a href="#mision">Editar</a></p><h3>Mis pilares</h3><div>${nuc.map(v=>`<a class="pill" href="#valores">${esc(v.name)}</a>`).join('')||'<span class="note">Aún no hay pilares marcados.</span>'}</div></div></section>`;
+ return `<section class="band"><div class="wrap"><div class="sxh" style="align-items:flex-end"><h2>Mi semana</h2><a class="lnk" href="#horarios">Editar horarios →</a></div><p class="note" style="max-width:62ch">Se arma sola a partir de <a href="#horarios">Horarios</a>. Lo que se repite en el tiempo vive aquí, no en listas de tareas.</p>${semana()}</div></section>
+ <section class="band"><div class="wrap"><h3 style="margin-top:0">Principio rector</h3><p class="fm">${esc(S.principio||'Sin definir todavía.').replace(/\n/g,'<br>')}</p><h3>Mis pilares</h3><div>${nuc.map(v=>`<a class="pill" href="#valores">${esc(v.name)}</a>`).join('')||'<span class="note">Aún no hay pilares marcados.</span>'}</div><p class="note"><a href="#sistema">Leer todo mi sistema →</a></p></div></section>`;
+}
+function vVic(){
+ const B=[['h4','Ganar-ganar','En cada negociación busco que ambas partes ganen. Si no hay un trato que sirva a los dos, prefiero no hacer trato.','Mis reglas y acuerdos vigentes'],['h5','Escuchar para comprender','Primero entender, después ser entendido. Escucho para comprender, no para responder.','A quién necesito entender y cómo lo hago'],['h6','Sinergia','Cuando hay desacuerdo, y también cuando no lo hay pero una idea puede mejorar, busco una tercera alternativa mejor que la de cada uno.','Sinergias y terceras alternativas en curso']];
+ return `<section class="band"><div class="wrap"><h2>Victoria pública: hábitos 4, 5 y 6</h2><p class="note" style="max-width:62ch">Un marco corto para recordar. Escribe aquí lo que quieras tener presente; se lee completo en <a href="#sistema">Mi sistema</a>.</p>
+ ${B.map(([id,t,m,ph])=>{const c=chap(id);return `<div class="sx"><h3>${c.n}. ${t}</h3><p class="fm">${m}</p><textarea class="big" data-f="C.${id}.mi" placeholder="${ph}…" aria-label="${ph}">${esc(c.mi||'')}</textarea></div>`}).join('')}</div></section>`;
 }
 function vSis(){
  const fm=t=>t&&String(t).trim()?`<p class="fm">${esc(t).replace(/\n/g,'<br>')}</p>`:'<p class="empty">Aún sin definir.</p>';
  const sec=(t,href,body,sub)=>`<section class="sx"><div class="sxh"><h3>${t}</h3><a class="lnk" href="${href}">Editar →</a></div>${sub?`<p class="note">${esc(sub)}</p>`:''}${body}</section>`;
- const prac=c=>{const a=(S.L[c.id]||[]).filter(x=>!x.off);return a.length?`<ul class="pr">${a.map(x=>`<li><span class="pf">${esc(frecDe(x))}</span> ${esc(x.t)}${rec(x,c.id)?` <small class="est ${ok(x,c.id)?'':'toca'}">${esc(estado(x,c.id))}</small>`:''}${x.r?`<br><small class="note">${esc(x.r)}</small>`:''}</li>`).join('')}</ul>`:''};
+ const prac=c=>'';const pracOld=c=>{const a=(S.L[c.id]||[]).filter(x=>!x.off);return a.length?`<ul class="pr">${a.map(x=>`<li><span class="pf">${esc(frecDe(x))}</span> ${esc(x.t)}${rec(x,c.id)?` <small class="est ${ok(x,c.id)?'':'toca'}">${esc(estado(x,c.id))}</small>`:''}${x.r?`<br><small class="note">${esc(x.r)}</small>`:''}</li>`).join('')}</ul>`:''};
  const cap=c=>{const g=GUIA[c.id]||[c.title,''];return sec(`${esc(c.n)}. ${esc(g[0])}`,'#'+c.id,fm(c.mi)+prac(c))};
  const byId=id=>S.C.find(c=>c.id===id);
  const val=v=>`<li><b>${esc(v.name)}</b>${v.def?` — ${esc(v.def).replace(/\n/g,'<br>')}`:''}</li>`;
@@ -227,10 +232,10 @@ function vSis(){
  ${sec('2. Mi fin en mente','#h2',fm(byId('h2').mi)+prac(byId('h2')))}
  ${sec('Valores','#valores',`<ul class="pr">${nuc.map(val).join('')}</ul>${imp.length?`<h4>Importantes</h4><ul class="pr">${imp.map(val).join('')}</ul>`:''}${cons.length?`<p class="note"><b>Por decidir:</b> ${cons.map(v=>esc(v.name)).join(', ')}.</p>`:''}`,'Pilares primero.')}
  ${sec('Misión','#mision',fm(S.mision))}${sec('Visión','#mision',fm(S.vision))}
- ${sec('Roles y su meta clave','#mision',S.roles.length?`<ul class="pr">${S.roles.map(r=>`<li><b>${esc(r.name)}</b> — ${esc(r.goal||'sin meta clave todavía')}</li>`).join('')}</ul>`:'<p class="empty">Aún sin definir.</p>')}
+ ${sec('Roles y su meta clave','#mision',S.roles.length?`<ul class="pr">${S.roles.map(r=>`<li><b>${esc(r.name)}</b> — ${esc(r.goal||'sin meta clave todavía')}${r.how?`<br><small class="note">Mis valores en este rol: ${esc(r.how)}</small>`:''}</li>`).join('')}</ul>`:'<p class="empty">Aún sin definir.</p>')}
  ${sec('Metas por rol','#metas',roles.length?roles.map(r=>`<h4>${esc(r)}</h4><ul class="pr">${metas.filter(x=>(x.tag||'Sin rol')===r).map(x=>`<li>${esc(x.t)} <small class="note">· ${esc(x.h||'')}</small></li>`).join('')}</ul>`).join(''):'<p class="empty">Aún sin definir.</p>')}
  ${cap(byId('h3'))}
- ${sec('Horarios fijos','#horarios',rowsH?`<ul class="pr hr2">${rowsH}</ul>`:'<p class="empty">Aún sin definir.</p>')}
+ ${sec('Mi semana','#horarios',semana())}
  <h2 class="gt">Victoria pública</h2>${['h4','h5','h6'].map(id=>cap(byId(id))).join('')}
  <h2 class="gt">Renovación</h2>${cap(byId('h7'))}
  <h2 class="gt">Estética y lucidez</h2>
@@ -246,14 +251,14 @@ function vHor(){
  <button class="btn" data-a="addh" style="margin-top:12px">Agregar bloque</button></div></section>`;
 }
 function vCap(sel){
+ if(['h4','h5','h6'].includes(sel))return vVic();
  const c=chap(sel)||S.C[0],i=S.C.indexOf(c),pv=S.C[i-1],nx=S.C[i+1];
  const groups=[...new Set(S.C.map(x=>x.grp))];
  const chips=groups.map(g=>`<div class="cg"><small>${esc(g)}</small><div>${S.C.filter(x=>x.grp===g).map(x=>`<a class="chip ${x===c?'on':''}" href="#${x.id}" title="${esc(x.title)}">${esc(x.n)}</a>`).join('')}</div></div>`).join('');
  return `<section class="band"><div class="wrap"><nav class="chips scroll" aria-label="Capítulos">${chips}</nav>
  <div class="chead"><span class="num">${esc(c.n)}</span><div><p class="grp">${esc(c.grp)}</p><h2>${esc(c.title)}</h2></div></div>
- ${c.rating!==undefined?`<div class="rate"><span>¿Cómo estoy en este hábito?</span><input type="range" min="0" max="10" step="1" value="${c.rating}" data-r="${c.id}" aria-label="Autoevaluación"><b id="rv-${c.id}">${c.rating||'—'}</b></div>`:''}
  ${(()=>{const g=GUIA[c.id]||['Mi definición',''];const v=VINC[c.id];return `<h3>${esc(g[0])}</h3><p class="note">${esc(g[1])}</p>${v?`<p class="note">Se edita en: ${v.map(([k,l])=>`<a href="#${k}">${l}</a>`).join(' · ')}.</p>`:''}<textarea class="big" data-f="C.${c.id}.mi" placeholder="Escríbelo aquí. Se mostrará completo en «Mi sistema»." aria-label="${esc(g[0])}">${esc(c.mi||'')}</textarea>`})()}
- <h3>Prácticas que repito <span class="note">· ${pct(c.id)}% al día</span></h3><p class="note">Solo lo que se mantiene en el tiempo. Cada una indica cada cuánto toca y puedes dejarle notas.</p>${list(c.id,{ans:true,ph:'Nueva práctica…'})}
+ ${c.id==='h7'?'<p class="note">Lo que hago de forma regular para renovarme (ejercicio, dormir, leer, tiempo con Karina…) se agenda como bloque en <a href="#horarios">Horarios</a>.</p>':''}
  <details class="offs" style="margin-top:22px"><summary>Lo que dice el libro y mi lectura crítica</summary><div class="cols"><div><h3>La idea en limpio</h3><textarea data-f="C.${c.id}.resumen" aria-label="Resumen">${esc(c.resumen)}</textarea></div><div><h3>Lo que tomo con pinzas</h3><textarea data-f="C.${c.id}.critica" aria-label="Lectura crítica">${esc(c.critica)}</textarea></div></div>${EXTRA[c.id]||''}</details>
  <h3>Notas</h3><textarea data-f="C.${c.id}.notes" placeholder="Reflexiones, avances, dudas…" aria-label="Notas">${esc(c.notes)}</textarea>
  <div class="pn">${pv?`<a href="#${pv.id}">← ${esc(pv.title)}</a>`:'<span></span>'}${nx?`<a href="#${nx.id}">${esc(nx.title)} →</a>`:''}</div></div></section>`;
@@ -267,7 +272,7 @@ function vVal(){
 function vMis(){
  return `<section class="band"><div class="wrap"><h2>Misión y visión</h2><p class="note">Borradores para corregir, no para jurar. Todo esto se lee completo en <a href="#sistema">Mi sistema</a>.</p><h3>Principio rector</h3><textarea class="big" data-f="principio" aria-label="Principio rector">${esc(S.principio)}</textarea>
  <div class="cols"><div><h3>Misión personal</h3><textarea class="big" data-f="mision" aria-label="Misión">${esc(S.mision)}</textarea></div><div><h3>Visión</h3><textarea class="big" data-f="vision" aria-label="Visión">${esc(S.vision)}</textarea></div></div>
- <h3>Roles y su meta clave</h3><div class="roles">${S.roles.map(r=>`<div class="rc" data-ro="${r.id}"><input data-f="O.${r.id}.name" value="${esc(r.name)}" aria-label="Rol"><textarea data-f="O.${r.id}.goal" aria-label="Meta del rol">${esc(r.goal)}</textarea><button class="lnk" data-a="delr">Eliminar</button></div>`).join('')}</div>
+ <h3>Roles y su meta clave</h3><div class="roles">${S.roles.map(r=>`<div class="rc" data-ro="${r.id}"><input data-f="O.${r.id}.name" value="${esc(r.name)}" aria-label="Rol"><textarea data-f="O.${r.id}.goal" placeholder="Meta clave de este rol…" aria-label="Meta del rol">${esc(r.goal)}</textarea><textarea data-f="O.${r.id}.how" placeholder="Cómo se aplican mis valores en este rol…" aria-label="Cómo aplico mis valores en este rol">${esc(r.how||'')}</textarea><button class="lnk" data-a="delr">Eliminar</button></div>`).join('')}</div>
  <button class="btn ghost" data-a="addr" style="margin-top:12px">Agregar rol</button></div></section>`;
 }
 function vMet(){
