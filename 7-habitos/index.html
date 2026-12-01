@@ -118,6 +118,7 @@ summary{cursor:pointer;min-height:44px;display:flex;align-items:center}
 .it>textarea:not(.ans){flex:1 1 220px}
 .it .ans{flex:1 0 100%;margin:0 0 6px 44px;max-width:calc(100% - 44px);font-size:15px;background:var(--card);border-color:var(--line);min-height:40px}
 .it.done textarea.ans{text-decoration:none;color:var(--ink)}
+.chip{font:inherit;cursor:pointer;color:inherit}
 .now{background:var(--card);border:2px solid var(--plum);border-radius:20px;padding:clamp(16px,3vw,28px);box-shadow:0 10px 30px #4a1a4418}
 @media(max-width:820px){.grid2,.cols{grid-template-columns:minmax(0,1fr)}.dims{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:600px){.ch{flex-basis:52px}.mt{height:140px}.fader{height:140px}.cl{font-size:11px}.num{width:56px;height:56px;font-size:28px}.mx{font-size:14px}.it select{max-width:7em}}
@@ -131,7 +132,7 @@ const T=(t,o={})=>({id:nid(),t,done:false,off:false,...o});
 const HZ=['corto plazo','mediano plazo','largo plazo'];
 const TIERS=[['nucleo','Pilar'],['importante','Importante'],['considerar','Por decidir'],['no','Descartado']];
 
-let S=null,REV=0,blocked=false,needRender=false;
+let S=null,REV=0,blocked=false,needRender=false,panelCap=null;try{panelCap=sessionStorage.getItem('7h-pcap')}catch(e){}
 const API='/.netlify/functions/habitos',ID=window.netlifyIdentity;
 
 let tm=null,stTxt='Cargando…',lastDel=null,toastT=null;
@@ -167,7 +168,11 @@ function vPanel(){
  const falta=c=>(S.L[c.id]||[]).filter(x=>!x.off&&!x.done).length,total=c=>(S.L[c.id]||[]).filter(x=>!x.off).length;
  const ahora=S.C.find(c=>falta(c)>0),pos=ahora?S.C.indexOf(ahora):S.C.length;
  const luego=S.C.slice(pos+1).filter(c=>falta(c)>0),hechos=S.C.filter(c=>total(c)>0&&falta(c)===0);
- const paso=ahora?`<section class="band"><div class="wrap"><div class="now"><p class="grp">Siguiente paso, en el orden de los hábitos · ${esc(ahora.grp)}</p><h2 style="font-size:clamp(24px,3.4vw,32px)"><a href="#${ahora.id}" style="text-decoration:none">${esc(ahora.n)}. ${esc(ahora.title)}</a></h2><p class="note">Te faltan ${falta(ahora)} de ${total(ahora)}. Llénalas aquí mismo: lo que escribas queda guardado en el capítulo, y al completarse la tarea sale de esta lista.</p>${list(ahora.id,{ans:true,bare:true,pend:true})}<p style="margin-top:12px"><a class="pill" href="#${ahora.id}">Abrir el capítulo completo</a></p></div></div></section>`:`<section class="band"><div class="wrap"><div class="now"><h2>Todo al día</h2><p class="note">No hay tareas pendientes. Puedes agregar nuevas en cada capítulo.</p></div></div></section>`;
+ const cur=S.C.find(c=>c.id===panelCap)||ahora||S.C[0],ci=S.C.indexOf(cur),pv=S.C[ci-1],nx=S.C[ci+1];
+ const chips=S.C.map(c=>`<button class="chip ${c===cur?'on':''}" data-a="pcap" data-c="${c.id}" title="${esc(c.title)}${total(c)?' · faltan '+falta(c):''}">${esc(c.n)}${total(c)>0&&falta(c)===0?' ✓':''}</button>`).join('');
+ const paso=`<section class="band"><div class="wrap"><div class="now" id="now"><h2 style="font-size:clamp(22px,3vw,28px)">Mis tareas, en el orden de los hábitos</h2><p class="note">Recorre todo de principio a fin con las flechas o salta a un capítulo. Lo que escribas en cada tarea queda guardado también dentro de su capítulo.</p><nav class="chips scroll" aria-label="Capítulos" style="margin-top:10px">${chips}</nav>
+ <p class="grp" style="margin-top:14px">${esc(cur.grp)}</p><h3 style="margin:0 0 4px;font-size:clamp(20px,2.6vw,26px)">${esc(cur.n)}. ${esc(cur.title)}</h3><p class="note">${total(cur)?(falta(cur)?`Faltan ${falta(cur)} de ${total(cur)}.`:'Capítulo completo.'):'Sin tareas.'} <a href="#${cur.id}">Abrir el capítulo completo</a></p>${list(cur.id,{ans:true})}
+ <div class="pn">${pv?`<button class="btn ghost" data-a="pcap" data-c="${pv.id}">← ${esc(pv.n)}. ${esc(pv.short)}</button>`:'<span></span>'}${nx?`<button class="btn" data-a="pcap" data-c="${nx.id}">${esc(nx.n)}. ${esc(nx.short)} →</button>`:''}</div></div></div></section>`;
  return `<section class="band cb"><div class="wrap"><h2>¿Cómo estoy en cada hábito?</h2><p class="lead">Cada canal es un hábito: el fader es mi autoevaluación del 0 al 10 y el medidor muestra las tareas completadas. El canal M es el promedio.</p><div class="desk scroll">${chs}<div class="ch master"><span class="cn">M</span><div class="mt"><div class="meter" title="Promedio de tareas: ${avgP}%"><i style="height:${avgP}%"></i></div><div class="meter" title="Promedio de autoevaluación"><i style="height:${avg*10}%"></i></div></div><b class="rv">${avg?avg.toFixed(1):'—'}</b><span class="cl">Promedio</span></div></div></div></section>
  ${paso}
  <section class="band"><div class="wrap grid2"><div><h3 style="margin-top:0">Principio rector</h3><textarea class="big" data-f="principio" aria-label="Principio rector">${esc(S.principio)}</textarea><h3>Mis pilares</h3><div>${nuc.map(v=>`<a class="pill" href="#valores">${esc(v.name)}</a>`).join('')||'<span class="note">Aún no hay pilares marcados.</span>'}</div></div>
@@ -266,6 +271,7 @@ root.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b||b.
  else if(a==='delr'){del(S.roles,S.roles.find(x=>x.id===b.closest('.rc').dataset.ro),'Rol')}
  else if(a==='addrev'){S.R.push({id:nid(),date:new Date().toISOString().slice(0,10),a:'',b:'',c:''});render();save()}
  else if(a==='delrev'){del(S.R,S.R.find(x=>x.id===b.closest('.rev').dataset.rv),'Revisión')}
+ else if(a==='pcap'){panelCap=b.dataset.c;try{sessionStorage.setItem('7h-pcap',panelCap)}catch(e){}render();const n=document.getElementById('now');if(n)n.scrollIntoView({block:'start'})}
  else if(a==='salir'){e.preventDefault();ID&&ID.logout()}
  else if(a==='copy'){const t=document.getElementById('bk');t.value=JSON.stringify(S,null,1);t.select();navigator.clipboard?.writeText(t.value).then(()=>toast('Respaldo copiado'),()=>toast('Seleccionado: cópialo con Ctrl+C'))}
  else if(a==='import'){try{const o=JSON.parse(document.getElementById('bk').value);if(!o||!o.C||!o.L)throw 0;S=o;render();save();toast('Respaldo importado')}catch(err){toast('Ese texto no es un respaldo válido')}}
