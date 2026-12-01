@@ -8,7 +8,7 @@
   var CAT_ORDER = ['P', 'R', 'A'];
   var uid = function () { return Math.random().toString(36).slice(2, 9); };
   var $app = document.getElementById('app'), $dlg = document.getElementById('dlg'), $toast = document.getElementById('toast');
-  var PRIV = !!window.PRESU_PRIV, API = '/.netlify/functions/presupuesto', TK = 'presupuesto_tk', REV = 0, bloqueado = false;
+  var PRIV = location.hash !== '#prueba', API = '/.netlify/functions/presupuesto', TK = 'presupuesto_tk', REV = 0, bloqueado = false;
   var D, undo = [], redo = [], ordenMonto = false, dragId = null, saveT = null;
 
   // ---------- Plantillas ----------
@@ -100,7 +100,7 @@
     var lista = m.conceptos.slice(); if (ordenMonto) lista.sort(function (a, c) { return ((c.fijo || 0) + (c.variable || 0)) - ((a.fijo || 0) + (a.variable || 0)); });
     $app.innerHTML =
       '<div class="top"><span class="logo">Presupuesto</span><div class="tabs">' + tabs + '<button class="tab add" data-act="nbud">+ Nuevo</button></div><span class="sp"></span>' +
-      '<button class="tbtn" data-act="undo" title="Ctrl+Z">Deshacer</button><button class="tbtn" data-act="csv">Exportar mes (CSV)</button><button class="tbtn" data-act="exp">Respaldo</button><button class="tbtn" data-act="imp" title="Respaldo (.json) o Excel (.xlsx) con el formato del presupuesto">Importar</button><button class="tbtn" data-act="print">Imprimir</button>' + (PRIV ? '<button class="tbtn" data-act="salir">Salir</button>' : '') + '</div>' +
+      '<button class="tbtn" data-act="undo" title="Ctrl+Z">Deshacer</button><button class="tbtn" data-act="csv">Exportar mes (CSV)</button><button class="tbtn" data-act="exp">Respaldo</button><button class="tbtn" data-act="imp" title="Respaldo (.json) o Excel (.xlsx) con el formato del presupuesto">Importar</button><button class="tbtn" data-act="print">Imprimir</button>' + (PRIV ? '<button class="tbtn" data-act="salir">Salir</button>' : '<button class="tbtn" data-act="entrar">Entrar a mi cuenta</button>') + '</div>' +
       '<div class="wrap"><div class="mesbar"><button class="nav" data-act="prev" ' + (i <= 0 ? 'disabled' : '') + ' aria-label="Mes anterior">‹</button><h1 class="serif">' + nombreMes(b.mes) + '</h1><button class="nav" data-act="next" ' + (i >= meses.length - 1 ? 'disabled' : '') + ' aria-label="Mes siguiente">›</button>' +
       '<select class="sel" data-act="mes" aria-label="Ir al mes">' + meses.slice().reverse().map(function (k) { return '<option value="' + k + '"' + (k === b.mes ? ' selected' : '') + '>' + nombreMes(k) + '</option>'; }).join('') + '</select>' +
       '<button class="btn" data-act="nmes">+ Nuevo mes</button><span class="sp"></span><button class="btn ghost sm" data-act="ren">Renombrar presupuesto</button><button class="btn ghost sm" data-act="delmes">Eliminar este mes</button></div>' +
@@ -188,6 +188,7 @@
     else if (act === 'ren') renombrar();
     else if (act === 'undo') deshacer();
     else if (act === 'print') window.print();
+    else if (act === 'entrar') { history.replaceState(null, '', location.pathname); location.reload(); }
     else if (act === 'salir') { localStorage.removeItem(TK); location.reload(); }
     else if (act === 'exp') respaldo();
     else if (act === 'imp') document.getElementById('fimp').click();
@@ -350,6 +351,7 @@
     }; r.readAsText(f);
   };
 
+  window.addEventListener('hashchange', function () { location.reload(); });
   // ---------- Arranque ----------
   function pantalla(html) { $app.innerHTML = '<div class="gate"><div class="gatebox">' + html + '</div></div>'; }
   function entrar(res) {
@@ -358,7 +360,7 @@
     else { D = datosIniciales(); pintar(); aviso('Aún no hay datos guardados en tu cuenta: empieza a llenar o importa un respaldo.'); guardarYa(); }
   }
   function puertaGoogle(msg) {
-    pantalla('<h1 class="serif">Mi presupuesto</h1><p>Entra con tu cuenta de Google.</p>' + (msg ? '<p class="warn">' + esc(msg) + '</p>' : '') + '<div id="gbtn" style="min-height:44px"></div><p style="margin:22px 0 0"><a class="btn ghost" href="/presupuesto/">Ver página de prueba</a></p>');
+    pantalla('<h1 class="serif">Mi presupuesto</h1><p>Entra con tu cuenta de Google.</p>' + (msg ? '<p class="warn">' + esc(msg) + '</p>' : '') + '<div id="gbtn" style="min-height:44px"></div><p style="margin:22px 0 0"><a class="btn ghost" href="#prueba">Ver página de prueba</a></p>');
     fetch(API).then(function (r) { return r.json(); }).then(function (cfg) {
       if (!cfg.clientId) { document.getElementById('gbtn').innerHTML = '<p class="warn">Falta configurar GOOGLE_CLIENT_ID en Netlify.</p>'; return; }
       var sc = document.createElement('script'); sc.src = 'https://accounts.google.com/gsi/client'; sc.async = true;
