@@ -95,7 +95,7 @@
     var lista = m.conceptos.slice(); if (ordenMonto) lista.sort(function (a, c) { return ((c.fijo || 0) + (c.variable || 0)) - ((a.fijo || 0) + (a.variable || 0)); });
     $app.innerHTML =
       '<div class="top"><span class="logo">Presupuesto</span><div class="tabs">' + tabs + '<button class="tab add" data-act="nbud">+ Nuevo</button></div><span class="sp"></span>' +
-      '<button class="tbtn" data-act="undo" title="Ctrl+Z">Deshacer</button><button class="tbtn" data-act="csv">Exportar mes (CSV)</button><button class="tbtn" data-act="exp">Respaldo</button><button class="tbtn" data-act="imp">Importar</button><button class="tbtn" data-act="print">Imprimir</button></div>' +
+      '<button class="tbtn" data-act="undo" title="Ctrl+Z">Deshacer</button><button class="tbtn" data-act="csv">Exportar mes (CSV)</button><button class="tbtn" data-act="exp">Respaldo</button><button class="tbtn" data-act="imp" title="Respaldo (.json) o Excel (.xlsx) con el formato del presupuesto">Importar</button><button class="tbtn" data-act="print">Imprimir</button></div>' +
       '<div class="wrap"><div class="mesbar"><button class="nav" data-act="prev" ' + (i <= 0 ? 'disabled' : '') + ' aria-label="Mes anterior">‹</button><h1 class="serif">' + nombreMes(b.mes) + '</h1><button class="nav" data-act="next" ' + (i >= meses.length - 1 ? 'disabled' : '') + ' aria-label="Mes siguiente">›</button>' +
       '<select class="sel" data-act="mes" aria-label="Ir al mes">' + meses.slice().reverse().map(function (k) { return '<option value="' + k + '"' + (k === b.mes ? ' selected' : '') + '>' + nombreMes(k) + '</option>'; }).join('') + '</select>' +
       '<button class="btn" data-act="nmes">+ Nuevo mes</button><span class="sp"></span><button class="btn ghost sm" data-act="ren">Renombrar presupuesto</button><button class="btn ghost sm" data-act="delmes">Eliminar este mes</button></div>' +
@@ -259,8 +259,84 @@
     L.push([q('Total disponible'), t.cuentas].join(','), [q('Gastos variables por pagar'), -t.eg].join(','), [q('Saldo'), t.saldoCuentas].join(','));
     descargar('presupuesto-' + P().mes + '.csv', 'text/csv;charset=utf-8', '﻿' + L.join('\r\n')); aviso('Listo: se abre directo en Excel.');
   }
+  // ---------- Importar Excel (.xlsx con el mismo formato del presupuesto) ----------
+  function u16(v, o) { return v[o] | (v[o + 1] << 8); }
+  function u32(v, o) { return (v[o] | (v[o + 1] << 8) | (v[o + 2] << 16) | (v[o + 3] << 24)) >>> 0; }
+  async function zipLeer(buf) {
+    var v = new Uint8Array(buf), e = -1, dec = new TextDecoder(), out = {};
+    for (var i = v.length - 22; i >= 0 && i > v.length - 70000; i--) if (u32(v, i) === 0x06054b50) { e = i; break; }
+    if (e < 0) throw new Error('zip');
+    var n = u16(v, e + 10), p = u32(v, e + 16);
+    for (var k = 0; k < n; k++) {
+      var met = u16(v, p + 10), csz = u32(v, p + 20), nl = u16(v, p + 28), xl = u16(v, p + 30), cl = u16(v, p + 32), lo = u32(v, p + 42), nombre = dec.decode(v.subarray(p + 46, p + 46 + nl));
+      p += 46 + nl + xl + cl;
+      if (!/^xl\/(sharedStrings\.xml|worksheets\/sheet\d+\.xml|workbook\.xml)$/.test(nombre)) continue;
+      var ds = lo + 30 + u16(v, lo + 26) + u16(v, lo + 28), datos = v.subarray(ds, ds + csz);
+      if (met === 0) out[nombre] = dec.decode(datos);
+      else if (met === 8) out[nombre] = await new Response(new Blob([datos]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).text();
+    }
+    return out;
+  }
+  async function leerHoja(buf) {
+    var z = await zipLeer(buf), hoja = z['xl/worksheets/sheet1.xml'] || z[Object.keys(z).filter(function (k) { return /worksheets/.test(k); }).sort()[0]];
+    if (!hoja) throw new Error('sin hoja');
+    var xml = function (t) { return new DOMParser().parseFromString(t, 'application/xml'); }, comp = [];
+    if (z['xl/sharedStrings.xml']) Array.prototype.forEach.call(xml(z['xl/sharedStrings.xml']).getElementsByTagName('si'), function (si) { comp.push(Array.prototype.map.call(si.getElementsByTagName('t'), function (t) { return t.textContent; }).join('')); });
+    var cel = {};
+    Array.prototype.forEach.call(xml(hoja).getElementsByTagName('c'), function (c) {
+      var r = c.getAttribute('r'), t = c.getAttribute('t'), vv = c.getElementsByTagName('v')[0], val = null;
+      if (t === 'inlineStr') val = (c.getElementsByTagName('t')[0] || {}).textContent; else if (vv) val = t === 's' ? comp[Number(vv.textContent)] : t === 'str' || t === 'e' ? vv.textContent : Number(vv.textContent);
+      if (val !== null && val !== undefined && val !== '') cel[r] = val;
+    });
+    return cel;
+  }
+  function interpretarHoja(c) {
+    var txt = function (a) { return c[a] == null ? '' : String(c[a]).trim(); }, up = function (a) { return txt(a).toUpperCase(); }, num = function (a) { var v = Number(c[a]); return isFinite(v) ? Math.round(v) : 0; };
+    var filas = 0; Object.keys(c).forEach(function (k) { filas = Math.max(filas, Number(k.replace(/\D/g, ''))); }); filas = Math.max(filas, 30);
+    var fe = 0, fs = 0, fp = 0, fh = 0, gi = 0, ge = 0, gp = 0;
+    for (var r = 1; r <= filas + 5; r++) {
+      var a = up('A' + r), g = up('G' + r);
+      if (a === 'EGRESOS' && !fe) fe = r; if (a === 'SALDO MENSUAL' && !fs) fs = r; if (a === 'SALDO PARCIAL' && !fp) fp = r;
+      if (up('B' + r) === 'INGRESOS FIJOS') fh = r;
+      if (g === 'INGRESOS' && !gi) gi = r; if (g === 'EGRESOS' && !ge) ge = r; if (g === 'GASTOSPRIMARIOS' && !gp) gp = r;
+    }
+    var falta = []; if (!fe) falta.push('«EGRESOS» en la columna A'); if (!fs) falta.push('«SALDO MENSUAL» en la columna A'); if (!fp) falta.push('«SALDO PARCIAL» en la columna A'); if (!gi) falta.push('«Ingresos» en la columna G');
+    if (falta.length) throw new Error('No encontré ' + falta.join(', ') + '.');
+    var ing = [], con = [], cue = [], r2;
+    for (r2 = (fh || 3) + 1; r2 < fe; r2++) if (txt('A' + r2)) ing.push({ id: uid(), nombre: txt('A' + r2), monto: num('B' + r2) });
+    for (r2 = fs + 1; r2 < fp; r2++) if (txt('A' + r2)) con.push({ id: uid(), nombre: txt('A' + r2), cat: 'P', variable: num('D' + r2), fijo: num('E' + r2), ok: false });
+    for (r2 = (fh || 3); r2 < gi; r2++) if (txt('G' + r2)) cue.push({ id: uid(), nombre: txt('G' + r2), monto: num('H' + r2) });
+    var pct = { P: 50, R: 30, A: 20 };
+    if (gp) { var pv = [num0(c['G' + (gp + 1)]), num0(c['H' + (gp + 1)]), num0(c['J' + (gp + 1)])]; if (pv.every(function (x) { return x != null; })) { pv = pv.map(function (x) { return Math.round(x <= 1 ? x * 100 : x); }); if (pv[0] + pv[1] + pv[2] === 100) pct = { P: pv[0], R: pv[1], A: pv[2] }; } }
+    var mes = -1, nm = (txt('G1') + ' ' + txt('D2')).toLowerCase(); MESES.forEach(function (x, i) { if (mes < 0 && nm.indexOf(x.toLowerCase()) >= 0) mes = i; });
+    return { m: { ingresos: ing, conceptos: con, cuentas: cue, egManual: ge && c['H' + ge] != null ? Math.abs(num('H' + ge)) : null, pct: pct }, mes: mes };
+  }
+  function num0(v) { v = Number(v); return v === v && v != null && isFinite(v) ? v : null; }
+  async function importarExcel(f) {
+    try {
+      var h = interpretarHoja(await leerHoja(await f.arrayBuffer())), hoy = new Date(), n = h.m;
+      if (!n.conceptos.length && !n.ingresos.length) throw new Error('El archivo no tiene conceptos ni ingresos.');
+      if (n.egManual != null && n.egManual === calc(n).vars) n.egManual = null;
+      dialogo('<h3>Importar «' + esc(f.name) + '»</h3><p>Encontré ' + n.ingresos.length + ' ingresos, ' + n.conceptos.length + ' conceptos y ' + n.cuentas.length + ' cuentas.</p>' +
+        '<label class="f">Mes<select id="xm">' + MESES.map(function (x, i) { return '<option value="' + i + '"' + (i === (h.mes >= 0 ? h.mes : hoy.getMonth()) ? ' selected' : '') + '>' + x + '</option>'; }).join('') + '</select></label>' +
+        '<label class="f">Año<input type="text" id="xa" value="' + hoy.getFullYear() + '" inputmode="numeric"></label>' +
+        '<label class="f">Guardar en<select id="xd"><option value="act">«' + esc(P().nombre) + '» (el que tienes abierto)</option><option value="nuevo">Un presupuesto nuevo</option></select></label>' +
+        '<p class="hint">Si ese mes ya existe, se reemplaza (puedes deshacer). Las categorías (Primario / Prescindible / Ahorro) no vienen en el Excel: se toman de los conceptos que ya tengas con el mismo nombre; los demás quedan como Primario.</p>', function () {
+        var y = parseInt(document.getElementById('xa').value, 10); if (!(y >= 2000 && y <= 2100)) { aviso('Escribe un año válido, por ejemplo ' + hoy.getFullYear() + '.'); return false; }
+        var k = y + '-' + String(Number(document.getElementById('xm').value) + 1).padStart(2, '0'), nuevo = document.getElementById('xd').value === 'nuevo';
+        mut(function () {
+          var conocidas = {}; if (!nuevo) Object.keys(P().meses).forEach(function (kk) { P().meses[kk].conceptos.forEach(function (c) { conocidas[c.nombre.toLowerCase()] = c.cat; }); });
+          n.conceptos.forEach(function (c) { c.cat = conocidas[c.nombre.toLowerCase()] || 'P'; });
+          if (nuevo) { var id = uid(), o = {}; o[k] = n; D.p[id] = { nombre: f.name.replace(/\.xlsx$/i, '').slice(0, 40) || 'Importado', meses: o, mes: k }; D.orden.push(id); D.activo = id; }
+          else { P().meses[k] = n; P().mes = k; }
+        });
+        aviso('Excel importado en ' + nombreMes(k) + '.', 'Deshacer', deshacer);
+      });
+    } catch (x) { aviso('No pude leer ese Excel. ' + (x && x.message && x.message.indexOf('No encontré') === 0 ? x.message + ' Debe tener el mismo formato del presupuesto original.' : 'Debe ser un .xlsx con el mismo formato del presupuesto original.')); }
+  }
   document.getElementById('fimp').onchange = function (e) {
     var f = e.target.files && e.target.files[0]; e.target.value = ''; if (!f) return;
+    if (/\.xlsx$/i.test(f.name)) return importarExcel(f);
     var r = new FileReader(); r.onload = function () {
       try { var o = JSON.parse(r.result); if (!o || o.v !== 1 || !o.p || !o.orden || !o.orden.length || !o.orden.every(function (id) { return o.p[id] && o.p[id].meses && Object.keys(o.p[id].meses).length && o.p[id].meses[o.p[id].mes]; })) throw 0;
         if (!confirm('Esto reemplaza todo lo que hay ahora en este navegador por el respaldo. ¿Seguro?')) return; snap(); D = o; guardarYa(); pintar(); aviso('Respaldo importado.', 'Deshacer', deshacer);
