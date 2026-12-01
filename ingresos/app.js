@@ -308,6 +308,7 @@
     $app.innerHTML = h + '</section>'; window.scrollTo(0, 0);
     var ta = document.getElementById('tx'); if (ta) ta.focus();
   }
+  setTimeout(function () { if (!document.hidden) track('vivo'); }, 8000);
   function siguiente() { var s = actual(); if (s) { if (S.paso === 0) track('inicio'); track('pregunta', { n: S.paso + 1, qid: s.id, resp: respTxt(s) }); } S.paso++; guardar(); pintar(); }
   function actual() { return pasos()[S.paso]; }
   $app.addEventListener('click', function (e) {
