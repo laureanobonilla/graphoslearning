@@ -8,7 +8,7 @@
   var CAT_ORDER = ['P', 'R', 'A'];
   var uid = function () { return Math.random().toString(36).slice(2, 9); };
   var $app = document.getElementById('app'), $dlg = document.getElementById('dlg'), $toast = document.getElementById('toast');
-  var PRIV = location.hash !== '#prueba', API = '/.netlify/functions/presupuesto', TK = 'presupuesto_tk', REV = 0, bloqueado = false;
+  var PRIV = location.hash !== '#prueba', API = '/.netlify/functions/presupuesto', REV = 0, bloqueado = false;
   var D, undo = [], redo = [], ordenMonto = false, dragId = null, saveT = null;
 
   // ---------- Plantillas ----------
@@ -33,7 +33,7 @@
     return datosIniciales();
   }
   function guardarYa() {
-    if (PRIV) { if (bloqueado) return; fetch(API, { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + localStorage.getItem(TK) }, body: JSON.stringify({ accion: 'guardar', data: D, rev: REV }) }).then(function (r) { return r.json().then(function (j) { return [r.status, j]; }); }).then(function (x) {
+    if (PRIV) { if (bloqueado) return; api({ method: 'POST', body: JSON.stringify({ accion: 'guardar', data: D, rev: REV }) }).then(function (x) {
       if (x[0] === 200) { REV = x[1].rev; } else if (x[0] === 409) { bloqueado = true; aviso(x[1].error); } else if (x[0] === 401) { bloqueado = true; aviso('Tu sesión venció. Recarga la página y entra con Google.'); } else aviso('No se pudo guardar en el servidor. Revisa tu conexión.');
     }).catch(function () { aviso('No se pudo guardar en el servidor. Revisa tu conexión.'); }); return; }
     try { localStorage.setItem(KEY, JSON.stringify(D)); } catch (e) { aviso('No se pudo guardar en este navegador. Descarga un respaldo.'); } }
@@ -189,7 +189,7 @@
     else if (act === 'undo') deshacer();
     else if (act === 'print') window.print();
     else if (act === 'entrar') { history.replaceState(null, '', location.pathname); location.reload(); }
-    else if (act === 'salir') { localStorage.removeItem(TK); location.reload(); }
+    else if (act === 'salir') { window.netlifyIdentity.logout(); }
     else if (act === 'exp') respaldo();
     else if (act === 'imp') document.getElementById('fimp').click();
     else if (act === 'csv') csvMes();
@@ -354,31 +354,33 @@
   window.addEventListener('hashchange', function () { location.reload(); });
   // ---------- Arranque ----------
   function pantalla(html) { $app.innerHTML = '<div class="gate"><div class="gatebox">' + html + '</div></div>'; }
+  var ID = window.netlifyIdentity;
+  function token() { var u = ID && ID.currentUser(); return u ? u.jwt() : Promise.reject(new Error('sin sesión')); }
+  function api(opt) { return token().then(function (t) { opt = opt || {}; opt.headers = Object.assign({ 'Content-Type': 'application/json', Authorization: 'Bearer ' + t }, opt.headers); return fetch(API, opt); }).then(function (r) { return r.json().then(function (j) { return [r.status, j]; }); }); }
   function entrar(res) {
-    if (res.token) localStorage.setItem(TK, res.token); REV = res.rev || 0;
+    REV = res.rev || 0;
     if (res.data && res.data.v === 1) { D = res.data; pintar(); }
     else { D = datosIniciales(); pintar(); aviso('Aún no hay datos guardados en tu cuenta: empieza a llenar o importa un respaldo.'); guardarYa(); }
   }
-  function puertaGoogle(msg) {
-    pantalla('<h1 class="serif">Mi presupuesto</h1><p>Entra con tu cuenta de Google.</p>' + (msg ? '<p class="warn">' + esc(msg) + '</p>' : '') + '<div id="gbtn" style="min-height:44px"></div><p style="margin:22px 0 0"><a class="btn ghost" href="#prueba">Ver página de prueba</a></p>');
-    fetch(API).then(function (r) { return r.json(); }).then(function (cfg) {
-      if (!cfg.clientId) { document.getElementById('gbtn').innerHTML = '<p class="warn">Falta configurar GOOGLE_CLIENT_ID en Netlify.</p>'; return; }
-      var sc = document.createElement('script'); sc.src = 'https://accounts.google.com/gsi/client'; sc.async = true;
-      sc.onload = function () {
-        google.accounts.id.initialize({ client_id: cfg.clientId, callback: function (resp) {
-          fetch(API, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ accion: 'login', credential: resp.credential }) }).then(function (r) { return r.json().then(function (j) { return [r.status, j]; }); }).then(function (x) {
-            if (x[0] === 200) entrar(x[1]); else puertaGoogle(x[0] === 403 ? 'Esa cuenta de Google no tiene acceso a esta página.' : (x[1].error || 'No se pudo entrar.'));
-          }).catch(function () { puertaGoogle('No se pudo conectar. Intenta de nuevo.'); });
-        } });
-        google.accounts.id.renderButton(document.getElementById('gbtn'), { theme: 'outline', size: 'large', text: 'signin_with', locale: 'es' });
-      };
-      document.head.appendChild(sc);
-    }).catch(function () { puertaGoogle('No se pudo conectar. Intenta de nuevo.'); });
+  function cargarPrivado() {
+    pantalla('<p>Cargando…</p>');
+    api().then(function (x) {
+      if (x[0] === 200) entrar(x[1]);
+      else if (x[0] === 403) puertaGoogle('Esa cuenta no tiene acceso a esta página. Cierra sesión y entra con la tuya.', true);
+      else puertaGoogle(x[1].error || 'No se pudo entrar.');
+    }).catch(function () { puertaGoogle(); });
+  }
+  function puertaGoogle(msg, salir) {
+    pantalla('<h1 class="serif">Mi presupuesto</h1><p>Inicia sesión para ver tus datos.</p>' + (msg ? '<p class="warn">' + esc(msg) + '</p>' : '') + '<button class="btn" id="gbtn">' + (salir ? 'Cerrar sesión' : 'Iniciar sesión') + '</button><p style="margin:22px 0 0"><a class="btn ghost" href="#prueba">Ver página de prueba</a></p>');
+    document.getElementById('gbtn').onclick = function () { if (salir) ID.logout(); else ID.open('login'); };
   }
   if (!PRIV) { D = cargar(); guardarYa(); pintar(); }
+  else if (!ID) puertaGoogle('No se pudo cargar el inicio de sesión. Recarga la página.');
   else {
-    pantalla('<p>Cargando…</p>'); var tk = localStorage.getItem(TK);
-    if (!tk) puertaGoogle();
-    else fetch(API, { headers: { Authorization: 'Bearer ' + tk } }).then(function (r) { return r.json(); }).then(function (j) { if (j.email) entrar(j); else { localStorage.removeItem(TK); puertaGoogle(); } }).catch(function () { puertaGoogle('No se pudo conectar. Intenta de nuevo.'); });
+    pantalla('<p>Cargando…</p>');
+    ID.on('login', function () { ID.close(); cargarPrivado(); });
+    ID.on('logout', function () { location.reload(); });
+    ID.on('init', function (u) { if (u) cargarPrivado(); else puertaGoogle(); });
+    ID.init();
   }
 })();
