@@ -41,10 +41,10 @@ function perfil(b) {
     const p = b && b.p || {};
     return {
         pais: clean(p.pais, 40), moneda: clean(p.moneda, 40), simbolo: clean(p.simbolo, 6),
-        situacion: clean(p.situacion, 100), edad: clean(p.edad, 20), zona: clean(p.zona, 60),
-        ingreso: Math.max(0, Math.round(num(p.ingreso))), meta: Math.max(0, Math.round(num(p.meta))), plazo: clean(p.plazo, 40), objetivo: clean(p.objetivo, 100),
+        situacion: clean(p.situacion, 260), edad: clean(p.edad, 20), zona: clean(p.zona, 60),
+        ingreso: Math.max(0, Math.round(num(p.ingreso))), meta: Math.max(0, Math.round(num(p.meta))), plazo: clean(p.plazo, 40), objetivo: clean(p.objetivo, 220),
         fuentes: lista(p.fuentes, 8), holgura: clean(p.holgura, 100), ahorros: clean(p.ahorros, 60),
-        horas: clean(p.horas, 60), horario: lista(p.horario, 6), responsabilidades: lista(p.responsabilidades, 6), movilidad: clean(p.movilidad, 100),
+        horas: clean(p.horas, 60), horario: lista(p.horario, 6), responsabilidades: lista(p.responsabilidades, 6), movilidad: clean(p.movilidad, 220),
         habilidades: lista(p.habilidades, 10), fuertes: lista(p.fuertes, 4), experiencia: clean(p.experiencia, 100), piden: lista(p.piden, 8, 100),
         estudios: clean(p.estudios, 60), idiomas: lista(p.idiomas, 5), sabe: clean(p.sabe, 400), idea: clean(p.idea, 300),
         recursos: lista(p.recursos, 12, 100), red: clean(p.red, 100), redes: clean(p.redes, 100), riesgo: clean(p.riesgo, 100), prefiere: lista(p.prefiere, 3), obstaculos: lista(p.obstaculos, 3, 100),

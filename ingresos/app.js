@@ -123,21 +123,21 @@
   var PASOS = (function () {
     var p = [], L = function (a) { return a.map(function (x) { return Array.isArray(x) ? x[0] : x; }); };
     function add(o) { p.push(o); }
-    add({ id: 'sit', sec: 'Tu punto de partida', tipo: 'uno', q: '¿Cuál describe mejor tu situación hoy?', ops: function () { return L(SIT); } });
+    add({ id: 'sit', sec: 'Tu punto de partida', tipo: 'multi', q: '¿Cuáles describen tu situación hoy?', sub: 'Elige todas las que apliquen (hasta 3). Por ejemplo, un empleo y un negocio propio a la vez.', ops: function () { return L(SIT); }, max: 3 });
     add({ id: 'edad', sec: 'Tu punto de partida', tipo: 'uno', q: '¿En qué rango de edad estás?', ops: function () { return EDAD; }, sub: 'Sirve para ajustar las opciones a tu etapa; no cambia tu puntaje.' });
     add({ id: 'zona', sec: 'Tu punto de partida', tipo: 'uno', q: '¿Dónde vives?', ops: function () { return ZONA; } });
     add({ id: 'moneda', sec: 'Tu dinero hoy', tipo: 'moneda', q: '¿En qué moneda piensas tus ingresos?' });
-    add({ id: 'ingreso', sec: 'Tu dinero hoy', tipo: 'uno', q: '¿Cuánto ingresa al mes por tu trabajo hoy, después de impuestos?', sub: 'Un aproximado sirve. Si no tienes ingresos propios, elige esa opción.', ops: function () { return L(mon(S.moneda).rangos); } });
+    add({ id: 'ingreso', sec: 'Tu dinero hoy', tipo: 'uno', q: '¿Cuánto ingresa al mes por tu trabajo hoy, después de impuestos?', sub: 'Un aproximado sirve. Si no tienes ingresos propios, elige esa opción.', ops: function () { return mon(S.moneda).rangos.map(function (x) { return x[1]; }); } });
     add({ id: 'fuentes', sec: 'Tu dinero hoy', tipo: 'multi', q: '¿De dónde viene el dinero que entra hoy?', ops: function () { return FUENTES; }, ninguna: 'Por ahora no entra dinero propio', max: 7 });
     add({ id: 'holgura', sec: 'Tu dinero hoy', tipo: 'uno', q: 'Después de pagar lo básico del mes, ¿cómo quedas?', ops: function () { return L(HOLG); } });
     add({ id: 'ahorros', sec: 'Tu dinero hoy', tipo: 'uno', q: '¿Cuánto tienes ahorrado?', ops: function () { return AHORROS; } });
-    add({ id: 'meta', sec: 'Tu meta', tipo: 'uno', q: '¿Cuánto te gustaría ganar al mes?', ops: function () { return L(mon(S.moneda).metas); } });
+    add({ id: 'meta', sec: 'Tu meta', tipo: 'uno', q: '¿Cuánto te gustaría ganar al mes?', ops: function () { return mon(S.moneda).metas.map(function (x) { return x[1]; }); } });
     add({ id: 'plazo', sec: 'Tu meta', tipo: 'uno', q: '¿Para cuándo quisieras lograrlo?', ops: function () { return PLAZO; } });
-    add({ id: 'objetivo', sec: 'Tu meta', tipo: 'uno', q: '¿Qué es lo que más quieres lograr?', ops: function () { return OBJ; } });
+    add({ id: 'objetivo', sec: 'Tu meta', tipo: 'multi', q: '¿Qué quieres lograr? Elige hasta 2.', ops: function () { return OBJ; }, max: 2 });
     add({ id: 'horas', sec: 'Tu tiempo', tipo: 'uno', q: '¿Cuántas horas a la semana podrías dedicar a ganar más dinero?', sub: 'Además de lo que ya haces.', ops: function () { return L(HORAS); } });
     add({ id: 'horario', sec: 'Tu tiempo', tipo: 'multi', q: '¿En qué horarios podrías hacerlo?', ops: function () { return HORARIO; }, max: 5 });
     add({ id: 'resp', sec: 'Tu tiempo', tipo: 'multi', q: '¿Qué responsabilidades te quitan tiempo o energía?', ops: function () { return RESP; }, ninguna: 'Ninguna de estas', max: 5 });
-    add({ id: 'mov', sec: 'Tu tiempo', tipo: 'uno', q: '¿Cómo te mueves?', ops: function () { return MOV; } });
+    add({ id: 'mov', sec: 'Tu tiempo', tipo: 'multi', q: '¿Cómo te mueves y dónde puedes trabajar? Elige todo lo que aplique.', ops: function () { return MOV; }, max: 4 });
     add({ id: 'hab', sec: 'Lo que sabes hacer', tipo: 'multi', q: '¿Qué sabes hacer? Elige todo lo que quieras (hasta 8).', sub: 'Incluye lo que haces en casa o por gusto, aunque nunca te hayan pagado por eso.', ops: function () { return HAB; }, max: 8 });
     add({ id: 'fuerte', sec: 'Lo que sabes hacer', tipo: 'multi', q: '¿En cuáles te sientes más fuerte? Elige hasta 3.', ops: function () { return (S.a.hab || []).filter(function (i) { return i >= 0; }).map(function (i) { return HAB[i]; }); }, max: 3, si: function () { return (S.a.hab || []).filter(function (i) { return i >= 0; }).length >= 2; }, mapa: function () { return (S.a.hab || []).filter(function (i) { return i >= 0; }); } });
     add({ id: 'exper', sec: 'Lo que sabes hacer', tipo: 'uno', q: '¿Cuánta experiencia tienes en lo que mejor haces?', ops: function () { return EXPE; } });
@@ -160,6 +160,7 @@
   // ---------- Estado ----------
   var S = { paso: 0, moneda: 'CRC', local: 'CRC', elegida: false, pais: '', a: {}, ro: {}, ia: null, sinIA: false };
   try { var g = JSON.parse(localStorage.getItem(KEY) || 'null'); if (g && g.v === 2 && g.s) S = g.s; } catch (e) {}
+  ['sit', 'objetivo', 'mov'].forEach(function (k) { if (typeof S.a[k] === 'number') S.a[k] = [S.a[k]]; });
   function guardar() { try { localStorage.setItem(KEY, JSON.stringify({ v: 2, s: S })); } catch (e) {} }
   function reiniciar() { S = { paso: 0, moneda: S.moneda, local: S.local, elegida: S.elegida, pais: S.pais, a: {}, ro: {}, ia: null, sinIA: false }; guardar(); pintar(); }
 
@@ -186,7 +187,7 @@
   function total(p) { return Object.keys(DIM).reduce(function (s, k) { return s + DIM[k].w * p[k]; }, 0); }
   function factores() {
     var f = 1, sit = val('sit'), hol = val('holgura'), rg = val('riesgo'), h = val('horas'), rec = (val('recursos') || []).filter(function (i) { return i >= 0; }).length;
-    var s = SIT[sit >= 0 && sit != null ? sit : 10][1], hh = HORAS[h >= 0 && h != null ? h : 2][1], ho = HOLG[hol >= 0 && hol != null ? hol : 1][1], ri = RIESGO[rg >= 0 && rg != null ? rg : 1][1];
+    var sl = (sit || []).filter(function (i) { return i >= 0; }), s = sl.length ? sl.reduce(function (a, i) { return a + SIT[i][1]; }, 0) / sl.length : 1, hh = HORAS[h >= 0 && h != null ? h : 2][1], ho = HOLG[hol >= 0 && hol != null ? hol : 1][1], ri = RIESGO[rg >= 0 && rg != null ? rg : 1][1];
     return s * hh * ho * ri * (0.92 + 0.025 * Math.min(6, rec));
   }
   function tasa(q, esc) { var g = (0.004 + 0.019 * q) * factores() + 0.004 * esc; return Math.max(0.002, Math.min(0.045, g)); }
@@ -217,9 +218,9 @@
   // ---------- Perfil que se envía a la IA (todo en texto legible) ----------
   function perfilIA(M) {
     var c = mon(S.moneda), orden = M.orden;
-    return { pais: PAISES[S.pais] || '', moneda: c.nom, simbolo: c.sim, situacion: etiqueta(SIT, 'sit'), edad: etiqueta(EDAD, 'edad'), zona: etiqueta(ZONA, 'zona'),
-      ingreso: M.I0, meta: M.meta, plazo: etiqueta(PLAZO, 'plazo'), objetivo: etiqueta(OBJ, 'objetivo'), fuentes: etiquetas(FUENTES, 'fuentes'), holgura: etiqueta(HOLG, 'holgura'), ahorros: etiqueta(AHORROS, 'ahorros'),
-      horas: etiqueta(HORAS, 'horas'), horario: etiquetas(HORARIO, 'horario'), responsabilidades: etiquetas(RESP, 'resp'), movilidad: etiqueta(MOV, 'mov'),
+    return { pais: PAISES[S.pais] || '', moneda: c.nom, simbolo: c.sim, situacion: etiquetas(SIT, 'sit').join(' + '), edad: etiqueta(EDAD, 'edad'), zona: etiqueta(ZONA, 'zona'),
+      ingreso: M.I0, meta: M.meta, plazo: etiqueta(PLAZO, 'plazo'), objetivo: etiquetas(OBJ, 'objetivo').join('; '), fuentes: etiquetas(FUENTES, 'fuentes'), holgura: etiqueta(HOLG, 'holgura'), ahorros: etiqueta(AHORROS, 'ahorros'),
+      horas: etiqueta(HORAS, 'horas'), horario: etiquetas(HORARIO, 'horario'), responsabilidades: etiquetas(RESP, 'resp'), movilidad: etiquetas(MOV, 'mov').join('; '),
       habilidades: etiquetas(HAB, 'hab'), fuertes: (val('fuerte') || []).filter(function (i) { return i >= 0; }).map(function (i) { return HAB[(val('hab') || []).filter(function (x) { return x >= 0; })[i]]; }).filter(Boolean),
       experiencia: etiqueta(EXPE, 'exper'), piden: etiquetas(PIDEN, 'piden'), estudios: etiqueta(ESTUD, 'estud'), idiomas: etiquetas(IDIOMAS, 'idiom'), sabe: val('sabe') || '', idea: val('idea') || '',
       recursos: etiquetas(RECURSOS, 'recursos'), red: etiqueta(RED, 'red'), redes: etiqueta(REDES, 'redes'), riesgo: etiqueta(RIESGO, 'riesgo'), prefiere: etiquetas(PREF, 'pref'), obstaculos: etiquetas(OBST, 'obst'),
