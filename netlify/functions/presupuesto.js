@@ -3,11 +3,11 @@
 //   POST login     → verifica el token de Google; si es el dueño devuelve sesión + datos
 //   GET  (Bearer)  → { data, rev }
 //   POST guardar   → guarda { data, rev } (rechaza si otra pestaña guardó antes)
-// Variables de Netlify: PRESUPUESTO_EMAIL (correo del dueño), SUPABASE_URL, SUPABASE_SERVICE_KEY.
+// Variables de Netlify: SUPABASE_URL, SUPABASE_SERVICE_KEY.
 // Requiere el proveedor Google activado en Supabase → Authentication (igual que Superlivechat).
 const crypto = require('crypto');
 const { json, sb } = require('./_lib/rot-core');
-const DUENO = String(process.env.PRESUPUESTO_EMAIL || '').trim().toLowerCase();   // el correo del dueño va en la variable de Netlify PRESUPUESTO_EMAIL
+const DUENO = 'bonillapretiz@gmail.com';   // único correo con acceso
 const CLAVE = 'dueno';
 const DIAS = 30, MAX = 600 * 1024;
 const secreto = () => crypto.createHash('sha256').update('presupuesto|' + (process.env.SUPABASE_SERVICE_KEY || '')).digest();
