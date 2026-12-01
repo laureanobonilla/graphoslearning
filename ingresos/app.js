@@ -26,9 +26,9 @@
     return (CACHE_M[code] = { sim: t[0], nombre: t[2], paso: bonito(r * 10, [1, 2, 5, 10]), inicio: bonito(300 * r, L), rangos: rangos });
   }
   var MONEDAS = new Proxy({}, { get: function (_, c) { return mon(c); } });
-  var FUENTES = [['emp', 'Soy empleado (salario)'], ['ind', 'Trabajo por mi cuenta (freelance, servicios)'], ['neg', 'Tengo un negocio propio'], ['mix', 'Combino varias cosas o estoy empezando']];
-  var HORAS = [[0.8, 'Menos de 3 horas'], [1.0, 'Entre 3 y 6 horas'], [1.2, 'Entre 7 y 12 horas'], [1.35, 'Más de 12 horas']];
-  var FUENTE_F = { emp: 0.8, ind: 1.15, neg: 1.3, mix: 1.0 };
+  var FUENTES = [['emp', 'Soy empleado (salario)'], ['ind', 'Trabajo por mi cuenta (freelance, servicios)'], ['neg', 'Tengo un negocio propio'], ['emp2', 'Soy empleado y además hago algo por mi cuenta'], ['mix', 'Combino varias cosas o estoy empezando'], ['est', 'Estudio y todavía no tengo un ingreso fijo'], ['pen', 'Estoy pensionado o jubilado'], ['otro', 'Otra situación']];
+  var HORAS = [[0.65, 'Casi nada (menos de 1 hora)'], [0.8, 'Entre 1 y 3 horas'], [1.0, 'Entre 3 y 6 horas'], [1.2, 'Entre 7 y 12 horas'], [1.35, 'Entre 13 y 20 horas'], [1.45, 'Más de 20 horas'], [0.95, 'Cambia mucho de una semana a otra']];
+  var FUENTE_F = { emp: 0.8, emp2: 1.0, ind: 1.15, neg: 1.3, mix: 1.0, est: 1.0, pen: 0.75, otro: 1.0 };
 
   // ---------- Dimensiones ----------
   var DIM = {
@@ -69,29 +69,30 @@
 
   // ---------- Preguntas (cada opción: [texto, puntos 0-3]) ----------
   var Q = [
-    ['EXP', 'Cuando tienes algo que podrías ofrecer (un servicio, una idea, tu trabajo), ¿qué haces normalmente?', [['Lo ofrezco pronto, aunque no esté perfecto', 3], ['Lo ofrezco cuando siento que ya está bastante bien', 2], ['Espero a que alguien me lo pida o me descubra', 1], ['Casi nunca lo ofrezco; me da vergüenza o miedo', 0]]],
-    ['TERM', 'De los últimos 3 proyectos, planes o metas que empezaste, ¿cuántos terminaste?', [['Los 3', 3], ['2', 2], ['1', 1], ['Ninguno', 0]]],
-    ['PRE', 'Cuando alguien te pregunta cuánto cobras (o cuánto vale tu trabajo)…', [['Doy un precio claro y no me disculpo', 3], ['Lo digo, pero suelo bajarlo rápido si dudan', 2], ['Pregunto cuánto tienen de presupuesto y me adapto', 1], ['Me da pena y casi siempre cobro menos de lo que quisiera', 0]]],
-    ['FOCO', 'Al terminar la semana, ¿puedes decir si lo que hiciste te hizo más valioso o solo te mantuvo ocupado?', [['Sí, lo reviso cada semana', 3], ['A veces lo pienso, sin método', 2], ['Rara vez; vivo apagando incendios', 1], ['No lo había pensado así', 0]]],
-    ['DESC', 'Cuando el trabajo se pone incómodo, ¿qué haces?', [['Sigo un rato más y dejo el descanso como premio después', 3], ['Hago una pausa corta y regreso', 2], ['Me paso a algo agradable «solo un ratito» (redes, series, música, comida)', 1], ['Termino distrayéndome el resto del día', 0]]],
-    ['ESC', '¿Qué parte de lo que ganas seguiría entrando si no pudieras trabajar durante un mes?', [['Más de la mitad', 3], ['Entre 20% y 50%', 2], ['Menos de 20%', 1], ['Nada: si no trabajo, no entra nada', 0]]],
-    ['AHO', '¿Cuánto de tu ingreso ahorras de forma automática, sin depender de la fuerza de voluntad?', [['10% o más, automático', 3], ['Algo, pero lo hago a mano', 2], ['Lo que sobra a fin de mes, si sobra', 1], ['Nada; llego justo o endeudado', 0]]],
-    ['INT', 'Cuando prometes algo (fecha, entrega, calidad), ¿qué tan seguido cumples?', [['Casi siempre; la gente confía en mí', 3], ['La mayoría de las veces', 2], ['A veces fallo y me cuesta avisar', 1], ['Con frecuencia no cumplo', 0]]],
-    ['CUL', '¿Cómo te sientes cuando piensas en ganar mucho más dinero?', [['Tranquilo: es libertad, tiempo y opciones', 3], ['Bien, aunque con dudas', 2], ['Incómodo, como si estuviera «mal visto»', 1], ['Culpable o con mucha ansiedad', 0]]],
-    ['BORDE', 'En una semana típica, ¿cuánto tiempo dedicas a aprender o practicar algo que todavía te sale mal?', [['Una parte fija y protegida (varias horas)', 3], ['Algo, pero cuando sobra tiempo', 2], ['Muy poco; casi todo es lo que ya domino', 1], ['Nada; voy en piloto automático', 0]]],
-    ['EXP', '¿Cuántas veces en el último mes le propusiste algo a alguien (una venta, una propuesta, una colaboración, mostrar un trabajo)?', [['Más de 5 veces', 3], ['Entre 2 y 5', 2], ['Una vez', 1], ['Ninguna', 0]]],
-    ['TERM', 'Cuando llega la parte aburrida de un proyecto y aparece una idea nueva más emocionante…', [['La anoto y sigo con lo que estaba', 3], ['A veces cedo, pero suelo volver', 2], ['Suelo cambiar de proyecto', 1], ['Casi siempre cambio y dejo el anterior', 0]]],
-    ['PRE', '¿Cuándo fue la última vez que subiste tus precios o pediste un aumento o una mejora?', [['En los últimos 12 meses', 3], ['Hace entre 1 y 3 años', 2], ['Hace más de 3 años', 1], ['Nunca lo he hecho', 0]]],
-    ['ESC', '¿Has creado algo que se pueda vender varias veces (producto, curso, app, plantilla, contenido, participación en un negocio)?', [['Sí, y ya estoy vendiendo', 3], ['Sí, pero todavía no vendo', 2], ['Lo he pensado', 1], ['No', 0]]],
-    ['FOCO', '¿Tienes definido qué ingreso quieres dentro de 12 meses y cómo lo lograrías?', [['Sí, con cifra y plan', 3], ['Tengo una cifra aproximada y un plan vago', 2], ['Solo tengo ganas de ganar más', 1], ['No lo he definido', 0]]],
-    ['EXP', 'Si te dicen «no» a una oferta tuya, ¿qué pasa después?', [['Pregunto qué faltó, ajusto y vuelvo a intentar', 3], ['Me molesta un rato, pero sigo', 2], ['Me cuesta varios días volver a ofrecer', 1], ['Prefiero no volver a exponerme', 0]]],
-    ['BORDE', 'Cuando una tarea nueva te incomoda porque no sabes hacerla…', [['Es la que hago primero', 3], ['La hago, pero después de postergarla', 2], ['La delego o la evito si puedo', 1], ['La abandono', 0]]],
-    ['TERM', '¿Tienes algo concreto en marcha ahora mismo que te dé, o pueda darte, dinero?', [['Sí, uno solo y estoy enfocado en él', 3], ['Sí, pero varios a la vez', 2], ['Ideas, pero nada en marcha', 1], ['Nada', 0]]],
-    ['DESC', '¿Cuánto tiempo al día se te va en cosas que te entretienen pero no te acercan a tus metas?', [['Menos de 30 minutos', 3], ['Entre 30 minutos y 1 hora', 2], ['Entre 1 y 3 horas', 1], ['Más de 3 horas', 0]]],
-    ['AHO', '¿Sabes cuánto gastas al mes y en qué?', [['Sí, lo llevo registrado', 3], ['Tengo una idea aproximada', 2], ['Muy poca idea', 1], ['No tengo idea', 0]]],
-    ['INT', '¿Cuántas personas te han recomendado o han repetido contigo por tu trabajo (clientes, jefes, colegas)?', [['Varias; es lo que más oportunidades me trae', 3], ['Algunas', 2], ['Pocas', 1], ['Ninguna que yo sepa', 0]]],
-    ['CUL', '¿Qué piensas de la gente que gana mucho dinero?', [['Que lo logra aportando valor, y que yo también puedo', 3], ['Depende de cada caso', 2], ['Que suele tener suerte o ventajas', 1], ['Que casi siempre hay algo turbio', 0]]]
+    ['EXP', 'Cuando tienes algo que podrías ofrecer (un servicio, una idea, tu trabajo), ¿qué haces normalmente?', [['Lo ofrezco pronto, aunque no esté perfecto', 3], ['Lo ofrezco a varias personas apenas lo tengo medio listo', 2.5], ['Lo ofrezco cuando siento que ya está bastante bien', 2], ['Solo lo ofrezco a gente de confianza', 1.5], ['Espero a que alguien me lo pida o me descubra', 1], ['Casi nunca lo ofrezco; me da vergüenza o miedo', 0]]],
+    ['TERM', 'De los últimos 3 proyectos, planes o metas que empezaste, ¿cuántos terminaste?', [['Los 3', 3], ['2 completos y el tercero casi', 2.5], ['2', 2], ['1 completo y otro a medias', 1.5], ['1', 1], ['Ninguno', 0]]],
+    ['PRE', 'Cuando alguien te pregunta cuánto cobras (o cuánto vale tu trabajo)…', [['Doy un precio claro y no me disculpo', 3], ['Doy el precio, pero lo explico mucho para justificarlo', 2.5], ['Lo digo, pero suelo bajarlo rápido si dudan', 2], ['Depende de quién sea: a conocidos les cobro menos', 1.5], ['Pregunto cuánto tienen de presupuesto y me adapto', 1], ['Me da pena y casi siempre cobro menos de lo que quisiera', 0]]],
+    ['FOCO', 'Al terminar la semana, ¿puedes decir si lo que hiciste te hizo más valioso o solo te mantuvo ocupado?', [['Sí, lo reviso cada semana', 3], ['Lo reviso cada mes más o menos', 2.5], ['A veces lo pienso, sin método', 2], ['Lo noto, pero ya cuando pasó mucho tiempo', 1.5], ['Rara vez; vivo apagando incendios', 1], ['No lo había pensado así', 0]]],
+    ['DESC', 'Cuando el trabajo se pone incómodo, ¿qué haces?', [['Sigo un rato más y dejo el descanso como premio después', 3], ['Hago una pausa corta y regreso', 2.5], ['Cambio a otra tarea del trabajo que me cueste menos', 2], ['Me paso a algo agradable «solo un ratito» (redes, series, música, comida)', 1], ['Me distraigo y regreso al día siguiente', 0.5], ['Termino distrayéndome el resto del día', 0]]],
+    ['ESC', '¿Qué parte de lo que ganas seguiría entrando si no pudieras trabajar durante un mes?', [['Más de la mitad', 3], ['Entre 30% y 50%', 2.5], ['Entre 10% y 30%', 2], ['Una parte pequeña (menos de 10%)', 1.5], ['Solo lo que me paguen por trabajo ya hecho (me pagan después)', 1], ['Nada: si no trabajo, no entra nada', 0]]],
+    ['AHO', '¿Cuánto de tu ingreso ahorras de forma automática, sin depender de la fuerza de voluntad?', [['10% o más, automático', 3], ['Menos de 10%, pero automático', 2.5], ['Algo, pero lo hago a mano', 2], ['Ahorro en épocas buenas y lo gasto en las malas', 1.5], ['Lo que sobra a fin de mes, si sobra', 1], ['Nada; llego justo o endeudado', 0]]],
+    ['INT', 'Cuando prometes algo (fecha, entrega, calidad), ¿qué tan seguido cumples?', [['Casi siempre; la gente confía en mí', 3], ['Casi siempre, y si algo cambia aviso con tiempo', 3], ['La mayoría de las veces', 2], ['Cumplo con quienes más importan; con otros me cuesta', 1.5], ['A veces fallo y me cuesta avisar', 1], ['Con frecuencia no cumplo', 0]]],
+    ['CUL', '¿Cómo te sientes cuando piensas en ganar mucho más dinero?', [['Tranquilo: es libertad, tiempo y opciones', 3], ['Motivado, pero con algo de presión', 2.5], ['Bien, aunque con dudas', 2], ['Con miedo a perder lo que ya tengo', 1.5], ['Incómodo, como si estuviera «mal visto»', 1], ['Culpable o con mucha ansiedad', 0]]],
+    ['BORDE', 'En una semana típica, ¿cuánto tiempo dedicas a aprender o practicar algo que todavía te sale mal?', [['Una parte fija y protegida (varias horas)', 3], ['Un par de horas, casi siempre', 2.5], ['Algo, pero cuando sobra tiempo', 2], ['Lo hago por temporadas (cursos, retos) y luego lo suelto', 1.5], ['Muy poco; casi todo es lo que ya domino', 1], ['Nada; voy en piloto automático', 0]]],
+    ['EXP', '¿Cuántas veces en el último mes le propusiste algo a alguien (una venta, una propuesta, una colaboración, mostrar un trabajo)?', [['Más de 5 veces', 3], ['4 o 5 veces', 2.5], ['2 o 3 veces', 2], ['Una vez', 1], ['Lo pensé varias veces, pero no lo hice', 0.5], ['Ninguna', 0]]],
+    ['TERM', 'Cuando llega la parte aburrida de un proyecto y aparece una idea nueva más emocionante…', [['La anoto y sigo con lo que estaba', 3], ['Dedico un rato a la idea nueva, pero termino lo primero', 2.5], ['A veces cedo, pero suelo volver', 2], ['Termino lo mínimo para poder pasar a la nueva', 1.5], ['Suelo cambiar de proyecto', 1], ['Casi siempre cambio y dejo el anterior', 0]]],
+    ['PRE', '¿Cuándo fue la última vez que subiste tus precios o pediste un aumento o una mejora?', [['En los últimos 12 meses', 3], ['Hace entre 1 y 2 años', 2.5], ['Hace entre 2 y 3 años', 2], ['Hace más de 3 años', 1], ['Me lo han subido sin pedirlo, pero yo nunca lo pido', 1], ['Nunca lo he hecho', 0]]],
+    ['ESC', '¿Has creado algo que se pueda vender varias veces (producto, curso, app, plantilla, contenido, participación en un negocio)?', [['Sí, y ya estoy vendiendo con regularidad', 3], ['Sí, y he vendido algunas veces', 2.5], ['Sí, pero todavía no vendo', 2], ['Lo estoy construyendo ahora', 1.5], ['Lo he pensado', 1], ['No', 0]]],
+    ['FOCO', '¿Tienes definido qué ingreso quieres dentro de 12 meses y cómo lo lograrías?', [['Sí, con cifra y plan', 3], ['Con cifra y pasos generales', 2.5], ['Tengo una cifra aproximada y un plan vago', 2], ['Sé qué quiero hacer, pero no cuánto quiero ganar', 1.5], ['Solo tengo ganas de ganar más', 1], ['No lo he definido', 0]]],
+    ['EXP', 'Si te dicen «no» a una oferta tuya, ¿qué pasa después?', [['Pregunto qué faltó, ajusto y vuelvo a intentar', 3], ['Lo anoto y lo intento con otra persona', 2.5], ['Me molesta un rato, pero sigo', 2], ['Lo tomo personal y me cuesta unos días', 1.5], ['Me cuesta varias semanas volver a ofrecer', 1], ['Prefiero no volver a exponerme', 0]]],
+    ['BORDE', 'Cuando una tarea nueva te incomoda porque no sabes hacerla…', [['Es la que hago primero', 3], ['La hago pronto, aunque con nervios', 2.5], ['La hago, pero después de postergarla', 2], ['Busco a alguien que me enseñe antes de intentarla', 2], ['La delego o la evito si puedo', 1], ['La abandono', 0]]],
+    ['TERM', '¿Tienes algo concreto en marcha ahora mismo que te dé, o pueda darte, dinero?', [['Sí, uno solo y estoy enfocado en él', 3], ['Uno principal y otro pequeño de apoyo', 2.5], ['Sí, pero varios a la vez', 2], ['Tengo uno, pero lo trabajo muy de vez en cuando', 1.5], ['Ideas, pero nada en marcha', 1], ['Nada', 0]]],
+    ['DESC', '¿Cuánto tiempo al día se te va en cosas que te entretienen pero no te acercan a tus metas?', [['Menos de 30 minutos', 3], ['Entre 30 minutos y 1 hora', 2.5], ['Entre 1 y 2 horas', 1.5], ['Entre 2 y 3 horas', 1], ['Entre 3 y 5 horas', 0.5], ['Más de 5 horas', 0]]],
+    ['AHO', '¿Sabes cuánto gastas al mes y en qué?', [['Sí, lo llevo registrado', 3], ['Lo reviso en el banco o en mi app cada mes', 2.5], ['Tengo una idea aproximada', 2], ['Sé lo fijo (alquiler, recibos), pero no lo demás', 1.5], ['Muy poca idea', 1], ['No tengo idea', 0]]],
+    ['INT', '¿Cuántas personas te han recomendado o han repetido contigo por tu trabajo (clientes, jefes, colegas)?', [['Varias; es lo que más oportunidades me trae', 3], ['Algunas, y ya me han llegado clientes o ofertas por eso', 2.5], ['Algunas', 2], ['Me han dado buenas palabras, pero nunca una recomendación formal', 1.5], ['Pocas', 1], ['Ninguna que yo sepa', 0]]],
+    ['CUL', '¿Qué piensas de la gente que gana mucho dinero?', [['Que lo logra aportando valor, y que yo también puedo', 3], ['Que trabajan duro, aunque algunos tienen ventajas', 2.5], ['Depende de cada caso', 2], ['Que lo logran, pero a un costo que yo no quiero pagar', 1.5], ['Que suele tener suerte o ventajas', 1], ['Que casi siempre hay algo turbio', 0]]]
   ];
+  var NINGUNA = 'Ninguna de estas me describe';
   var PASOS_BASE = 3;                 // moneda, ingreso, fuente, horas = 4 pantallas previas (índices 0..3)
   var TOTAL = 4 + Q.length;
 
@@ -99,13 +100,13 @@
   var S = { paso: 0, moneda: 'CRC', ingreso: null, fuente: null, horas: null, r: [] };
   try { var g = JSON.parse(localStorage.getItem(KEY) || 'null'); if (g && g.v === 1 && g.r) S = g.s || S; } catch (e) {}
   function guardar() { try { localStorage.setItem(KEY, JSON.stringify({ v: 1, s: S, r: 1 })); } catch (e) {} }
-  function reiniciar() { S = { paso: 0, moneda: S.moneda, ingreso: null, fuente: null, horas: null, r: [] }; guardar(); pintar(); window.scrollTo(0, 0); }
+  function reiniciar() { S = { paso: 0, moneda: S.moneda, local: S.local, elegida: S.elegida, ingreso: null, fuente: null, horas: null, r: [], ro: [] }; guardar(); pintar(); window.scrollTo(0, 0); }
 
   // ---------- Cálculo ----------
   function nivel(p) { return p >= 0.75 ? 'alto' : p >= 0.45 ? 'medio' : 'bajo'; }
   function puntajes() {
-    var sum = {}, cnt = {}; Q.forEach(function (q, i) { var v = S.r[i]; if (v == null) return; sum[q[0]] = (sum[q[0]] || 0) + v; cnt[q[0]] = (cnt[q[0]] || 0) + 1; });
-    var out = {}; Object.keys(DIM).forEach(function (k) { out[k] = cnt[k] ? sum[k] / (cnt[k] * 3) : 0; }); return out;
+    var sum = {}, cnt = {}; Q.forEach(function (q, i) { var v = S.r[i]; if (v == null || v < 0) return; sum[q[0]] = (sum[q[0]] || 0) + v; cnt[q[0]] = (cnt[q[0]] || 0) + 1; });
+    var out = {}; Object.keys(DIM).forEach(function (k) { out[k] = cnt[k] ? sum[k] / (cnt[k] * 3) : 0.5; }); return out;
   }
   function total(p) { return Object.keys(DIM).reduce(function (s, k) { return s + DIM[k].w * p[k]; }, 0); }
   function tasa(q, esc) { // crecimiento mensual base
@@ -138,7 +139,7 @@
   function grupos(n) { return Math.round(n).toString().replace(/\B(?=(\d{3})+(?!\d))/g, '.'); }
   function dinero(n) { var c = MONEDAS[S.moneda], r = Math.round(n / c.paso) * c.paso; return c.sim + grupos(r); }
   function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
-  function barajar(arr, sem) { var a = arr.map(function (x, i) { return [x, ((i + 1) * 9301 + sem * 49297) % 233280]; }); a.sort(function (x, y) { return x[1] - y[1]; }); return a.map(function (x) { return x[0]; }); }
+  function barajar(arr, sem) { var a = arr.map(function (x, i) { return [x, (Math.imul((i + 1) * 7 + sem * 131, 2654435761) >>> 7) % 9973]; }); a.sort(function (x, y) { return x[1] - y[1]; }); return a.map(function (x) { return x[0]; }); }
 
   // ---------- Pantallas ----------
   function cabecera(i) {
@@ -162,8 +163,9 @@
     } else if (i === 3) {
       h += '<h2>¿Cuántas horas a la semana podrías dedicar a hacer crecer tus ingresos?</h2><p class="sub">Además de tu trabajo actual.</p>' + opciones(HORAS.map(function (x) { return x[1]; }), S.horas == null ? -1 : S.horas);
     } else {
-      var n = i - 4, q = Q[n], ops = barajar(q[2], n + 3), sel = S.r[n];
-      h += '<h2>' + esc(q[1]) + '</h2><div class="ops">' + ops.map(function (o, j) { return '<button class="op' + (sel === o[1] ? ' on' : '') + '" data-v="' + o[1] + '"><span class="tx">' + esc(o[0]) + '</span></button>'; }).join('') + '</div>';
+      var n = i - 4, q = Q[n], ops = barajar(q[2].map(function (o, j) { return [o[0], o[1], j]; }), n + 3), sel = (S.ro || [])[n];
+      h += '<h2>' + esc(q[1]) + '</h2><div class="ops">' + ops.map(function (o) { return '<button class="op' + (sel === o[2] ? ' on' : '') + '" data-v="' + o[1] + '" data-oi="' + o[2] + '"><span class="tx">' + esc(o[0]) + '</span></button>'; }).join('') +
+        '<button class="op ninguna' + (sel === -1 ? ' on' : '') + '" data-v="-1" data-oi="-1"><span class="tx">' + NINGUNA + '</span></button></div><p class="pie">Si ninguna calza exacto, elige la más parecida o la que esté en medio. «Ninguna» no suma ni resta.</p>';
     }
     $app.innerHTML = h + '</section>'; window.scrollTo(0, 0);
   }
@@ -179,7 +181,7 @@
     else if (i === 1) S.ingreso = MONEDAS[S.moneda].rangos[Number(b.dataset.j)][0];
     else if (i === 2) S.fuente = FUENTES[Number(b.dataset.j)][0];
     else if (i === 3) S.horas = Number(b.dataset.j);
-    else S.r[i - 4] = Number(b.dataset.v);
+    else { S.r[i - 4] = Number(b.dataset.v); S.ro = S.ro || []; S.ro[i - 4] = Number(b.dataset.oi); }
     Array.prototype.forEach.call(b.parentNode.children, function (x) { x.classList.toggle('on', x === b); });
     guardar(); setTimeout(avanzar, 220);
   });

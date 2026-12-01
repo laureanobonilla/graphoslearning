@@ -68,3 +68,4 @@ tbody th{text-align:left;font-weight:700}td.pr,th.pr{background:var(--acc2);font
 @media(max-width:520px){.fila{grid-template-columns:1fr 80px}.fila .bar{grid-column:1/-1;order:3}.lin li{grid-template-columns:1fr;gap:0}.ops.dos{grid-template-columns:1fr}.blq{padding:24px 16px 20px}}
 @media print{body{background:#fff;background-image:none}.prueba,.acc,.cinta,.top{display:none}.blq,.k,.score{border-color:#ccc;break-inside:avoid}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+.op.ninguna{border-style:dashed;color:var(--mute);background:transparent}.op.ninguna.on{color:var(--ink);background:var(--acc2)}.pie{font-size:.88rem;color:var(--mute);margin:12px 0 0}
