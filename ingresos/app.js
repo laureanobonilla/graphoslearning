@@ -24,7 +24,7 @@
     var rangos = [[0, 'Sin ingresos por ahora'], [mid(0, T[0]), 'Menos de ' + f(T[0])]];
     for (var i = 0; i < 5; i++) rangos.push([mid(T[i], T[i + 1]), f(T[i]) + ' a ' + f(T[i + 1])]);
     rangos.push([Math.round(T[5] * 1.25), 'Más de ' + f(T[5])]);
-    var metas = T.map(function (v) { return [v, 'Unos ' + f(v) + ' al mes']; }); metas.push([Math.round(T[5] * 1.6), 'Más de ' + f(T[5] * 1.4) + ' al mes']);
+    var metas = T.map(function (v) { return [v, f(v) + ' al mes']; }); metas.push([Math.round(T[5] * 1.6), 'Más de ' + f(Math.round(T[5] * 1.4)) + ' al mes']);
     return (CACHE_M[code] = { sim: t[0], nombre: t[2], paso: bonito(r * 10, [1, 2, 5, 10]), inicio: bonito(300 * r, L), rangos: rangos, metas: metas, nom: t[2].replace(/ \(.*\)/, '') });
   }
 
@@ -36,7 +36,7 @@
   var FUENTES = ['Salario de un empleo', 'Trabajo por mi cuenta', 'Mi negocio', 'Pensión o jubilación', 'Ayuda de mi pareja o mi familia', 'Alquileres o rentas', 'Otras fuentes'];
   var HOLG = [['Me sobra bastante', 1.05], ['Me sobra un poco', 1.0], ['Quedo justo', 0.97], ['Me falta', 0.93], ['Estoy endeudado/a y me falta', 0.88]];
   var AHORROS = ['No tengo ahorros', 'Menos de 1 mes de gastos', 'Entre 1 y 3 meses de gastos', 'Entre 3 y 6 meses de gastos', 'Más de 6 meses de gastos'];
-  var PLAZO = ['En 3 meses', 'En 6 meses', 'En 1 año', 'En 2 o 3 años', 'Sin prisa'];
+  var PLAZO = ['Los necesito ya: en las próximas semanas', 'Puedo esperar 2 o 3 meses', 'Puedo esperar de 3 a 6 meses', 'Puedo esperar de 6 a 12 meses', 'Puedo esperar más de un año, sin presión'];
   var OBJ = ['Tener un ingreso extra aparte de lo que ya hago', 'Ganar más en mi empleo actual (aumento o ascenso)', 'Cambiar de trabajo o de profesión', 'Montar o hacer crecer un negocio', 'Conseguir mi primer ingreso', 'Salir de deudas y ordenarme', 'Prepararme para el retiro'];
   var HORAS = [['Casi nada (menos de 1 hora)', 0.65], ['Entre 1 y 3 horas', 0.8], ['Entre 3 y 6 horas', 1.0], ['Entre 7 y 12 horas', 1.2], ['Entre 13 y 20 horas', 1.35], ['Más de 20 horas', 1.45], ['Cambia mucho de una semana a otra', 0.95]];
   var HORARIO = ['Mañanas', 'Tardes', 'Noches', 'Fines de semana', 'Soy flexible'];
@@ -131,8 +131,8 @@
     add({ id: 'fuentes', sec: 'Tu dinero hoy', tipo: 'multi', q: '¿De dónde viene el dinero que entra hoy?', ops: function () { return FUENTES; }, ninguna: 'Por ahora no entra dinero propio', max: 7 });
     add({ id: 'holgura', sec: 'Tu dinero hoy', tipo: 'uno', q: 'Después de pagar lo básico del mes, ¿cómo quedas?', ops: function () { return L(HOLG); } });
     add({ id: 'ahorros', sec: 'Tu dinero hoy', tipo: 'uno', q: '¿Cuánto tienes ahorrado?', ops: function () { return AHORROS; } });
-    add({ id: 'meta', sec: 'Tu meta', tipo: 'uno', q: '¿Cuánto te gustaría ganar al mes?', ops: function () { return mon(S.moneda).metas.map(function (x) { return x[1]; }); } });
-    add({ id: 'plazo', sec: 'Tu meta', tipo: 'uno', q: '¿Para cuándo quisieras lograrlo?', ops: function () { return PLAZO; } });
+    add({ id: 'meta', sec: 'Tu meta', tipo: 'uno', q: '¿Cuánto necesitas ganar al mes para vivir con tranquilidad?', sub: 'Piensa en lo que de verdad necesitas para cubrir tu vida sin apuros, no en el máximo que soñarías. Con eso armamos un plan creíble.', ops: function () { return mon(S.moneda).metas.map(function (x) { return x[1]; }); } });
+    add({ id: 'plazo', sec: 'Tu meta', tipo: 'uno', q: '¿Cuánto tiempo puedes esperar para ver tus primeros ingresos nuevos?', sub: 'Es lo que tu situación permite, no lo que desearías. Con esto elegimos entre rutas rápidas y rutas que tardan más pero rinden más.', ops: function () { return PLAZO; } });
     add({ id: 'objetivo', sec: 'Tu meta', tipo: 'multi', q: '¿Qué quieres lograr? Elige hasta 2.', ops: function () { return OBJ; }, max: 2 });
     add({ id: 'horas', sec: 'Tu tiempo', tipo: 'uno', q: '¿Cuántas horas a la semana podrías dedicar a ganar más dinero?', sub: 'Además de lo que ya haces.', ops: function () { return L(HORAS); } });
     add({ id: 'horario', sec: 'Tu tiempo', tipo: 'multi', q: '¿En qué horarios podrías hacerlo?', ops: function () { return HORARIO; }, max: 5 });
@@ -165,7 +165,7 @@
   function reiniciar() { S = { paso: 0, moneda: S.moneda, local: S.local, elegida: S.elegida, pais: S.pais, a: {}, ro: {}, ia: null, sinIA: false }; guardar(); pintar(); }
 
   // ---------- Utilidades ----------
-  function grupos(n) { return Math.round(n).toString().replace(/\B(?=(\d{3})+(?!\d))/g, '.'); }
+  function grupos(n) { return Math.round(n).toString().replace(/\B(?=(\d{3})+(?!\d))/g, ','); }
   function dinero(n) { var c = mon(S.moneda), r = Math.round(n / c.paso) * c.paso; return c.sim + grupos(r); }
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
   function barajar(arr, sem) { var a = arr.map(function (x, i) { return [x, (Math.imul((i + 1) * 7 + sem * 131, 2654435761) >>> 7) % 9973]; }); a.sort(function (x, y) { return x[1] - y[1]; }); return a.map(function (x) { return x[0]; }); }
@@ -306,7 +306,7 @@
 
   // ---------- Informe ----------
   function cinta(txt) { return PAGO_ACTIVO ? '' : '<div class="cinta">' + txt + '</div>'; }
-  function abreviar(v) { var c = mon(S.moneda); if (v >= 1e6) return c.sim + (v / 1e6).toFixed(1).replace('.', ',') + ' M'; if (v >= 1e3) return c.sim + Math.round(v / 1e3) + ' mil'; return c.sim + Math.round(v); }
+  function abreviar(v) { var c = mon(S.moneda); if (v >= 1e6) return c.sim + (v / 1e6).toFixed(1) + ' M'; if (v >= 1e3) return c.sim + Math.round(v / 1e3) + ' mil'; return c.sim + Math.round(v); }
   function grafico(M) {
     var W = 720, H = 300, L = 62, R = 16, T = 18, B = 34, ymax = 0; M.serie.forEach(function (s) { ymax = Math.max(ymax, s.a, s.base); }); ymax = ymax * 1.08 || 1;
     var X = function (m) { return L + (W - L - R) * m / 60; }, Y = function (v) { return T + (H - T - B) * (1 - v / ymax); };
@@ -337,7 +337,7 @@
     var M = modelo(), I = S.sinIA ? null : S.ia, pts = Math.round(M.q * 100), niv = pts < 35 ? 'Punto de partida' : pts < 55 ? 'En construcción' : pts < 75 ? 'En marcha' : 'Listo para escalar';
     var f6 = M.filas[0], f12 = M.filas[1], I0 = M.I0;
     var titulo = I0 > 0 ? 'Con tus hábitos de hoy, podrías pasar de <b>' + dinero(I0) + '</b> a unos <b>' + dinero(f12.p) + '</b> al mes en 12 meses.' : 'Con tus hábitos de hoy, podrías llegar a unos <b>' + dinero(f12.p) + '</b> al mes en 12 meses.';
-    var meta = M.meta ? (I0 >= M.meta ? '<p class="dato">Tu meta de <b>' + dinero(M.meta) + '</b> al mes ya la alcanzas hoy; el informe te ayuda a ir más allá.</p>' : M.mesesMeta ? '<p class="dato">Tu meta de <b>' + dinero(M.meta) + '</b> al mes la alcanzarías en unos <b>' + (M.mesesMeta < 24 ? M.mesesMeta + ' meses' : (Math.round(M.mesesMeta / 12 * 10) / 10).toString().replace('.', ',') + ' años') + '</b> solo con el ritmo de tus hábitos. Con las rutas de más abajo puede ser antes.</p>' : '<p class="dato">Tu meta de <b>' + dinero(M.meta) + '</b> al mes no se alcanza en 5 años solo con el ritmo de tus hábitos de hoy: necesitas nuevas rutas de ingreso (están más abajo) y mejorar tus hábitos.</p>') : '';
+    var meta = M.meta ? (I0 >= M.meta ? '<p class="dato">Tu ingreso para vivir tranquilo/a, <b>' + dinero(M.meta) + '</b> al mes ya la alcanzas hoy; el informe te ayuda a ir más allá.</p>' : M.mesesMeta ? '<p class="dato">Tu ingreso para vivir tranquilo/a, <b>' + dinero(M.meta) + '</b> al mes, lo alcanzarías en unos <b>' + (M.mesesMeta < 24 ? M.mesesMeta + ' meses' : (Math.round(M.mesesMeta / 12 * 10) / 10) + ' años') + '</b> solo con el ritmo de tus hábitos. Con las rutas de más abajo puede ser antes.</p>' : '<p class="dato">Tu ingreso para vivir tranquilo/a, <b>' + dinero(M.meta) + '</b> al mes, no se alcanza en 5 años solo con el ritmo de tus hábitos de hoy: necesitas nuevas rutas de ingreso (están más abajo) y mejorar tus hábitos.</p>') : '';
     var h = '<div class="prueba">VERSIÓN DE PRUEBA · aquí ves el informe completo. Las cintas azules marcan lo que quedaría detrás del pago.</div><article class="inf">' +
       '<section class="hero"><p class="etq">Tu informe</p><h1>' + titulo + '</h1>' +
       '<div class="score"><div class="sc-n"><b>' + pts + '</b><span>/100</span></div><div class="sc-t"><strong>' + niv + '</strong><span>Tu capacidad actual de hacer crecer tus ingresos, según 11 hábitos.</span><div class="sc-bar"><i style="width:' + pts + '%"></i></div></div></div>' +

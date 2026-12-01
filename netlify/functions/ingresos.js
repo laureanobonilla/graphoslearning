@@ -57,7 +57,7 @@ function prompt(P) {
     const datos = [
         linea('País', P.pais), linea('Moneda para TODAS las cifras', `${P.moneda} (${P.simbolo})`), linea('Situación', P.situacion), linea('Edad', P.edad), linea('Zona donde vive', P.zona),
         linea('Ingreso mensual propio actual', P.ingreso ? `${P.simbolo}${P.ingreso}` : 'sin ingresos propios por ahora'), linea('Fuentes de ingreso', P.fuentes), linea('Cómo queda tras pagar lo básico', P.holgura), linea('Ahorros', P.ahorros),
-        linea('Meta de ingreso mensual', P.meta ? `${P.simbolo}${P.meta}` : ''), linea('Plazo que quiere', P.plazo), linea('Objetivo principal', P.objetivo),
+        linea('Ingreso mensual con el que viviría con tranquilidad (su meta realista)', P.meta ? `${P.simbolo}${P.meta}` : ''), linea('Cuánto puede esperar para ver los primeros ingresos nuevos', P.plazo), linea('Objetivo principal', P.objetivo),
         linea('Horas por semana disponibles', P.horas), linea('Horarios posibles', P.horario), linea('Responsabilidades que limitan su tiempo', P.responsabilidades), linea('Movilidad', P.movilidad),
         linea('Cosas que sabe hacer', P.habilidades), linea('En cuáles se siente más fuerte', P.fuertes), linea('Experiencia en lo que mejor hace', P.experiencia), linea('Lo que otros le piden con frecuencia', P.piden),
         linea('Estudios', P.estudios), linea('Idiomas', P.idiomas), linea('Lo que contó con sus palabras', P.sabe), linea('Idea que ya tiene en mente', P.idea),
@@ -79,6 +79,7 @@ QUÉ DEBES ENTREGAR
 
 REGLAS
 - Todas las cifras en ${P.moneda}, realistas para ${P.pais || 'su país'} y para su zona. Los ingresos de cada ruta son adicionales a lo que ya gana. Sé conservador: nada de promesas de riqueza rápida, nada de multinivel, criptomonedas, forex, apuestas ni esquemas piramidales.
+- Si necesita ingresos pronto, pon primero las rutas con menos semanas hasta el primer cobro; si puede esperar, incluye también rutas de mayor retorno que tardan más.
 - Respeta sus límites: si tiene pocas horas, hijos pequeños, poca movilidad, salud limitada o casi nada de dinero, no propongas lo que no puede hacer. Si no tiene capital, la inversión inicial debe ser 0 o muy baja.
 - Si es ama o amo de casa, desempleado, estudiante o pensionado, valora lo que ya sabe hacer (cocinar, cuidar, organizar, enseñar, reparar…) y conviértelo en opciones reales.
 - Si es ejecutivo, dueño o profesional, propón palancas de mayor nivel (negociación, asesoría, consejos, alianzas, participación, productos).
