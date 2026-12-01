@@ -39,7 +39,7 @@ select.sel{border:1px solid var(--line);background:var(--paper);border-radius:9p
 .prog i{display:block;height:100%;background:var(--pos);transition:width .3s}
 .kpi.main .prog{background:rgba(255,255,255,.18)}.kpi.main .prog i{background:#8ee2c1}
 /* rejilla principal */
-.grid{display:grid;grid-template-columns:330px minmax(520px,1fr) 360px;gap:18px;align-items:start}
+.grid{display:grid;grid-template-columns:320px minmax(500px,1fr) 410px;gap:18px;align-items:start}
 .card{background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:18px 20px;margin-bottom:18px}
 .card h2{font-size:1.15rem;margin:0 0 12px;display:flex;justify-content:space-between;align-items:center}
 .card h2 small{font:500 .78rem 'Manrope';color:var(--mute)}
@@ -116,3 +116,10 @@ td.nmc{width:42%;min-width:150px}
 .right .card{overflow:hidden}
 .cmp{grid-template-columns:auto 1fr 1fr;gap:5px 8px;font-size:.84rem}
 td.nmc{width:auto;min-width:0}table{table-layout:auto}.mid .card{overflow:hidden}input.num{max-width:96px}.cmp>span:nth-child(3n+1){white-space:nowrap}
+.gate{min-height:100vh;display:grid;place-items:center;padding:24px}
+.gatebox{background:#fff;border:1px solid var(--line);border-radius:18px;padding:36px 40px;max-width:420px;width:100%;text-align:center}
+.gatebox h1{margin:0 0 6px;font-size:1.9rem}.gatebox p{color:var(--mute);margin:0 0 20px}.gatebox #gbtn{display:flex;justify-content:center}
+.cmp .r .hint{display:block;text-align:right}td.nmc{min-width:170px}.cmp{font-size:.8rem}
+#toast[hidden]{display:none!important}td.nmc{min-width:120px}input.num{max-width:84px}.grid{grid-template-columns:310px minmax(470px,1fr) 400px}
+.row input.num{max-width:120px}td.nmc{width:38%}td.nmc input{min-width:0}table input.num{max-width:78px}.grid{grid-template-columns:300px minmax(470px,1fr) 380px}
+.row input.nm{flex:1 1 auto;min-width:90px}.row input.num{max-width:100px;width:100px}
