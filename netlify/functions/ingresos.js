@@ -118,6 +118,8 @@ function salida(d) {
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 // Precio: 1 % del extremo BAJO del rango de ingreso mensual (en US$), mínimo US$3. Lo decide el servidor al guardar la sesión.
+const BOT = /bot|crawl|spider|slurp|facebookexternalhit|meta-external|facebot|preview|headless|lighthouse|pingdom|uptime|monitor|curl|wget|python|axios|node-fetch|go-http|java\//i;
+const EVENTOS = new Set(['visita', 'inicio', 'pregunta', 'completo', 'muro', 'pago_inicio', 'pago_ok', 'pago_cancelado', 'pago_error', 'informe_visto']);
 const PRECIO_MIN = 3;
 function precioDe(minUsd) { const x = Math.max(0, Math.min(1e6, num(minUsd))); return Math.max(PRECIO_MIN, Math.round(x * 0.01 * 100) / 100).toFixed(2); }
 
@@ -127,6 +129,17 @@ exports.handler = async (event) => {
     let b; try { b = JSON.parse(event.body || '{}'); } catch { return json(400, { error: 'Solicitud inválida' }); }
     const pais = countryOf(event) || null;
     try {
+        if (b.accion === 'evento') {
+            if (!EVENTOS.has(b.evento) || limited('v' + ipOf(event), 400)) return json(200, { ok: true });
+            const ua = String((event.headers && (event.headers['user-agent'] || event.headers['User-Agent'])) || '');
+            const resp = Array.isArray(b.resp) ? b.resp.slice(0, 12).map((x) => clean(x, 120)).filter(Boolean) : null;
+            await sb('/rest/v1/ingresos_eventos', { method: 'POST', headers: { Prefer: 'return=minimal' }, body: JSON.stringify({
+                aid: /^[\w-]{8,40}$/.test(b.aid || '') ? b.aid : null, sid: UUID.test(b.sid || '') ? b.sid : null, evento: b.evento,
+                n: Number.isInteger(b.n) && b.n >= 0 && b.n < 200 ? b.n : null, qid: /^[a-z0-9]{1,12}$/.test(b.qid || '') ? b.qid : null,
+                resp: resp && resp.length ? resp : null, pais, bot: b.wd === true || !ua || BOT.test(ua), yo: b.yo === true }) });
+            return json(200, { ok: true });
+        }
+
         if (b.accion === 'enviar') {
             if (limited('e' + ipOf(event), 30)) return json(429, { error: 'Demasiadas solicitudes. Espera unos minutos.' });
             const P = perfil(b);

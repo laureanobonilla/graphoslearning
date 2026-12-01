@@ -165,6 +165,17 @@
   function guardar() { try { localStorage.setItem(KEY, JSON.stringify({ v: 2, s: S })); } catch (e) {} }
   function reiniciar() { S = { paso: 0, moneda: S.moneda, local: S.local, elegida: S.elegida, pais: S.pais, a: {}, ro: {}, ia: null, sinIA: false, sid: '', precio: '', firma: '', paid: false }; guardar(); pintar(); }
 
+  function aid() { try { var a = localStorage.getItem('ingresos_aid'); if (!a) { a = (self.crypto && crypto.randomUUID ? crypto.randomUUID() : String(Date.now()) + Math.random().toString(36).slice(2)).replace(/[^\w-]/g, ''); localStorage.setItem('ingresos_aid', a); } return a; } catch (e) { return null; } }
+  function esYo() { try { if (/[?&]yo=1\b/.test(location.search)) localStorage.setItem('ingresos_yo', '1'); if (/[?&]yo=0\b/.test(location.search)) localStorage.removeItem('ingresos_yo'); return localStorage.getItem('ingresos_yo') === '1'; } catch (e) { return false; } }
+  function track(evento, extra) { try { fetch(API, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(Object.assign({ accion: 'evento', evento: evento, sid: S.sid || undefined, aid: aid(), yo: esYo(), wd: !!navigator.webdriver }, extra || {})), keepalive: true }); } catch (e) {} }
+  function respTxt(s) {
+    if (s.tipo === 'texto') return ['(texto de ' + String(S.a[s.id] || '').length + ' caracteres)'];
+    if (s.tipo === 'moneda') return [mon(S.moneda).nombre];
+    if (s.tipo === 'rasgo') { var o = s.ops[S.ro[s.id]]; return [o ? o[0] : NINGUNA]; }
+    var ops = s.ops(), v = S.a[s.id];
+    if (s.tipo === 'multi') return (v || []).map(function (i) { return i === -1 ? s.ninguna : ops[i]; });
+    return v >= 0 && ops[v] != null ? [ops[v]] : [];
+  }
   // ---------- Utilidades ----------
   function grupos(n) { return Math.round(n).toString().replace(/\B(?=(\d{3})+(?!\d))/g, ','); }
   function dinero(n) { var c = mon(S.moneda), r = Math.round(n / c.paso) * c.paso; return c.sim + grupos(r); }
@@ -259,7 +270,7 @@
     $app.innerHTML = h + '</section>'; window.scrollTo(0, 0);
     var ta = document.getElementById('tx'); if (ta) ta.focus();
   }
-  function siguiente() { S.paso++; guardar(); pintar(); }
+  function siguiente() { var s = actual(); if (s) { if (S.paso === 0) track('inicio'); track('pregunta', { n: S.paso + 1, qid: s.id, resp: respTxt(s) }); } S.paso++; guardar(); pintar(); }
   function actual() { return pasos()[S.paso]; }
   $app.addEventListener('click', function (e) {
     var b = e.target.closest('button'); if (!b) return; var a = b.dataset.a;
@@ -303,7 +314,7 @@
     $app.innerHTML = '<section class="q calc"><div class="pulso"></div><h2>Calculando tu proyección…</h2></section>';
     post({ accion: 'enviar', p: P, min_usd: minUSD() }).then(function (j) {
       if (!j.id) throw new Error(j.error || 'No se pudo guardar.');
-      S.sid = j.id; S.precio = j.precio; S.firma = firma; S.paid = false; S.ia = null; guardar();
+      S.sid = j.id; S.precio = j.precio; S.firma = firma; S.paid = false; S.ia = null; guardar(); track('completo');
       if (CLAVE) generar(); else informe();
     }).catch(function (e) { $app.innerHTML = '<section class="q calc"><h2>No pude preparar tu informe</h2><p class="sub">' + esc(e.message || 'Hubo un problema de conexión.') + '</p><div class="acc"><button class="btn" data-a="reintentar">Intentar de nuevo</button></div></section>'; });
   }
@@ -383,15 +394,16 @@
       box.innerHTML = '';
       pp.Buttons({
         style: { layout: 'vertical', shape: 'pill', label: 'pay' },
-        createOrder: function () { return post({ accion: 'crear', id: S.sid }).then(function (j) { if (!j.orderID) throw new Error(j.error || 'No se pudo iniciar el pago'); return j.orderID; }); },
+        onCancel: function () { track('pago_cancelado'); },
+        createOrder: function () { track('pago_inicio'); return post({ accion: 'crear', id: S.sid }).then(function (j) { if (!j.orderID) throw new Error(j.error || 'No se pudo iniciar el pago'); return j.orderID; }); },
         onApprove: function (d) {
           box.innerHTML = '<p class="nota">Confirmando tu pago…</p>';
           return post({ accion: 'capturar', id: S.sid, orderID: d.orderID }).then(function (j) {
-            if (j.pagado) { S.paid = true; guardar(); generar(); }
+            if (j.pagado) { track('pago_ok'); S.paid = true; guardar(); generar(); }
             else { box.innerHTML = ''; perr(j.error || 'No se pudo confirmar el pago.'); paypal(); }
           });
         },
-        onError: function () { perr('Hubo un problema con PayPal. Intenta de nuevo.'); }
+        onError: function () { track('pago_error'); perr('Hubo un problema con PayPal. Intenta de nuevo.'); }
       }).render(box);
     }).catch(function (e) { box.innerHTML = ''; perr(e.message); });
   }
@@ -438,7 +450,7 @@
       '<p class="aviso">Esta es una estimación orientativa construida con tus respuestas, un modelo sencillo y una IA que propone ideas. No es una promesa ni una asesoría financiera, legal o fiscal: lo que ganes depende de lo que hagas, de tu mercado y del azar. Revisa cada idea con calma antes de invertir dinero.</p>' +
       '<div class="acc"><button class="btn" data-a="imprimir">Guardar o imprimir mi informe</button><button class="btn ghost" data-a="reiniciar">Volver a empezar</button></div></section></article>';
     $app.innerHTML = h; window.scrollTo(0, 0);
-    if (!P) paypal();
+    if (!P) { paypal(); if (S.vistoMuro !== S.sid) { S.vistoMuro = S.sid; track('muro'); } } else if (S.vistoInf !== S.sid) { S.vistoInf = S.sid; track('informe_visto'); }
   }
   function semanaTipo(M) {
     var ofertas = M.p.EXP < 0.45 ? 2 : M.p.EXP < 0.75 ? 3 : 4, h = val('horas'), horas = h != null && h >= 0 ? HORAS[h][0].toLowerCase() : 'las horas que tengas';
@@ -449,6 +461,7 @@
   S.local = S.local || 'CRC'; if (!S.elegida) S.moneda = S.local;
   var yaPinto = false;
   function arrancar() { if (yaPinto) return; yaPinto = true; pintar(); }
+  track('visita');
   var tmo = setTimeout(arrancar, 1500);
   fetch(API).then(function (r) { return r.json(); }).then(function (j) {
     if (j && j.clientId) CFG.clientId = j.clientId;
