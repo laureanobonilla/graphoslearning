@@ -118,7 +118,7 @@ summary{cursor:pointer;min-height:44px;display:flex;align-items:center}
 @media(max-width:820px){.grid2,.cols{grid-template-columns:minmax(0,1fr)}.dims{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:600px){.ch{flex-basis:52px}.mt{height:140px}.fader{height:140px}.cl{font-size:11px}.num{width:56px;height:56px;font-size:28px}.mx{font-size:14px}.it select{max-width:7em}}
 @media(prefers-reduced-motion:no-preference){.meter i{transition:height .5s ease}}
-</style></head><body><div id="root"></div><div id="toast" role="status"></div><script id="data" type="application/json">null</script><script id="app">
+</style></head><body><script src="https://identity.netlify.com/v1/netlify-identity-widget.js"></script><div id="root"></div><div id="toast" role="status"></div><script id="app">
 {
 const root=document.getElementById('root');
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -127,82 +127,10 @@ const T=(t,o={})=>({id:nid(),t,done:false,off:false,...o});
 const HZ=['corto plazo','mediano plazo','largo plazo'];
 const TIERS=[['nucleo','Pilar'],['importante','Importante'],['considerar','Por decidir'],['no','Descartado']];
 
-function DEFAULT(){
-const C=[
-{id:'p1',grp:'Antes de los hábitos',n:'A',short:'Paradigmas',title:'De adentro hacia afuera: paradigmas y principios',
-resumen:'Los paradigmas son los mapas con que veo el mundo; determinan mi conducta y mis resultados. Para cambios pequeños basta cambiar conductas; para cambios grandes hay que cambiar el mapa. Covey propone alinear los mapas con «principios» (justicia, integridad, servicio, crecimiento…).',
-critica:'Covey presenta los principios casi como leyes naturales o verdades trascendentes. Aquí los trato como hipótesis prácticas: reglas que en la experiencia suelen funcionar y que reviso si dejan de servirme. Revisar paradigmas es higiene mental, no conversión.',notes:''},
-{id:'p2',grp:'Antes de los hábitos',n:'B',short:'Carácter',title:'Ética del carácter y ética de la personalidad',
-resumen:'Covey distingue la ética de la personalidad (técnicas, imagen, actitud positiva) de la ética del carácter (integridad, coherencia, lo que uno es). Las técnicas sin carácter funcionan a corto plazo y se notan a la larga. Ser, no solo parecer.',
-critica:'No desprecio la personalidad: en la música, el trabajo y la negociación, presentarse bien es parte del oficio. El orden importa: primero ser, luego mostrar bien lo que soy.',notes:''},
-{id:'p3',grp:'Antes de los hábitos',n:'C',short:'Madurez',title:'El continuo de la madurez',
-resumen:'Se crece de la dependencia («tú me cuidas», «es tu culpa») a la independencia («yo puedo», «yo elijo») y luego a la interdependencia («nosotros podemos»). Los hábitos 1–3 son la victoria privada; 4–6, la victoria pública; el 7 renueva todo.',
-critica:'La secuencia sirve como mapa, pero en la vida real se trabajan todos a la vez. Y la interdependencia no es solo una etapa superior: es justo lo que valoro (amor, solidaridad).',notes:''},
-{id:'p4',grp:'Antes de los hábitos',n:'D',short:'P/CP y confianza',title:'Equilibrio P/CP y cuenta bancaria emocional',
-resumen:'La efectividad equilibra P (los resultados, los huevos de oro) y CP (la capacidad de producirlos, la gallina). Sacrificar la capacidad por resultados inmediatos agota. La cuenta bancaria emocional mide la confianza: se deposita cumpliendo, siendo cortés, aclarando expectativas, siendo leal con los ausentes y disculpándose; se retira con lo contrario.',
-critica:'Me gusta justo porque es lenguaje de conveniencia: la confianza es un activo y cuidarla me conviene. Riesgo: tratar el amor como contabilidad. Con Karina y la familia la metáfora orienta, pero no llevo la cuenta.',notes:''},
-{id:'h1',grp:'Victoria privada',n:'1',short:'Proactivo',title:'Ser proactivo',rating:0,
-resumen:'Entre lo que me pasa y lo que hago hay un espacio: ahí elijo. Enfocar la energía en el círculo de influencia (lo que sí puedo mover) y no en el de preocupación. Lenguaje proactivo: «elijo», «prefiero», «voy a», en lugar de «tengo que», «no puedo», «es que él…».',
-critica:'Covey exagera la libertad interior: las deudas, el cansancio y el contexto pesan de verdad. Proactividad no es culparme de todo, es dejar de gastar energía en lo que no puedo mover. Lo uso porque me conviene, no como prueba moral.',notes:''},
-{id:'h2',grp:'Victoria privada',n:'2',short:'Fin en mente',title:'Empezar con un fin en mente',rating:0,
-resumen:'Todo se crea dos veces: primero en la mente y luego en la realidad. Definir valores, misión, roles y metas para que las decisiones diarias tengan criterio. Covey revisa los posibles «centros» de la vida (pareja, familia, dinero, trabajo, placer, amigos, iglesia, uno mismo) y propone centrarla en principios.',
-critica:'Mi versión: el centro son valores elegidos (estética, amor, solidaridad, lucidez), no principios con pretensión de verdad universal. Los elijo porque me convienen a mí y a la gente que me importa. Misión y visión son borradores vivos, no un juramento.',notes:''},
-{id:'h3',grp:'Victoria privada',n:'3',short:'Primero lo primero',title:'Poner primero lo primero',rating:0,
-resumen:'Gestionarme según lo importante, no según lo urgente. La efectividad crece en el cuadrante II (importante, no urgente): planificar, prevenir, cuidar relaciones, aprender, crear. Planificar por semana y por roles, y aprender a decir que no.',
-critica:'Con deudas, buena parte del cuadrante I es legítima y no se puede ignorar. Lo útil es ver que el cuadrante II (presupuesto, ahorro, buscar mejores ingresos) es precisamente lo que reduce las urgencias. La planificación semanal de Covey puede volverse burocracia: uso una versión mínima.',notes:''},
-{id:'h4',grp:'Victoria pública',n:'4',short:'Ganar-ganar',title:'Pensar en ganar-ganar',rating:0,
-resumen:'Buscar acuerdos en los que ambas partes ganen. Requiere carácter: integridad, madurez (equilibrio entre valentía para defender lo mío y consideración por lo del otro) y mentalidad de abundancia. Si no hay acuerdo que sirva a los dos, «ganar-ganar o no hay trato» es una salida válida.',
-critica:'Mi patrón ha sido ceder por solidaridad, leyéndolo como virtud (casi como amor bíblico): eso es pierdo-ganas por defecto. Lo que cambio: ganar-ganar es la regla, porque me conviene y porque las relaciones así duran. El pierdo-ganas queda como excepción consciente, sobre todo por amor, nunca como costumbre. La «mentalidad de abundancia» a veces es ingenua: hay recursos que sí son escasos.',notes:''},
-{id:'h5',grp:'Victoria pública',n:'5',short:'Entender',title:'Buscar primero entender, luego ser entendido',rating:0,
-resumen:'Diagnosticar antes de recetar. Escuchar con intención de entender, no de responder: reflejar contenido y sentimiento hasta que el otro se sienta comprendido. Después, hacerme entender con claridad (credibilidad, emoción y lógica: ethos, pathos, logos).',
-critica:'La escucha empática vale también como método intelectual: entender una posición política en su mejor versión antes de criticarla. Riesgo: aplicar la técnica de forma mecánica; si no hay interés real, se nota (ética del carácter).',notes:''},
-{id:'h6',grp:'Victoria pública',n:'6',short:'Sinergia',title:'La sinergia',rating:0,
-resumen:'El todo puede ser más que la suma de las partes cuando se valoran las diferencias. Buscar la tercera alternativa: ni a tu manera ni a la mía, sino una mejor que ninguno había visto. Requiere confianza y comunicación abierta.',
-critica:'No toda diferencia se resuelve en una síntesis; a veces lo sano es acordar espacios separados. Pero «te acompaño a lo que odio y tú me acompañas a lo que odias» es pierdo-pierdo, y la tercera alternativa existe más veces de lo que parece.',notes:''},
-{id:'h7',grp:'Renovación',n:'7',short:'Afilar la sierra',title:'Afilar la sierra',rating:0,
-resumen:'Renovar con regularidad cuatro dimensiones: física, mental, social/emocional y una cuarta que Covey llama espiritual. Es cuadrante II puro: si no se cuida, todo lo demás se desgasta (equilibrio P/CP).',
-critica:'A la cuarta dimensión la llamo «sentido»: el propio Covey incluye ahí la música, la literatura y la naturaleza. Para mí se alimenta de experiencias estéticas y de volver a mis valores, sin connotación religiosa.',notes:''}];
-const L={
-p1:[T('Escribir 3 paradigmas que guían hoy mis decisiones (p. ej. «ceder es lo correcto», «el dinero es secundario»)'),T('Revisar el paradigma «el amor de verdad es desinteresado / perder es virtud» y reescribirlo en mis términos'),T('Elegir un área donde quiero resultados distintos y nombrar el mapa que la sostiene')],
-p2:[T('Listar 3 cosas que hago para parecer y que no se sostienen en lo que hago de verdad'),T('Elegir una incoherencia y alinearla (o dejar de aparentarla)'),T('Definir qué habilidades de «personalidad» sí quiero cultivar: presentar mi música, negociar, hablar en público')],
-p3:[T('Ubicarme en el continuo por área: finanzas, pareja, familia, música, trabajo'),T('Identificar dónde dependo más de lo que quisiera (p. ej. económicamente)'),T('Elegir un área para ganar independencia este trimestre')],
-p4:[T('Identificar mis «gallinas» (salud, relación con Karina, finanzas, técnica musical): ¿cuál estoy descuidando?'),T('Revisar el saldo de confianza con Karina y con mis papás: ¿qué depósitos puedo hacer?'),T('Aclarar por escrito las expectativas con mis papás sobre el terreno')],
-h1:[T('Listar mis preocupaciones actuales (deudas, terreno, trabajo, música) y marcar cuáles están en mi círculo de influencia'),T('Para cada una que sí está en mi influencia, escribir una acción concreta para esta semana'),T('Una semana anotando frases reactivas que digo o pienso, y reescribirlas'),T('Hacer y cumplir un compromiso pequeño diario conmigo mismo durante 30 días'),T('En el próximo conflicto, pausar y elegir la respuesta en vez de reaccionar')],
-h2:[T('Compilar y definir mis valores (pestaña Valores)'),T('Ordenar los valores en pilares, importantes y por decidir'),T('Ejercicio de los 80 años: ¿qué me gustaría que dijeran de mí Karina, mi familia, la gente de la música y mis amigos?'),T('Escribir el borrador de misión personal (pestaña Misión y visión)'),T('Escribir una visión a 10 años'),T('Definir mis roles y una meta clave por rol'),T('Releer misión y valores una vez al mes y ajustarlos')],
-h3:[T('Durante una semana, estimar cuánto tiempo se va en cada cuadrante'),T('Revisión semanal fija de 30 minutos: roles, metas y 1–3 «rocas grandes»'),T('Bloquear un espacio semanal fijo para música o estudio de estética'),T('Tratar el presupuesto como cuadrante II: revisarlo cada semana'),T('Identificar 3 actividades de cuadrante III o IV para recortar'),T('Practicar decir que no a algo que no encaja con mis valores')],
-h4:[T('Revisar 3 situaciones recientes en que cedí: ¿fue elección o costumbre?'),T('Escribir cuándo acepto conscientemente un pierdo-ganas, y cuándo no'),T('Terreno: escribir qué necesito yo, qué necesitan mis papás y qué acuerdo serviría a todos'),T('Con Karina: lista de cosas que nos gustan a los dos para viajes y salidas'),T('En una negociación de trabajo o dinero, decir lo que necesito sin disculparme')],
-h5:[T('Con mis papás: escuchar su posición sobre el terreno y parafrasearla hasta que digan «sí, eso es»'),T('Una conversación por semana con Karina escuchando sin aconsejar'),T('Elegir un tema político y escribir la mejor versión del argumento contrario al mío'),T('Notar en qué conversaciones preparo la respuesta mientras el otro habla')],
-h6:[T('Planear con Karina una salida o viaje buscando una tercera alternativa'),T('Buscar una colaboración musical o audiovisual con alguien que piense distinto'),T('Ante un desacuerdo, preguntar: ¿hay algo mejor que lo tuyo y lo mío?')],
-h7:[T('Física: ejercicio al menos 3 veces por semana'),T('Física: dormir lo suficiente con horario regular'),T('Mental: leer estética o crítica al menos 2 veces por semana'),T('Mental: informarme con fuentes serias, no por redes'),T('Social/emocional: tiempo de calidad semanal con Karina; llamar o visitar a mis papás'),T('Sentido: una experiencia estética atenta por semana, aunque sea gratuita')],
-goals:[T('Cumplir el presupuesto mes a mes y registrar el avance de las deudas',{tag:'Proveedor',h:HZ[0]}),T('Quedar sin deudas',{tag:'Proveedor',h:HZ[1]}),T('Fondo de emergencia',{tag:'Proveedor',h:HZ[1]}),T('Aumentar ingresos por otra vía mientras la música crece',{tag:'Proveedor',h:HZ[1]}),T('Bloque semanal fijo de composición o producción',{tag:'Creador',h:HZ[0]}),T('Terminar y publicar una pieza propia',{tag:'Creador',h:HZ[1]}),T('Que la música y lo audiovisual generen ingreso',{tag:'Creador',h:HZ[2]}),T('Avanzar el plan de lectura de estética',{tag:'Estudiante de estética',h:HZ[1]}),T('Elegir 2–3 fuentes serias de líneas distintas y leerlas cada semana',{tag:'Ciudadano',h:HZ[0]}),T('Escoger una causa concreta y aportar de forma informada',{tag:'Ciudadano',h:HZ[1]}),T('Ritual semanal de tiempo de calidad con Karina',{tag:'Pareja',h:HZ[0]}),T('Proponer a mis papás un acuerdo sobre el terreno que funcione para todos',{tag:'Hijo',h:HZ[0]}),T('Fondo propio para experiencias estéticas, cuando haya excedente',{tag:'Yo',h:HZ[2]})],
-exps:[T('Escuchar un disco completo por semana con atención, sin hacer nada más',{tag:'gratis / ya'}),T('Conciertos y recitales gratuitos o baratos de la escena local',{tag:'gratis / ya'}),T('Museos y exposiciones de entrada libre',{tag:'gratis / ya'}),T('Ver una película exigente con atención y escribir cinco líneas sobre ella',{tag:'gratis / ya'}),T('Definir el viaje estético ideal: ¿qué quiero ver u oír allá que no puedo aquí?',{tag:'con presupuesto'}),T('Lista corta de conciertos o festivales que de verdad valen el gasto',{tag:'con presupuesto'}),T('Lista compartida de experiencias que nos gusten a Karina y a mí',{tag:'con Karina'})],
-reads:[T('Umberto Eco — Historia de la belleza (panorama para empezar)'),T('Umberto Eco — Obra abierta'),T('John Dewey — El arte como experiencia'),T('Hans-Georg Gadamer — La actualidad de lo bello'),T('Jesús G. Maestro — Crítica de la razón literaria (¿dónde entra la estética en la crítica literaria?)'),T('Theodor W. Adorno — Teoría estética (densa: mejor con una introducción al lado)'),T('Kant — Crítica del juicio (la base clásica del juicio estético)')],
-info:[T('Fuente 1 (una línea editorial)'),T('Fuente 2 (una línea distinta)'),T('Un medio o especialista que analice datos, no solo opiniones')]};
-const V=[
-['Estética','nucleo','Estudiar la estética y vivir y crear experiencias estéticas de calidad, para mí y para otros, sobre todo en la música y lo audiovisual. Me sirve de criterio para decidir en qué gasto el dinero «de sobra», a dónde viajo y a qué, y qué posiciones defiendo. Calidad antes que cantidad: no gastar en ir a ver cualquier cosa.'],
-['Amor','nucleo','El amor por Karina y por mi familia. Es el terreno donde acepto conscientemente el pierdo-ganas, y no lo justifico por conveniencia: lo valoro por sí mismo. Cuidado con que sea una elección puntual y no un patrón, y con ser exigente cuando es bueno para todos (como el terreno con mis papás), aunque incomode.'],
-['Solidaridad','nucleo','Interés real y empático por las necesidades de otros y por el bien común. No desinteresado en sentido religioso ni ascético: sé que me conviene vivir donde a otros les va bien, y que la gente confía en quien se interesa de verdad. Se practica como ganar-ganar, no cediendo por sistema.'],
-['Lucidez','nucleo','Estar informado de manera tenaz y apasionada: sobre música y estética, y también sobre política y lo que afecta el bien común. Leer las posiciones contrarias en su mejor versión antes de opinar. No activismo por activismo ni rebeldía por rebeldía, venga de la izquierda o de la derecha.\n\nOtros nombres posibles: curiosidad rigurosa, criterio, conciencia informada (evito «intelectualidad» porque suena a intelectualismo).'],
-['Conveniencia lúcida','importante','Elijo mis valores porque me convienen a mí y a quienes me importan, no por verdades trascendentes. Disfrutar está permitido: nada de ascetismo. Ganar bien es legítimo.'],
-['Autenticidad','importante','Ser y no solo parecer (ética del carácter). Que lo que muestro se sostenga en lo que hago, sin despreciar la presentación, que también es parte del oficio.'],
-['Solvencia','importante','Finanzas en orden: presupuesto, ahorro y nada de deudas que manden en mi agenda. Es la base material de todo lo demás, incluidas las experiencias estéticas.'],
-...['Honestidad','Salud','Libertad','Justicia','Disciplina','Creatividad','Gratitud','Valentía','Respeto','Lealtad','Excelencia','Alegría','Serenidad','Humildad'].map(n=>[n,'considerar',''])
-].map(([name,tier,def])=>({id:nid(),name,tier,def}));
-const roles=[['Yo','Cuidar salud, descanso y disfrute sin culpa'],['Pareja','Decidir juntos con Karina; tiempo de calidad cada semana'],['Hijo','Una relación clara y cariñosa con mis papás; resolver lo del terreno de forma justa'],['Creador','Música y audiovisual con constancia, hasta que generen ingreso'],['Estudiante de estética','Un plan de lectura sostenido'],['Ciudadano','Informarme en serio y aportar a una causa concreta'],['Proveedor','Salir de deudas, ahorrar, ganar mejor']].map(([name,goal])=>({id:nid(),name,goal}));
-return {v:1,updated:'',
-principio:'Todo este sistema lo llevo por conveniencia personal lúcida, no por verdades trascendentes. Me interesa de verdad el bienestar de otros, y también sé que me conviene. No vivo con ascetismo: disfrutar y ganar bien son legítimos. La excepción consciente es el amor por Karina y mi familia, donde a veces elijo perder para que el otro gane, sin que eso se vuelva mi patrón por defecto. Leo el libro con sentido crítico: tomo lo que sirve y descarto lo que no.',
-mision:'Vivir y crear experiencias estéticas de calidad —sobre todo en la música y lo audiovisual— y estudiarlas con rigor. Cuidar el amor con Karina y con mi familia como algo que no negocio por conveniencia. Interesarme de verdad por el bienestar de otros y por el bien común, con información seria antes que con consignas. Hacerlo desde la conveniencia lúcida: sin ascetismo, sin culpa por ganar bien y buscando acuerdos en los que todos ganen.',
-vision:'En 10 años: sin deudas y con un ahorro estable; con un fondo propio para experiencias estéticas que elijo con criterio (viajes, conciertos, obras). Dedicando una parte creciente de mi tiempo y mis ingresos a crear música y productos audiovisuales. Con Karina, decidiendo juntos y buscando lo que nos gusta a los dos. Con mis papás, una relación clara y cariñosa y los asuntos pendientes resueltos de forma justa. Con una formación sólida en estética y crítica, y opiniones políticas que puedo sostener con argumentos.',
-preguntas:'¿La belleza es un fin de la obra o un efecto de su calidad?\n¿Qué separa lo genial de lo bello (según Jesús G. Maestro y otros)?\n¿Qué hace que una experiencia estética valga el dinero que cuesta?',
-C,L,V,roles,R:[]};
-}
+let S=null,REV=0,blocked=false;
+const API='/.netlify/functions/habitos',ID=window.netlifyIdentity;
 
-let S=null,localNewer=null;
-try{const raw=document.getElementById('data').textContent.trim();if(raw&&raw!=='null')S=JSON.parse(raw)}catch(e){}
-let LS=null;try{const l=localStorage.getItem('7h-state');if(l)LS=JSON.parse(l)}catch(e){}
-if(!S)S=LS||DEFAULT();else if(LS&&LS.updated&&LS.updated>(S.updated||''))localNewer=LS;
-
-let art=null,ro=false,tm=null,stTxt='Cargando…',lastDel=null,toastT=null;
+let tm=null,stTxt='Cargando…',lastDel=null,toastT=null;
 const status=t=>{stTxt=t;const e=document.getElementById('st');if(e)e.textContent=t};
 const VIEWS=[['panel','Panel'],['capitulos','Capítulos'],['valores','Valores'],['mision','Misión y visión'],['metas','Metas'],['revision','Revisión semanal']];
 const chap=id=>S.C.find(c=>c.id===id);
@@ -221,9 +149,9 @@ function list(key,opts={}){
 }
 
 const EXTRA={
-h3:`<h3>La matriz del tiempo</h3><div class="mx"><div class="hd"></div><div class="hd">Urgente</div><div class="hd">No urgente</div><div class="hd">Importante</div><div><b>I · Necesidad</b>Crisis, pagos que vencen, problemas apremiantes. Hoy pesa mucho por las deudas.</div><div class="good"><b>II · Calidad</b>Presupuesto, música, estudio, relación, ejercicio, planificar. Aquí se gana el futuro.</div><div class="hd">No importante</div><div><b>III · Engaño</b>Interrupciones, algunos mensajes y reuniones, lo urgente de otros.</div><div><b>IV · Desperdicio</b>Scroll, distracción sin descanso real.</div></div>`,
+h3:`<h3>La matriz del tiempo</h3><div class="mx"><div class="hd"></div><div class="hd">Urgente</div><div class="hd">No urgente</div><div class="hd">Importante</div><div><b>I · Necesidad</b>Crisis, pagos que vencen, problemas apremiantes.</div><div class="good"><b>II · Calidad</b>Presupuesto, música, estudio, relación, ejercicio, planificar. Aquí se gana el futuro.</div><div class="hd">No importante</div><div><b>III · Engaño</b>Interrupciones, algunos mensajes y reuniones, lo urgente de otros.</div><div><b>IV · Desperdicio</b>Scroll, distracción sin descanso real.</div></div>`,
 h4:`<h3>Los paradigmas de interacción</h3><div class="mx"><div class="hd"></div><div class="hd">El otro gana</div><div class="hd">El otro pierde</div><div class="hd">Yo gano</div><div class="good"><b>Ganar-ganar</b>La regla por defecto: me conviene y las relaciones duran.</div><div><b>Gano-pierdes</b>Evitar: gasta la confianza.</div><div class="hd">Yo pierdo</div><div><b>Pierdo-ganas</b>Solo por amor y por elección, nunca por costumbre.</div><div><b>Pierdo-pierdes</b>El trueque de sacrificios: «te acompaño a lo que odio si tú vienes a lo que odias».</div></div><p class="note">Además: <b>ganar</b> a secas (solo me importa lo mío) y <b>ganar-ganar o no hay trato</b> (si no sirve a los dos, mejor no acordar).</p>`,
-h7:`<h3>Las cuatro dimensiones</h3><div class="dims"><div><b>Física</b><br>Ejercicio, sueño, alimentación.</div><div><b>Mental</b><br>Leer, estudiar, informarme, escribir.</div><div><b>Social/emocional</b><br>Karina, familia, amigos, empatía.</div><div><b>Sentido</b><br>Experiencias estéticas, música, volver a mis valores.</div></div>`,
+h7:`<h3>Las cuatro dimensiones</h3><div class="dims"><div><b>Física</b><br>Ejercicio, sueño, alimentación.</div><div><b>Mental</b><br>Leer, estudiar, informarme, escribir.</div><div><b>Social/emocional</b><br>Pareja, familia, amigos, empatía.</div><div><b>Sentido</b><br>Experiencias estéticas, música, volver a mis valores.</div></div>`,
 h2:`<p class="note" style="margin-top:14px">Este hábito se trabaja en <a href="#valores">Valores</a>, <a href="#mision">Misión y visión</a> y <a href="#metas">Metas</a>.</p>`};
 
 function vPanel(){
@@ -265,7 +193,7 @@ function vMet(){
  const rn=S.roles.map(r=>r.name);
  return `<section class="band"><div class="wrap"><h2>Metas y planes</h2>
  <h3>Metas por rol</h3>${list('goals',{ph:'Nueva meta…',sels:[{f:'tag',o:rn},{f:'h',o:HZ}]})}
- <div class="cols"><div><h3>Experiencias estéticas</h3><p class="note">Qué vale la pena vivir: lo que se puede ya, lo que espera presupuesto y lo que se comparte.</p>${list('exps',{ph:'Nueva experiencia…',sels:[{f:'tag',o:['gratis / ya','con presupuesto','con Karina']}]})}</div>
+ <div class="cols"><div><h3>Experiencias estéticas</h3><p class="note">Qué vale la pena vivir: lo que se puede ya, lo que espera presupuesto y lo que se comparte.</p>${list('exps',{ph:'Nueva experiencia…',sels:[{f:'tag',o:[...new Set(['gratis / ya','con presupuesto',...(S.L.exps||[]).map(x=>x.tag).filter(Boolean)])]}]})}</div>
  <div><h3>Plan de estudio de estética</h3>${list('reads',{ph:'Nuevo libro o autor…'})}<h3>Preguntas que quiero responder</h3><textarea data-f="preguntas" aria-label="Preguntas">${esc(S.preguntas)}</textarea></div></div>
  <h3>Fuentes para informarme</h3><p class="note">Para la lucidez política: líneas distintas y al menos una que trabaje con datos.</p>${list('info',{ph:'Nueva fuente…'})}</div></section>`;
 }
@@ -277,7 +205,7 @@ function vRev(){
 function render(){
  const [v,sel]=route();try{sessionStorage.setItem('7h-view',sel||v);if(sel)sessionStorage.setItem('7h-sel',sel)}catch(e){}
  const body={panel:vPanel,capitulos:()=>vCap(sel),valores:vVal,mision:vMis,metas:vMet,revision:vRev}[v]();
- root.innerHTML=`${localNewer?`<div class="banner">Este navegador tiene cambios más recientes que la versión guardada. <button data-a="recover">Recuperarlos</button></div>`:''}<header class="top"><div class="wrap"><div class="brand"><h1>Mi sistema · 7 hábitos</h1><span class="st" id="st" role="status">${esc(stTxt)}</span></div><nav class="tabs scroll">${VIEWS.map(([k,l])=>`<a href="#${k}" class="${v===k?'on':''}">${l}</a>`).join('')}</nav></div></header>${body}
+ root.innerHTML=`<header class="top"><div class="wrap"><div class="brand"><h1>Mi sistema · 7 hábitos</h1><span class="st" id="st" role="status">${esc(stTxt)} · <a href="#" data-a="salir" style="color:inherit">Salir</a></span></div><nav class="tabs scroll">${VIEWS.map(([k,l])=>`<a href="#${k}" class="${v===k?'on':''}">${l}</a>`).join('')}</nav></div></header>${body}
  <footer class="band foot"><div class="wrap"><details><summary>Respaldo e importación</summary><p>Copia el respaldo para guardarlo aparte, o pega uno y presiona Importar.</p><textarea id="bk" aria-label="Respaldo"></textarea><button class="btn ghost" data-a="copy">Copiar respaldo</button> <button class="btn ghost" data-a="import">Importar</button></details></div></footer>`;
  if(!CSS.supports('field-sizing','content'))root.querySelectorAll('textarea').forEach(fit);
 }
@@ -285,18 +213,17 @@ const fit=t=>{t.style.height='auto';t.style.height=t.scrollHeight+2+'px'};
 function ref(p){const [a,b,c]=p.split('.');if(!b)return[S,a];const coll={C:S.C,V:S.V,R:S.R,O:S.roles}[a];return[coll.find(x=>x.id===b),c]}
 function item(el){const li=el.closest('.it');if(!li)return[];const arr=S.L[li.dataset.k];return[arr,arr.find(x=>x.id===li.dataset.id)]}
 
-function buildDoc(){
- const css=document.getElementById('css').textContent,app=document.getElementById('app').textContent;
- const json=JSON.stringify(S).replace(/</g,'\\u003c');
- return `<!DOCTYPE html>
-<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Mi sistema · 7 hábitos</title><link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;700;800&display=swap" rel="stylesheet"><style id="css">${css}</style></head><body><div id="root"></div><div id="toast" role="status"></div><script id="data" type="application/json">${json}<\/script><script id="app">${app}<\/script></body></html>`;
-}
-function save(){S.updated=new Date().toISOString();try{localStorage.setItem('7h-state',JSON.stringify(S))}catch(e){}status('Cambios sin guardar…');clearTimeout(tm);tm=setTimeout(flush,1500)}
+function save(){status('Cambios sin guardar…');clearTimeout(tm);tm=setTimeout(flush,1500)}
 async function flush(){
+ if(blocked)return;
  const a=document.activeElement;if(a&&root.contains(a)&&a.matches('textarea,input:not([type]),input[type=text]')&&a.value){tm=setTimeout(flush,1500);return}
- tm=null;if(!art){status(ro?'Solo lectura':'Guardado solo en este navegador');return}
- status('Guardando…');try{sessionStorage.setItem('7h-scroll',String(scrollY))}catch(e){}
- try{await art.publish(buildDoc());status('Guardado')}catch(e){const m=String(e&&(e.code||e.message)||e);if(/conflict/.test(m))status('Otra pestaña guardó primero');else if(/not_granted|not_writer/.test(m)){ro=true;status('Solo lectura')}else status('No se pudo guardar: '+m.slice(0,60))}
+ tm=null;S.updated=new Date().toISOString();status('Guardando…');
+ try{const [st,j]=await api({method:'POST',body:JSON.stringify({accion:'guardar',data:S,rev:REV})});
+  if(st===200){REV=j.rev;status('Guardado')}
+  else if(st===409){blocked=true;status('Otra pestaña guardó primero: recarga la página')}
+  else if(st===401){blocked=true;status('Tu sesión venció: recarga la página')}
+  else status('No se pudo guardar: '+((j&&j.error)||st))}
+ catch(e){status('Sin conexión: se reintenta…');tm=setTimeout(flush,5000)}
 }
 function toast(msg,undo){const t=document.getElementById('toast');t.innerHTML=`<span>${esc(msg)}</span>${undo?'<button data-a="undo">Deshacer</button>':''}`;t.classList.add('show');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('show'),6000)}
 function del(arr,obj,label){const i=arr.indexOf(obj);if(i<0)return;arr.splice(i,1);lastDel={arr,obj,i};render();save();toast(label+' eliminado',true)}
@@ -327,14 +254,27 @@ root.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b||b.
  else if(a==='delr'){del(S.roles,S.roles.find(x=>x.id===b.closest('.rc').dataset.ro),'Rol')}
  else if(a==='addrev'){S.R.push({id:nid(),date:new Date().toISOString().slice(0,10),a:'',b:'',c:''});render();save()}
  else if(a==='delrev'){del(S.R,S.R.find(x=>x.id===b.closest('.rev').dataset.rv),'Revisión')}
- else if(a==='recover'){S=localNewer;localNewer=null;render();save()}
+ else if(a==='salir'){e.preventDefault();ID&&ID.logout()}
  else if(a==='copy'){const t=document.getElementById('bk');t.value=JSON.stringify(S,null,1);t.select();navigator.clipboard?.writeText(t.value).then(()=>toast('Respaldo copiado'),()=>toast('Seleccionado: cópialo con Ctrl+C'))}
  else if(a==='import'){try{const o=JSON.parse(document.getElementById('bk').value);if(!o||!o.C||!o.L)throw 0;S=o;render();save();toast('Respaldo importado')}catch(err){toast('Ese texto no es un respaldo válido')}}
 });
 document.getElementById('toast').addEventListener('click',e=>{if(e.target.dataset.a==='undo'&&lastDel){lastDel.arr.splice(lastDel.i,0,lastDel.obj);lastDel=null;e.currentTarget.classList.remove('show');render();save()}});
-addEventListener('hashchange',()=>{render();scrollTo(0,0)});
-render();
-try{const y=+sessionStorage.getItem('7h-scroll');if(y){sessionStorage.removeItem('7h-scroll');requestAnimationFrame(()=>scrollTo(0,y))}}catch(e){}
-let tries=0;const connect=()=>{if(window.claude&&claude.use){claude.use('artifact').then(a=>{art=a;status(a?'Listo · los cambios se guardan solos':'Guardado solo en este navegador')},()=>status('Guardado solo en este navegador'))}else if(tries++<10)setTimeout(connect,400);else status('Guardado solo en este navegador')};connect();
+const token=()=>{const u=ID&&ID.currentUser();return u?u.jwt():Promise.reject(new Error('sin sesión'))};
+function api(opt){return token().then(t=>{opt=opt||{};opt.headers=Object.assign({'Content-Type':'application/json',Authorization:'Bearer '+t},opt.headers);return fetch(API,opt)}).then(r=>r.json().then(j=>[r.status,j]))}
+function gate(msg,salir){root.innerHTML=`<header class="top"><div class="wrap"><div class="brand"><h1>Mi sistema · 7 hábitos</h1></div></div></header><section class="band"><div class="wrap" style="max-width:520px"><h2>Entrar</h2><p class="note">Esta página es privada. Inicia sesión con tu cuenta.</p>${msg?`<p style="color:var(--acc2);font-weight:700">${esc(msg)}</p>`:''}<button class="btn" id="gbtn" style="margin-top:14px">${salir?'Cerrar sesión':'Iniciar sesión'}</button></div></section>`;document.getElementById('gbtn').onclick=()=>salir?ID.logout():ID.open('login')}
+function cargar(){root.innerHTML='<section class="band"><div class="wrap"><p>Cargando…</p></div></section>';
+ api().then(([st,j])=>{
+  if(st===200&&j.data){S=j.data;REV=j.rev||0;status('Listo · los cambios se guardan solos');render();
+   try{const y=+sessionStorage.getItem('7h-scroll');if(y){sessionStorage.removeItem('7h-scroll');requestAnimationFrame(()=>scrollTo(0,y))}}catch(e){}
+}
+  else if(st===200)gate('Aún no están cargados tus datos iniciales. Ejecuta el archivo SQL de arranque en Supabase y recarga.')
+  else if(st===403)gate('Esa cuenta no tiene acceso a esta página. Cierra sesión y entra con la tuya.',true);
+  else gate((j&&j.error)||'No se pudo entrar.');
+ }).catch(()=>gate('No se pudo conectar. Recarga la página.'))}
+addEventListener('hashchange',()=>{if(S){render();scrollTo(0,0)}});
+if(!ID)gate('No se pudo cargar el inicio de sesión. Recarga la página.');
+else{root.innerHTML='<section class="band"><div class="wrap"><p>Cargando…</p></div></section>';
+ ID.on('login',()=>{ID.close();cargar()});ID.on('logout',()=>location.reload());
+ ID.on('init',u=>{if(u)cargar();else gate()});ID.init()}
 }
 </script></body></html>
