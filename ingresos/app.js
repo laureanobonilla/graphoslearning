@@ -163,7 +163,7 @@
   try { var g = JSON.parse(localStorage.getItem(KEY) || 'null'); if (g && g.v === 2 && g.s) S = g.s; } catch (e) {}
   ['sit', 'objetivo', 'mov'].forEach(function (k) { if (typeof S.a[k] === 'number') S.a[k] = [S.a[k]]; });
   function guardar() { try { localStorage.setItem(KEY, JSON.stringify({ v: 2, s: S })); } catch (e) {} }
-  function reiniciar() { S = { paso: 0, moneda: S.moneda, local: S.local, elegida: S.elegida, pais: S.pais, a: {}, ro: {}, ia: null, sinIA: false, sid: '', precio: '', firma: '', paid: false }; guardar(); pintar(); }
+  function reiniciar() { S = { empezo: true, paso: 0, moneda: S.moneda, local: S.local, elegida: S.elegida, pais: S.pais, a: {}, ro: {}, ia: null, sinIA: false, sid: '', precio: '', firma: '', paid: false }; guardar(); pintar(); }
 
   function aid() { try { var a = localStorage.getItem('ingresos_aid'); if (!a) { a = (self.crypto && crypto.randomUUID ? crypto.randomUUID() : String(Date.now()) + Math.random().toString(36).slice(2)).replace(/[^\w-]/g, ''); localStorage.setItem('ingresos_aid', a); } return a; } catch (e) { return null; } }
   function esYo() { try { if (/[?&]yo=1\b/.test(location.search)) localStorage.setItem('ingresos_yo', '1'); if (/[?&]yo=0\b/.test(location.search)) localStorage.removeItem('ingresos_yo'); return localStorage.getItem('ingresos_yo') === '1'; } catch (e) { return false; } }
@@ -241,14 +241,52 @@
   }
 
   // ---------- Pantallas del cuestionario ----------
+  var SEC_CORTO = { 'Cómo eres (sin respuestas buenas ni malas)': 'Cómo eres' };
   function cabecera(i, n, sec) {
-    var pct = Math.round(i / n * 100);
-    return '<header class="top"><div class="prog" role="progressbar" aria-valuenow="' + pct + '" aria-valuemin="0" aria-valuemax="100"><i style="width:' + pct + '%"></i></div><div class="meta"><span>' + esc(sec) + ' · ' + (i + 1) + ' de ' + n + '</span>' + (i > 0 ? '<button class="atras" data-a="atras">← Atrás</button>' : '') + '</div></header>';
+    var L = pasos(), secs = [], cuenta = {};
+    L.forEach(function (x) { if (secs.indexOf(x.sec) < 0) secs.push(x.sec); cuenta[x.sec] = (cuenta[x.sec] || 0) + 1; });
+    var k = secs.indexOf(sec), antes = 0; L.forEach(function (x, idx) { if (idx < i && x.sec === sec) antes++; });
+    var frac = antes / cuenta[sec], N = secs.length, pct = Math.min(100, (k + frac) / N * 100), min = Math.max(1, Math.round((n - i) * 11 / 60));
+    var camps = secs.map(function (_, c) { return '<span class="cd ' + (c < k ? 'ok' : c === k ? 'on' : '') + '" style="left:' + (c / N * 100) + '%"></span>'; }).join('');
+    return '<header class="top"><div class="trail" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="' + Math.round(pct) + '"><span class="tl"></span><span class="tf" style="width:' + pct + '%"></span>' + camps +
+      '<svg class="sm" width="22" height="26" viewBox="0 0 22 26" aria-hidden="true"><path d="M4 24V2" stroke="#0d2b3a" stroke-width="2.4" stroke-linecap="round"/><path d="M4 3h14l-4 5 4 5H4z" fill="#f6a23a"/></svg></div>' +
+      '<div class="meta"><span class="cmp">Campamento ' + (k + 1) + ' de ' + N + ' · ' + esc(SEC_CORTO[sec] || sec) + '</span><span class="rest">' + (n - i <= 3 ? 'Ya casi' : 'unos ' + min + ' min') + '</span></div>' +
+      (i > 0 ? '<button class="atras" data-a="atras">← Atrás</button>' : '') + '</header>';
+  }
+  // ---------- Portada ----------
+  function inicio() {
+    document.body.classList.add('land');
+    var ruta = 'M50 470 C130 462 165 400 235 392 S345 382 382 308 S440 200 502 152', mv = window.matchMedia('(min-width:900px)').matches;
+    $app.innerHTML = '<section class="land-hero"><div class="land-copy"><h1>¿Hasta dónde puede llegar tu ingreso?</h1>' +
+      '<p>Contesta unas preguntas y mira tu ruta a 6 meses, 1 año y 5 años, en tu moneda. Después, si quieres, recibes un plan hecho con lo que tú sabes hacer.</p>' +
+      '<button class="cta" data-a="empezar">Ver mi ruta</button><span class="fine">Unos 8 minutos · sin crear cuenta</span></div>' +
+      '<div class="land-art"><svg viewBox="0 0 560 520" preserveAspectRatio="' + (mv ? 'xMidYMax meet' : 'xMidYMax slice') + '" role="img" aria-label="Un sendero que sube hacia la cumbre con campamentos a 6 meses, 1 año, 3 años y 5 años">' +
+      '<defs><radialGradient id="sol"><stop offset="0" stop-color="#ffe3b0"/><stop offset=".45" stop-color="#f6a23a" stop-opacity=".9"/><stop offset="1" stop-color="#f6a23a" stop-opacity="0"/></radialGradient></defs>' +
+      '<circle cx="478" cy="330" r="140" fill="url(#sol)"/>' +
+      '<path d="M0 520V380C50 352 90 332 140 358S210 330 270 300 350 252 410 290 500 330 560 280V520Z" fill="#14505a" opacity=".92"/>' +
+      '<path d="M0 520V430C60 402 120 420 180 402S290 352 350 382 480 430 560 392V520Z" fill="#0f3a47"/>' +
+      '<path d="M0 520V480C90 462 170 472 255 452S450 470 560 446V520Z" fill="#0b2a36"/>' +
+      '<path id="trk" class="tr" pathLength="1" d="' + ruta + '"/><g id="camps"></g>' +
+      '<g class="flag" transform="translate(502 152)"><path d="M0 0V-46" stroke="#fff" stroke-width="3" stroke-linecap="round"/><path d="M0 -46h30l-8 10 8 10H0z" fill="#f6a23a"/></g>' +
+      '</svg></div></section>' +
+      '<section class="land-more"><div><span><h2>Tu proyección, en tu moneda</h2><p>Cifras a 6 meses, 1, 3 y 5 años, ajustadas a tu país y a tu situación, con un escenario prudente, uno probable y uno ambicioso.</p></span>' +
+      '<span><h2>Rutas hechas con lo que sabes hacer</h2><p>Sea que trabajes, estudies, emprendas, cuides a tu familia o busques empleo: el plan parte de tus habilidades reales, no de una lista genérica.</p></span>' +
+      '<span><h2>Sin respuestas buenas ni malas</h2><p>Ocho tramos cortos. Puedes salir y volver: tu avance se guarda en este dispositivo.</p></span>' +
+      '<button class="cta" data-a="empezar" style="margin-top:6px">Ver mi ruta</button></div></section>';
+    var path = document.getElementById('trk'), g = document.getElementById('camps');
+    if (path && path.getTotalLength) {
+      var Ltot = path.getTotalLength(), pts = [[0.3, '6 meses'], [0.52, '1 año'], [0.76, '3 años']];
+      g.innerHTML = pts.map(function (c, k) { var p = path.getPointAtLength(Ltot * c[0]); return '<g class="camp" style="animation-delay:' + (0.4 + 3 * c[0]).toFixed(2) + 's"><circle cx="' + p.x.toFixed(1) + '" cy="' + p.y.toFixed(1) + '" r="9" fill="#0d2b3a" stroke="#ffd9a0" stroke-width="3.5"/><text x="' + (p.x > 330 ? p.x - 16 : p.x + 16).toFixed(1) + '" y="' + (p.y + 26).toFixed(1) + '"' + (p.x > 330 ? ' text-anchor="end"' : '') + '>' + c[1] + '</text></g>'; }).join('') +
+        '<g class="camp" style="animation-delay:3.2s"><text x="470" y="100" text-anchor="middle">5 años</text></g>';
+    }
+    window.scrollTo(0, 0);
   }
   function pintar() {
+    document.body.classList.remove('land');
     var L = pasos(), i = Math.min(S.paso, L.length);
     if (i >= L.length) return finalizar();
-    var s = L[i], h = cabecera(i, L.length, s.sec) + '<section class="q">' + (i === 0 ? '<p class="intro">Responde con sinceridad; no hay respuestas buenas ni malas. Al final recibes un informe hecho con lo que cuentes.</p>' : '');
+    if (!S.empezo && i === 0 && !Object.keys(S.a).length) return inicio();
+    var s = L[i], h = cabecera(i, L.length, s.sec) + '<section class="q">' + (i === 0 ? '<p class="intro">Responde con sinceridad: no hay respuestas buenas ni malas. Puedes ir a tu ritmo y salir y volver cuando quieras.</p>' : '');
     h += '<h2>' + esc(s.q) + '</h2>' + (s.sub ? '<p class="sub">' + esc(s.sub) + '</p>' : '');
     if (s.tipo === 'moneda') {
       var loc = mon(S.local), ops = S.local === 'USD' ? [mon('USD').nombre] : [loc.nombre, mon('USD').nombre];
@@ -274,6 +312,7 @@
   function actual() { return pasos()[S.paso]; }
   $app.addEventListener('click', function (e) {
     var b = e.target.closest('button'); if (!b) return; var a = b.dataset.a;
+    if (a === 'empezar') { S.empezo = true; guardar(); track('cta'); pintar(); return; }
     if (a === 'atras') { if (S.paso > 0) { S.paso--; guardar(); pintar(); } return; }
     if (a === 'reiniciar') { if (S.paid && !S._conf) { S._conf = true; b.textContent = 'Toca de nuevo para confirmar: se borra este informe'; return; } reiniciar(); return; }
     if (a === 'imprimir') { window.print(); return; }
@@ -319,6 +358,7 @@
     }).catch(function (e) { $app.innerHTML = '<section class="q calc"><h2>No pude preparar tu informe</h2><p class="sub">' + esc(e.message || 'Hubo un problema de conexión.') + '</p><div class="acc"><button class="btn" data-a="reintentar">Intentar de nuevo</button></div></section>'; });
   }
   function generar() {
+    document.body.classList.remove('land');
     var k = 0;
     $app.innerHTML = '<section class="q calc"><div class="pulso"></div><h2 id="msg">' + MENSAJES[0] + '</h2><p class="sub">Esto toma unos segundos: tu informe se escribe a tu medida.</p></section>';
     var iv = setInterval(function () { var m = document.getElementById('msg'); if (m) m.textContent = MENSAJES[++k % MENSAJES.length]; }, 3500);
@@ -408,6 +448,7 @@
     }).catch(function (e) { box.innerHTML = ''; perr(e.message); });
   }
   function informe() {
+    document.body.classList.remove('land');
     var M = modelo(), P = !!(S.paid && S.ia), I = P ? S.ia : null, pts = Math.round(M.q * 100), niv = pts < 35 ? 'Punto de partida' : pts < 55 ? 'En construcción' : pts < 75 ? 'En marcha' : 'Listo para escalar';
     var f6 = M.filas[0], f12 = M.filas[1], I0 = M.I0;
     var titulo = I0 > 0 ? 'Con tus hábitos de hoy, podrías pasar de <b>' + dinero(I0) + '</b> a unos <b>' + dinero(f12.p) + '</b> al mes en 12 meses.' : 'Con tus hábitos de hoy, podrías llegar a unos <b>' + dinero(f12.p) + '</b> al mes en 12 meses.';

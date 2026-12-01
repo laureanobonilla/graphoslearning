@@ -21,7 +21,7 @@ create table if not exists public.ingresos_eventos (
   id      bigint generated always as identity primary key,
   aid     text,                 -- persona anónima (guardada en su navegador)
   sid     uuid,                 -- sesión de pago, cuando ya existe
-  evento  text not null,        -- visita, inicio, pregunta, completo, muro, pago_inicio, pago_ok, pago_cancelado, pago_error, informe_visto
+  evento  text not null,        -- visita, cta, inicio, pregunta, completo, muro, pago_inicio, pago_ok, pago_cancelado, pago_error, informe_visto
   n       integer,              -- número de pregunta (1 = primera)
   qid     text,                 -- identificador de la pregunta (sit, edad, ingreso, meta, r0…)
   resp    jsonb,                -- respuesta(s) elegida(s) en texto; en las de texto libre solo el largo
@@ -42,8 +42,8 @@ create or replace view public.ingresos_ev_reales with (security_invoker = true) 
 create or replace view public.ingresos_embudo with (security_invoker = true) as
   select evento, count(distinct aid) as personas, count(*) as eventos
   from public.ingresos_ev_reales group by evento
-  order by case evento when 'visita' then 1 when 'inicio' then 2 when 'pregunta' then 3 when 'completo' then 4 when 'muro' then 5
-                       when 'pago_inicio' then 6 when 'pago_ok' then 7 when 'informe_visto' then 8 else 9 end;
+  order by case evento when 'visita' then 1 when 'cta' then 2 when 'inicio' then 3 when 'pregunta' then 4 when 'completo' then 5 when 'muro' then 6
+                       when 'pago_inicio' then 7 when 'pago_ok' then 8 when 'informe_visto' then 9 else 10 end;
 
 -- 2) Dónde abandonan: última pregunta alcanzada por cada persona que no llegó al final
 create or replace view public.ingresos_abandono with (security_invoker = true) as

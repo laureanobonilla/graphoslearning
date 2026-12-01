@@ -119,7 +119,7 @@ function salida(d) {
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 // Precio: 1 % del extremo BAJO del rango de ingreso mensual (en US$), mínimo US$3. Lo decide el servidor al guardar la sesión.
 const BOT = /bot|crawl|spider|slurp|facebookexternalhit|meta-external|facebot|preview|headless|lighthouse|pingdom|uptime|monitor|curl|wget|python|axios|node-fetch|go-http|java\//i;
-const EVENTOS = new Set(['visita', 'inicio', 'pregunta', 'completo', 'muro', 'pago_inicio', 'pago_ok', 'pago_cancelado', 'pago_error', 'informe_visto']);
+const EVENTOS = new Set(['visita', 'cta', 'inicio', 'pregunta', 'completo', 'muro', 'pago_inicio', 'pago_ok', 'pago_cancelado', 'pago_error', 'informe_visto']);
 const PRECIO_MIN = 3;
 function precioDe(minUsd) { const x = Math.max(0, Math.min(1e6, num(minUsd))); return Math.max(PRECIO_MIN, Math.round(x * 0.01 * 100) / 100).toFixed(2); }
 
