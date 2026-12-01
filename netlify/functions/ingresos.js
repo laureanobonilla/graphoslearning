@@ -42,7 +42,7 @@ function perfil(b) {
     return {
         pais: clean(p.pais, 40), moneda: clean(p.moneda, 40), simbolo: clean(p.simbolo, 6),
         situacion: clean(p.situacion, 260), edad: clean(p.edad, 20), zona: clean(p.zona, 60),
-        ingreso: Math.max(0, Math.round(num(p.ingreso))), meta: Math.max(0, Math.round(num(p.meta))), plazo: clean(p.plazo, 40), objetivo: clean(p.objetivo, 220),
+        ingreso: Math.max(0, Math.round(num(p.ingreso))), meta: Math.max(0, Math.round(num(p.meta))), sueno: Math.max(0, Math.round(num(p.sueno))), plazo: clean(p.plazo, 40), objetivo: clean(p.objetivo, 220),
         fuentes: lista(p.fuentes, 8), holgura: clean(p.holgura, 100), ahorros: clean(p.ahorros, 60),
         horas: clean(p.horas, 60), horario: lista(p.horario, 6), responsabilidades: lista(p.responsabilidades, 6), movilidad: clean(p.movilidad, 220),
         habilidades: lista(p.habilidades, 10), fuertes: lista(p.fuertes, 4), experiencia: clean(p.experiencia, 100), piden: lista(p.piden, 8, 100),
@@ -57,7 +57,7 @@ function prompt(P) {
     const datos = [
         linea('País', P.pais), linea('Moneda para TODAS las cifras', `${P.moneda} (${P.simbolo})`), linea('Situación', P.situacion), linea('Edad', P.edad), linea('Zona donde vive', P.zona),
         linea('Ingreso mensual propio actual', P.ingreso ? `${P.simbolo}${P.ingreso}` : 'sin ingresos propios por ahora'), linea('Fuentes de ingreso', P.fuentes), linea('Cómo queda tras pagar lo básico', P.holgura), linea('Ahorros', P.ahorros),
-        linea('Ingreso mensual con el que viviría con tranquilidad (su meta realista)', P.meta ? `${P.simbolo}${P.meta}` : ''), linea('Cuánto puede esperar para ver los primeros ingresos nuevos', P.plazo), linea('Objetivo principal', P.objetivo),
+        linea('Ingreso mensual con el que viviría con tranquilidad (su meta realista)', P.meta ? `${P.simbolo}${P.meta}` : ''), linea('Ingreso mensual con el que además se daría gustos y lujos', P.sueno ? `${P.simbolo}${P.sueno}` : ''), linea('Cuánto puede esperar para ver los primeros ingresos nuevos', P.plazo), linea('Objetivo principal', P.objetivo),
         linea('Horas por semana disponibles', P.horas), linea('Horarios posibles', P.horario), linea('Responsabilidades que limitan su tiempo', P.responsabilidades), linea('Movilidad', P.movilidad),
         linea('Cosas que sabe hacer', P.habilidades), linea('En cuáles se siente más fuerte', P.fuertes), linea('Experiencia en lo que mejor hace', P.experiencia), linea('Lo que otros le piden con frecuencia', P.piden),
         linea('Estudios', P.estudios), linea('Idiomas', P.idiomas), linea('Lo que contó con sus palabras', P.sabe), linea('Idea que ya tiene en mente', P.idea),
