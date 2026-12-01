@@ -6,7 +6,7 @@ const { json, sb } = require('./_lib/rot-core');
 const { getUser } = require('./_lib/auth');
 const crypto = require('crypto');
 const DUENO = 'bonillapretiz@gmail.com';   // dueño: sus datos van en la fila 'dueno'
-const PAPA = /^carbonix[a-z0-9._-]*@gmail\.com$/;   // segunda persona con acceso: su correo (Gmail) empieza con «carbonix»
+const PAPA = /^carlosbonillaavendano064@gmail\.com$/;   // segunda persona con acceso
 const MAX = 600 * 1024;
 // Cada persona ve solo su propia fila. La fila de las demás se identifica con un hash del correo (no se guarda el correo).
 function claveDe(email) {
