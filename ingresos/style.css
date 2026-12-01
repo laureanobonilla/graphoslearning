@@ -87,3 +87,7 @@ textarea{width:100%;font:inherit;font-size:1.02rem;padding:12px 14px;border:1.5p
 .sub3{font:800 1.1rem var(--sans);margin:22px 0 4px}.adv{margin:0;padding-left:20px}.adv li{margin:8px 0}
 .calc{text-align:center;padding-top:60px}.pulso{width:46px;height:46px;border-radius:50%;background:var(--acc);margin:0 auto 22px;animation:pul 1.4s ease-in-out infinite}@keyframes pul{50%{transform:scale(1.25);opacity:.5}}
 @media(max-width:620px){.dosc,.etapas{grid-template-columns:1fr}.cifras{grid-template-columns:1fr 1fr}}
+/* v4: cobro */
+.muro{border:2px solid var(--acc);box-shadow:0 0 0 4px var(--acc2)}.muro .lista{margin:0 0 16px;padding-left:20px}.muro .lista li{margin:7px 0}
+.precio{display:flex;flex-direction:column;gap:2px;background:var(--acc2);border-radius:14px;padding:14px 16px;margin:0 0 14px}.precio b{font:800 1.9rem/1.1 var(--sans);color:var(--acc)}.precio span{font-size:.9rem;color:var(--mute)}
+.err{color:var(--bad);font-weight:600;margin:10px 0}

@@ -4,7 +4,7 @@
  * el servidor. El puntaje de hábitos y la proyección se calculan aquí con un modelo sencillo; con el cobro activo deben pasar al servidor. */
 (function () {
   'use strict';
-  var PAGO_ACTIVO = false;            // en la prueba se muestra todo; las partes de pago llevan una cinta azul
+  var PAGO_ACTIVO = true;             // cobro activo: lo personalizado se entrega solo tras pagar (PayPal)
   var KEY = 'ingresos_v2', API = '/.netlify/functions/ingresos';
   var $app = document.getElementById('app');
 
@@ -21,9 +21,9 @@
     var t = TABLA[code], r = t[1], L = [1, 1.2, 1.5, 1.8, 2, 2.5, 3, 3.5, 4, 5, 6, 7, 8, 10], T = [];
     [600, 1200, 2000, 3000, 5000, 8000].forEach(function (u, i) { var v = bonito(u * r, L); if (i && v <= T[i - 1]) v = bonito(T[i - 1] * 1.3, L); if (i && v <= T[i - 1]) v = T[i - 1] * 1.5; T.push(v); });
     var f = function (n) { return t[0] + grupos(n); }, mid = function (a, b) { return Math.round((a + b) / 2); };
-    var rangos = [[0, 'Sin ingresos por ahora'], [mid(0, T[0]), 'Menos de ' + f(T[0])]];
-    for (var i = 0; i < 5; i++) rangos.push([mid(T[i], T[i + 1]), f(T[i]) + ' a ' + f(T[i + 1])]);
-    rangos.push([Math.round(T[5] * 1.25), 'Más de ' + f(T[5])]);
+    var rangos = [[0, 'Sin ingresos por ahora', 0], [mid(0, T[0]), 'Menos de ' + f(T[0]), 0]];
+    for (var i = 0; i < 5; i++) rangos.push([mid(T[i], T[i + 1]), f(T[i]) + ' a ' + f(T[i + 1]), T[i]]);
+    rangos.push([Math.round(T[5] * 1.25), 'Más de ' + f(T[5]), T[5]]);
     var metas = T.map(function (v) { return [v, f(v) + ' al mes']; }); metas.push([Math.round(T[5] * 1.6), 'Más de ' + f(Math.round(T[5] * 1.4)) + ' al mes']);
     return (CACHE_M[code] = { sim: t[0], nombre: t[2], paso: bonito(r * 10, [1, 2, 5, 10]), inicio: bonito(300 * r, L), rangos: rangos, metas: metas, nom: t[2].replace(/ \(.*\)/, '') });
   }
@@ -159,11 +159,11 @@
   function pasos() { return PASOS.filter(function (s) { return !s.si || s.si(); }); }
 
   // ---------- Estado ----------
-  var S = { paso: 0, moneda: 'CRC', local: 'CRC', elegida: false, pais: '', a: {}, ro: {}, ia: null, sinIA: false };
+  var S = { paso: 0, moneda: 'CRC', local: 'CRC', elegida: false, pais: '', a: {}, ro: {}, ia: null, sinIA: false, sid: '', precio: '', firma: '', paid: false };
   try { var g = JSON.parse(localStorage.getItem(KEY) || 'null'); if (g && g.v === 2 && g.s) S = g.s; } catch (e) {}
   ['sit', 'objetivo', 'mov'].forEach(function (k) { if (typeof S.a[k] === 'number') S.a[k] = [S.a[k]]; });
   function guardar() { try { localStorage.setItem(KEY, JSON.stringify({ v: 2, s: S })); } catch (e) {} }
-  function reiniciar() { S = { paso: 0, moneda: S.moneda, local: S.local, elegida: S.elegida, pais: S.pais, a: {}, ro: {}, ia: null, sinIA: false }; guardar(); pintar(); }
+  function reiniciar() { S = { paso: 0, moneda: S.moneda, local: S.local, elegida: S.elegida, pais: S.pais, a: {}, ro: {}, ia: null, sinIA: false, sid: '', precio: '', firma: '', paid: false }; guardar(); pintar(); }
 
   // ---------- Utilidades ----------
   function grupos(n) { return Math.round(n).toString().replace(/\B(?=(\d{3})+(?!\d))/g, ','); }
@@ -264,11 +264,11 @@
   $app.addEventListener('click', function (e) {
     var b = e.target.closest('button'); if (!b) return; var a = b.dataset.a;
     if (a === 'atras') { if (S.paso > 0) { S.paso--; guardar(); pintar(); } return; }
-    if (a === 'reiniciar') { reiniciar(); return; }
+    if (a === 'reiniciar') { if (S.paid && !S._conf) { S._conf = true; b.textContent = 'Toca de nuevo para confirmar: se borra este informe'; return; } reiniciar(); return; }
     if (a === 'imprimir') { window.print(); return; }
-    if (a === 'reintentar') { generar(); return; }
-    if (a === 'sinia') { S.sinIA = true; guardar(); informe(); return; }
-    if (a === 'conia') { S.sinIA = false; generar(); return; }
+    if (a === 'reintentar') { if (S.sid && (S.paid || CLAVE)) generar(); else finalizar(); return; }
+    if (a === 'conia') { generar(); return; }
+    if (a === 'volver') { informe(); return; }
     var s = actual(); if (!s) return;
     if (a === 'cont' || a === 'saltar') {
       if (s.tipo === 'texto') S.a[s.id] = a === 'saltar' ? '' : (document.getElementById('tx').value || '').trim();
@@ -291,19 +291,34 @@
 
   // ---------- Generación del informe ----------
   var MENSAJES = ['Leyendo lo que contaste…', 'Buscando oportunidades que calcen con lo que sabes hacer…', 'Ajustando las cifras a tu país…', 'Armando tu plan paso a paso…'];
-  function finalizar() { if (S.ia || S.sinIA) return informe(); generar(); }
+  var CFG = { clientId: '' };
+  var CLAVE = (function () { try { var m = location.search.match(/[?&]clave=([\w-]{6,80})/); if (m) localStorage.setItem('ingresos_clave', m[1]); return localStorage.getItem('ingresos_clave') || ''; } catch (e) { return ''; } })();
+  function post(body) { return fetch(API, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) }).then(function (r) { return r.json().then(function (j) { j.__s = r.status; return j; }); }); }
+  function minUSD() { var i = val('ingreso'); if (i == null || i < 0) return 0; var c = mon(S.moneda).rangos[i]; return (c[2] || 0) / TABLA[S.moneda][1]; }
+  function finalizar() {
+    if (S.paid && S.ia) return informe();
+    if (S.paid && S.sid) return generar();
+    var M = modelo(), P = perfilIA(M), firma = JSON.stringify([P, Math.round(minUSD())]);
+    if (S.sid && S.precio && S.firma === firma) { if (CLAVE) return generar(); return informe(); }
+    $app.innerHTML = '<section class="q calc"><div class="pulso"></div><h2>Calculando tu proyección…</h2></section>';
+    post({ accion: 'enviar', p: P, min_usd: minUSD() }).then(function (j) {
+      if (!j.id) throw new Error(j.error || 'No se pudo guardar.');
+      S.sid = j.id; S.precio = j.precio; S.firma = firma; S.paid = false; S.ia = null; guardar();
+      if (CLAVE) generar(); else informe();
+    }).catch(function (e) { $app.innerHTML = '<section class="q calc"><h2>No pude preparar tu informe</h2><p class="sub">' + esc(e.message || 'Hubo un problema de conexión.') + '</p><div class="acc"><button class="btn" data-a="reintentar">Intentar de nuevo</button></div></section>'; });
+  }
   function generar() {
-    var k = 0, M = modelo();
+    var k = 0;
     $app.innerHTML = '<section class="q calc"><div class="pulso"></div><h2 id="msg">' + MENSAJES[0] + '</h2><p class="sub">Esto toma unos segundos: tu informe se escribe a tu medida.</p></section>';
     var iv = setInterval(function () { var m = document.getElementById('msg'); if (m) m.textContent = MENSAJES[++k % MENSAJES.length]; }, 3500);
     var ctl = new AbortController(), t = setTimeout(function () { ctl.abort(); }, 40000);
-    fetch(API, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ accion: 'informe', p: perfilIA(M) }), signal: ctl.signal })
+    fetch(API, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ accion: 'informe', id: S.sid, clave: CLAVE }), signal: ctl.signal })
       .then(function (r) { return r.json().then(function (j) { return [r.status, j]; }); })
-      .then(function (x) { clearInterval(iv); clearTimeout(t); if (x[0] === 200 && x[1].ia) { S.ia = x[1].ia; S.sinIA = false; guardar(); informe(); } else errorIA(x[1] && x[1].error); })
+      .then(function (x) { clearInterval(iv); clearTimeout(t); if (x[0] === 200 && x[1].ia) { S.ia = x[1].ia; S.paid = true; guardar(); informe(); } else errorIA(x[1] && x[1].error); })
       .catch(function () { clearInterval(iv); clearTimeout(t); errorIA(); });
   }
   function errorIA(msg) {
-    $app.innerHTML = '<section class="q calc"><h2>No pude preparar la parte personalizada</h2><p class="sub">' + esc(msg || 'Hubo un problema de conexión.') + '</p><div class="acc"><button class="btn" data-a="reintentar">Intentar de nuevo</button><button class="btn ghost" data-a="sinia">Ver el informe sin esa parte</button></div></section>';
+    $app.innerHTML = '<section class="q calc"><h2>No pude preparar la parte personalizada</h2><p class="sub">' + esc(msg || 'Hubo un problema de conexión.') + '</p><div class="acc"><button class="btn" data-a="reintentar">Intentar de nuevo</button></div></section>';
   }
 
   // ---------- Informe ----------
@@ -335,8 +350,53 @@
     return '<section class="blq pago">' + cinta('Parte de pago · tus rutas') + '<h2>Tus rutas de ingreso</h2><p class="lead">Cuatro oportunidades pensadas con lo que sabes hacer, lo que tienes y el tiempo que dijiste que tienes. Las cifras son estimaciones prudentes para tu país.</p>' + rutas +
       '<div class="dato">Si pones en marcha las dos primeras y llegan a su nivel prudente, sumarías unos <b>' + dinero(suma) + '</b> al mes (hasta unos <b>' + dinero(sumaMax) + '</b> en un buen caso). ' + resumenMeta + '</div></section>';
   }
+  // ---------- Cobro (PayPal) ----------
+  function aprox() {
+    var usd = Number(S.precio || 3);
+    if (S.moneda === 'USD') return 'US$' + usd.toFixed(2);
+    var c = mon(S.moneda), v = usd * TABLA[S.moneda][1], paso = c.paso;
+    return '≈ ' + c.sim + grupos(Math.max(paso, Math.round(v / paso) * paso));
+  }
+  function muro() {
+    var li = ['Tus <b>4 rutas de ingreso</b> hechas con lo que sabes hacer, con ejemplos, cifras en tu moneda y el primer paso de cada una', 'Lo que juega a tu favor y lo que te frena, con qué hacer en cada caso', 'Tu <b>mapa de hábitos</b> y la palanca que más te conviene mover', 'Tu <b>plan paso a paso</b>: primera semana, primer mes, meses 2 y 3, y hasta el mes 12', 'Cuidados para tu caso e ideas para tu día a día'];
+    return '<section class="blq muro"><h2>Tu informe personalizado</h2><p class="lead">Ya viste hacia dónde van tus ingresos. Falta lo más útil: qué hacer, en tu caso, para llegar ahí.</p><ul class="lista">' + li.map(function (x) { return '<li>' + x + '</li>'; }).join('') + '</ul>' +
+      '<div class="precio"><b>' + aprox() + '</b><span>pago único' + (S.moneda === 'USD' ? '' : ' · se cobra en dólares y PayPal te muestra el monto exacto en US$') + '</span></div>' +
+      '<div id="pp"></div><p class="err" id="perr" hidden></p><p class="nota">Pagas con PayPal o con tarjeta. Si el pago se hace y el informe no carga, vuelve a abrir esta página: tu compra queda guardada.</p></section>';
+  }
+  var ppP = null;
+  function cargarPP() {
+    if (ppP) return ppP;
+    ppP = new Promise(function (ok, mal) {
+      if (!CFG.clientId) { ppP = null; return mal(new Error('El pago no está disponible por ahora.')); }
+      var sc = document.createElement('script');
+      sc.src = 'https://www.paypal.com/sdk/js?client-id=' + encodeURIComponent(CFG.clientId) + '&currency=USD&intent=capture&components=buttons';
+      sc.onload = function () { ok(window.paypal); }; sc.onerror = function () { ppP = null; mal(new Error('No se pudo cargar PayPal.')); };
+      document.head.appendChild(sc);
+    });
+    return ppP;
+  }
+  function perr(m) { var e = document.getElementById('perr'); if (e) { e.textContent = m; e.hidden = false; } }
+  function paypal() {
+    var box = document.getElementById('pp'); if (!box) return;
+    box.innerHTML = '<p class="nota">Cargando PayPal…</p>';
+    cargarPP().then(function (pp) {
+      box.innerHTML = '';
+      pp.Buttons({
+        style: { layout: 'vertical', shape: 'pill', label: 'pay' },
+        createOrder: function () { return post({ accion: 'crear', id: S.sid }).then(function (j) { if (!j.orderID) throw new Error(j.error || 'No se pudo iniciar el pago'); return j.orderID; }); },
+        onApprove: function (d) {
+          box.innerHTML = '<p class="nota">Confirmando tu pago…</p>';
+          return post({ accion: 'capturar', id: S.sid, orderID: d.orderID }).then(function (j) {
+            if (j.pagado) { S.paid = true; guardar(); generar(); }
+            else { box.innerHTML = ''; perr(j.error || 'No se pudo confirmar el pago.'); paypal(); }
+          });
+        },
+        onError: function () { perr('Hubo un problema con PayPal. Intenta de nuevo.'); }
+      }).render(box);
+    }).catch(function (e) { box.innerHTML = ''; perr(e.message); });
+  }
   function informe() {
-    var M = modelo(), I = S.sinIA ? null : S.ia, pts = Math.round(M.q * 100), niv = pts < 35 ? 'Punto de partida' : pts < 55 ? 'En construcción' : pts < 75 ? 'En marcha' : 'Listo para escalar';
+    var M = modelo(), P = !!(S.paid && S.ia), I = P ? S.ia : null, pts = Math.round(M.q * 100), niv = pts < 35 ? 'Punto de partida' : pts < 55 ? 'En construcción' : pts < 75 ? 'En marcha' : 'Listo para escalar';
     var f6 = M.filas[0], f12 = M.filas[1], I0 = M.I0;
     var titulo = I0 > 0 ? 'Con tus hábitos de hoy, podrías pasar de <b>' + dinero(I0) + '</b> a unos <b>' + dinero(f12.p) + '</b> al mes en 12 meses.' : 'Con tus hábitos de hoy, podrías llegar a unos <b>' + dinero(f12.p) + '</b> al mes en 12 meses.';
     function metaDato(v, nom) {
@@ -346,7 +406,7 @@
       return '<p class="dato">' + nom + ' (<b>' + dinero(v) + '</b> al mes): ' + (mm ? 'lo alcanzarías en unos <b>' + (mm < 24 ? mm + ' meses' : (Math.round(mm / 12 * 10) / 10) + ' años') + '</b> solo con el ritmo de tus hábitos; con las rutas de más abajo puede ser antes.' : 'no se alcanza en 5 años solo con el ritmo de tus hábitos; necesitas las nuevas rutas de más abajo y mejorar tus hábitos.') + '</p>';
     }
     var meta = metaDato(M.meta, 'Vivir con tranquilidad') + (M.sueno > M.meta ? metaDato(M.sueno, 'Darte tus gustos y lujos') : '');
-    var h = '<div class="prueba">VERSIÓN DE PRUEBA · aquí ves el informe completo. Las cintas azules marcan lo que quedaría detrás del pago.</div><article class="inf">' +
+    var h = '<article class="inf">' +
       '<section class="hero"><p class="etq">Tu informe</p><h1>' + titulo + '</h1>' +
       '<div class="score"><div class="sc-n"><b>' + pts + '</b><span>/100</span></div><div class="sc-t"><strong>' + niv + '</strong><span>Tu capacidad actual de hacer crecer tus ingresos, según 11 hábitos.</span><div class="sc-bar"><i style="width:' + pts + '%"></i></div></div></div>' +
       '<div class="dos-k"><div class="k"><span>En 6 meses</span><b>' + dinero(f6.p) + '</b><em>entre ' + dinero(f6.c) + ' y ' + dinero(f6.a) + '</em></div><div class="k"><span>En 1 año</span><b>' + dinero(f12.p) + '</b><em>entre ' + dinero(f12.c) + ' y ' + dinero(f12.a) + '</em></div></div>' + meta +
@@ -354,30 +414,31 @@
 
       (I ? '<section class="blq pago">' + cinta('Parte de pago · fortalezas y frenos') + '<h2>Lo que juega a tu favor y lo que te frena</h2><div class="dosc"><div><h3 class="ok">A tu favor</h3>' + I.fortalezas.map(function (f) { return '<div class="it"><b>' + esc(f.titulo) + '</b><p>' + esc(f.detalle) + '</p></div>'; }).join('') + '</div><div><h3 class="no">Lo que te frena</h3>' + I.frenos.map(function (f) { return '<div class="it"><b>' + esc(f.titulo) + '</b><p>' + esc(f.detalle) + '</p><p class="como"><b>Qué hacer:</b> ' + esc(f.como) + '</p></div>'; }).join('') + '</div></div></section>' : '') +
 
-      bloqueIA(I, M) +
+      (P ? bloqueIA(I, M) : '') +
 
-      '<section class="blq pago">' + cinta('Parte de pago · proyección a 5 años') + '<h2>Tu proyección a 5 años</h2><p class="lead">Tres escenarios sobre tu ritmo de crecimiento: <b>prudente</b> si aplicas poco, <b>probable</b> si mantienes los cambios y <b>ambicioso</b> si te los tomas muy en serio. La línea punteada es lo que pasaría si todo sigue igual.</p>' +
+      '<section class="blq">' + '<h2>Tu proyección a 5 años</h2><p class="lead">Tres escenarios sobre tu ritmo de crecimiento: <b>prudente</b> si aplicas poco, <b>probable</b> si mantienes los cambios y <b>ambicioso</b> si te los tomas muy en serio. La línea punteada es lo que pasaría si todo sigue igual.</p>' +
       '<div class="tabla"><table><thead><tr><th>Plazo</th><th>Si sigues igual</th><th>Prudente</th><th class="pr">Probable</th><th>Ambicioso</th></tr></thead><tbody>' + M.filas.map(function (f) { var l = f.m < 12 ? f.m + ' meses' : (f.m / 12) + (f.m === 12 ? ' año' : ' años'); return '<tr><th>' + l + '</th><td>' + dinero(f.base) + '</td><td>' + dinero(f.c) + '</td><td class="pr">' + dinero(f.p) + '</td><td>' + dinero(f.a) + '</td></tr>'; }).join('') + '</tbody></table></div>' +
       grafico(M) + '<p class="nota">Ingreso mensual estimado. La franja es el rango entre prudente y ambicioso. Es un modelo sencillo, no una promesa.</p>' +
-      (I0 > 0 ? '<p class="dato">En los próximos 12 meses ganarías unos <b>' + dinero(Math.max(0, M.extra12)) + '</b> más que si todo sigue igual (escenario probable).</p>' : '<p class="dato">Como hoy no tienes ingresos propios, la proyección arranca con un primer ingreso modesto alrededor del tercer mes.</p>') + '</section>' +
+      (I0 > 0 ? '<p class="dato">En los próximos 12 meses ganarías unos <b>' + dinero(Math.max(0, M.extra12)) + '</b> más que si todo sigue igual (escenario probable).</p>' : '<p class="dato">Como hoy no tienes ingresos propios, la proyección arranca con un primer ingreso modesto alrededor del tercer mes.</p>') + '</section>' + (P ? '' : muro()) +
 
-      '<section class="blq pago">' + cinta('Parte de pago · tu mapa de hábitos') + '<h2>Tu mapa de hábitos</h2><p class="lead">Cada barra es un hábito que mueve tus ingresos. Los más cortos son donde más ganas por mejorar.</p><div class="mapa">' +
+      (P ? '<section class="blq pago">' + cinta('Parte de pago · tu mapa de hábitos') + '<h2>Tu mapa de hábitos</h2><p class="lead">Cada barra es un hábito que mueve tus ingresos. Los más cortos son donde más ganas por mejorar.</p><div class="mapa">' +
       M.orden.map(function (k) { var v = Math.round(M.p[k] * 100), n = nivel(M.p[k]); return '<div class="fila ' + n + '"><span class="nm">' + DIM[k].n + '</span><span class="bar"><i style="width:' + Math.max(4, v) + '%"></i></span><span class="tg">' + (n === 'alto' ? 'Fortaleza' : n === 'medio' ? 'En desarrollo' : 'Freno') + '</span></div>'; }).join('') + '</div>' +
-      '<div class="palanca"><b>Tu mayor palanca: ' + esc(DIM[M.peor].n.toLowerCase()) + '.</b> ' + (M.mejora36 > M.sin36 * 0.02 + 1 ? 'Si llevas tus 3 hábitos más débiles a nivel alto, tu ingreso mensual dentro de 3 años pasaría de unos <b>' + dinero(M.sin36) + '</b> a unos <b>' + dinero(M.con36) + '</b>.' : 'Ya estás en un nivel alto: tu trabajo ahora es sostener estos hábitos mientras subes la exigencia.') + '</div></section>' +
+      '<div class="palanca"><b>Tu mayor palanca: ' + esc(DIM[M.peor].n.toLowerCase()) + '.</b> ' + (M.mejora36 > M.sin36 * 0.02 + 1 ? 'Si llevas tus 3 hábitos más débiles a nivel alto, tu ingreso mensual dentro de 3 años pasaría de unos <b>' + dinero(M.sin36) + '</b> a unos <b>' + dinero(M.con36) + '</b>.' : 'Ya estás en un nivel alto: tu trabajo ahora es sostener estos hábitos mientras subes la exigencia.') + '</div></section>' : '') +
 
-      '<section class="blq pago">' + cinta('Parte de pago · plan paso a paso') + '<h2>Tu plan paso a paso</h2>' + (I ? '<div class="etapas">' + [['semana1', 'Tu primera semana'], ['mes1', 'En tu primer mes'], ['meses2a3', 'Meses 2 y 3'], ['meses4a12', 'Meses 4 a 12']].map(function (e) { return '<div class="etapa"><h3>' + e[1] + '</h3><ul>' + I.plan[e[0]].map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul></div>'; }).join('') + '</div>' : '') +
+      (P ? '<section class="blq pago">' + cinta('Parte de pago · plan paso a paso') + '<h2>Tu plan paso a paso</h2>' + (I ? '<div class="etapas">' + [['semana1', 'Tu primera semana'], ['mes1', 'En tu primer mes'], ['meses2a3', 'Meses 2 y 3'], ['meses4a12', 'Meses 4 a 12']].map(function (e) { return '<div class="etapa"><h3>' + e[1] + '</h3><ul>' + I.plan[e[0]].map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul></div>'; }).join('') + '</div>' : '') +
       '<h3 class="sub3">Los 3 hábitos en los que más te conviene trabajar</h3>' + M.orden.slice(0, 3).map(function (k, idx) { var n = nivel(M.p[k]), pl = PLAN[k]; return '<div class="paso"><div class="pn">' + (idx + 1) + '</div><div class="pc"><h3>' + DIM[k].n + '</h3><p class="dg">' + (n === 'alto' ? ALTO : pl[n === 'bajo' ? 'bajo' : 'medio']) + '</p><ol class="lin"><li><b>Esta semana</b><span>' + pl.sem + '</span></li><li><b>En 30 días</b><span>' + pl.mes + '</span></li><li><b>En 90 días</b><span>' + pl.tri + '</span></li></ol></div></div>'; }).join('') +
-      '<div class="semana"><h3>Tu semana tipo</h3><ul>' + semanaTipo(M).map(function (x) { return '<li>' + x + '</li>'; }).join('') + '</ul></div></section>' +
+      '<div class="semana"><h3>Tu semana tipo</h3><ul>' + semanaTipo(M).map(function (x) { return '<li>' + x + '</li>'; }).join('') + '</ul></div></section>' : '') +
 
       (I && I.advertencias.length ? '<section class="blq pago">' + cinta('Parte de pago · cuidados') + '<h2>Cuidado con esto</h2><ul class="adv">' + I.advertencias.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul></section>' : '') +
 
-      '<section class="blq pago">' + cinta('Parte de pago · tu ideario') + '<h2>Tu ideario personal</h2><p class="lead">Ideas simples para ganar más dinero, ordenadas según lo que más te hace falta. <b>Empieza por las dos primeras.</b></p>' +
-      M.orden.map(function (k, i) { var n = nivel(M.p[k]); return '<div class="idea' + (i < 2 ? ' top' : '') + '"><div class="in">' + (i + 1) + '</div><div><h3>' + DIM[k].idea + (i < 2 ? ' <em>empieza aquí</em>' : '') + '</h3><p>' + DIM[k].txt + '</p><p class="tu"><b>En tu caso:</b> ' + (n === 'alto' ? 'ya lo haces bien.' : n === 'medio' ? 'vas a medio camino.' : 'es un punto débil hoy.') + '</p></div></div>'; }).join('') + '</section>' +
+      (P ? '<section class="blq pago">' + cinta('Parte de pago · tu ideario') + '<h2>Tu ideario personal</h2><p class="lead">Ideas simples para ganar más dinero, ordenadas según lo que más te hace falta. <b>Empieza por las dos primeras.</b></p>' +
+      M.orden.map(function (k, i) { var n = nivel(M.p[k]); return '<div class="idea' + (i < 2 ? ' top' : '') + '"><div class="in">' + (i + 1) + '</div><div><h3>' + DIM[k].idea + (i < 2 ? ' <em>empieza aquí</em>' : '') + '</h3><p>' + DIM[k].txt + '</p><p class="tu"><b>En tu caso:</b> ' + (n === 'alto' ? 'ya lo haces bien.' : n === 'medio' ? 'vas a medio camino.' : 'es un punto débil hoy.') + '</p></div></div>'; }).join('') + '</section>' : '') +
 
       '<section class="blq cierre"><h2>Una pregunta para cada domingo</h2><p class="pq">«¿Lo que hice esta semana me acercó a lo que quiero ganar, o solo me mantuvo ocupado/a?»</p>' +
       '<p class="aviso">Esta es una estimación orientativa construida con tus respuestas, un modelo sencillo y una IA que propone ideas. No es una promesa ni una asesoría financiera, legal o fiscal: lo que ganes depende de lo que hagas, de tu mercado y del azar. Revisa cada idea con calma antes de invertir dinero.</p>' +
       '<div class="acc"><button class="btn" data-a="imprimir">Guardar o imprimir mi informe</button><button class="btn ghost" data-a="reiniciar">Volver a empezar</button></div></section></article>';
     $app.innerHTML = h; window.scrollTo(0, 0);
+    if (!P) paypal();
   }
   function semanaTipo(M) {
     var ofertas = M.p.EXP < 0.45 ? 2 : M.p.EXP < 0.75 ? 3 : 4, h = val('horas'), horas = h != null && h >= 0 ? HORAS[h][0].toLowerCase() : 'las horas que tengas';
@@ -390,6 +451,7 @@
   function arrancar() { if (yaPinto) return; yaPinto = true; pintar(); }
   var tmo = setTimeout(arrancar, 1500);
   fetch(API).then(function (r) { return r.json(); }).then(function (j) {
+    if (j && j.clientId) CFG.clientId = j.clientId;
     if (j && j.pais && !yaPinto) { S.pais = j.pais; S.local = monedaDe(j.pais); if (!S.elegida) S.moneda = S.local; }
   }).catch(function () {}).then(function () { clearTimeout(tmo); arrancar(); });
 })();

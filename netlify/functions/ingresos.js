@@ -1,10 +1,11 @@
-// «Tu ruta hacia más ingresos».
+// «Tu ruta hacia más ingresos» (con cobro por PayPal, como te-engana/vuelta).
 //   GET                → { pais }   (país del visitante, para mostrar las cifras en su moneda)
 //   POST accion «informe» → genera con IA la parte PERSONALIZADA del informe (rutas de ingreso con ejemplos de sus habilidades,
 //                          fortalezas, frenos, plan y advertencias) a partir del perfil que respondió la persona.
 // No guarda nada de la persona. La proyección numérica y el puntaje de hábitos los calcula el navegador (en la versión con pago
 // deberán calcularse aquí o detrás del pago).
-const { json, countryOf } = require('./_lib/rot-core');
+const { json, sb, countryOf } = require('./_lib/rot-core');
+const { createOrder, captureOrder } = require('./_lib/paypal');
 const { generateWithRetries } = require('./_lib/qer-gemini');
 
 const WIN = 10 * 60 * 1000, hits = new Map();
@@ -115,19 +116,68 @@ function salida(d) {
     };
 }
 
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+// Precio: 1 % del extremo BAJO del rango de ingreso mensual (en US$), mínimo US$3. Lo decide el servidor al guardar la sesión.
+const PRECIO_MIN = 3;
+function precioDe(minUsd) { const x = Math.max(0, Math.min(1e6, num(minUsd))); return Math.max(PRECIO_MIN, Math.round(x * 0.01 * 100) / 100).toFixed(2); }
+
 exports.handler = async (event) => {
-    if (event.httpMethod === 'GET') return json(200, { pais: countryOf(event) || '' });
+    if (event.httpMethod === 'GET') return json(200, { pais: countryOf(event) || '', clientId: process.env.PAYPAL_CLIENT_ID || null });
     if (event.httpMethod !== 'POST') return json(405, { error: 'Método no permitido' });
     let b; try { b = JSON.parse(event.body || '{}'); } catch { return json(400, { error: 'Solicitud inválida' }); }
-    if (b.accion !== 'informe') return json(400, { error: 'Acción desconocida' });
-    if (limited(ipOf(event), 8)) return json(429, { error: 'Has pedido muchos informes seguidos. Espera unos minutos.' });
-    const P = perfil(b), t0 = Date.now();
-    if (!P.situacion || !P.moneda) return json(400, { error: 'Faltan datos del perfil.' });
+    const pais = countryOf(event) || null;
     try {
-        const d = await generateWithRetries(prompt(P), SCHEMA, (x) => validar(x, P), { tag: 'ingresos-informe', maxOutputTokens: 4600, deadline: t0 + 24000, attemptMs: 21000 });
-        return json(200, { ia: salida(d) });
+        if (b.accion === 'enviar') {
+            if (limited('e' + ipOf(event), 30)) return json(429, { error: 'Demasiadas solicitudes. Espera unos minutos.' });
+            const P = perfil(b);
+            if (!P.situacion || !P.moneda) return json(400, { error: 'Faltan datos del perfil.' });
+            const precio = precioDe(b.min_usd);
+            const rows = await sb('/rest/v1/ingresos_sesiones', { method: 'POST', body: JSON.stringify({ perfil: P, precio_usd: precio, pais }) });
+            return json(200, { id: rows[0].id, precio });
+        }
+
+        const id = String(b.id || '');
+        if (!UUID.test(id)) return json(400, { error: 'Solicitud inválida.' });
+        const rows = await sb(`/rest/v1/ingresos_sesiones?id=eq.${id}&select=*`);
+        const ses = rows && rows[0];
+        if (!ses) return json(404, { error: 'Esa sesión ya no existe.' });
+
+        if (b.accion === 'crear') {
+            if (ses.pagado) return json(200, { pagado: true });
+            const orderID = await createOrder(Number(ses.precio_usd).toFixed(2), id);
+            await sb(`/rest/v1/ingresos_sesiones?id=eq.${id}`, { method: 'PATCH', headers: { Prefer: 'return=minimal' }, body: JSON.stringify({ order_id: orderID }) });
+            return json(200, { orderID });
+        }
+
+        if (b.accion === 'capturar') {
+            if (ses.pagado) return json(200, { pagado: true });
+            const orderID = String(b.orderID || '');
+            if (!orderID || orderID !== ses.order_id) return json(400, { error: 'Esa orden no corresponde a esta sesión.' });   // debe ser la que el servidor creó para ESTA sesión
+            const order = await captureOrder(orderID);
+            if (order.status !== 'COMPLETED') return json(402, { error: `El pago no se completó (estado: ${order.status}).` });
+            const pu = order.purchase_units && order.purchase_units[0], cap = pu && pu.payments && pu.payments.captures && pu.payments.captures[0];
+            if (!cap || cap.amount.currency_code !== 'USD' || Number(cap.amount.value) < Number(ses.precio_usd) - 0.01) return json(402, { error: 'El monto pagado no corresponde.' });
+            await sb(`/rest/v1/ingresos_sesiones?id=eq.${id}`, { method: 'PATCH', headers: { Prefer: 'return=minimal' }, body: JSON.stringify({ pagado: true, pagado_en: new Date().toISOString(), monto_usd: Number(cap.amount.value) }) });
+            return json(200, { pagado: true });
+        }
+
+        if (b.accion === 'informe') {
+            // Solo con pago confirmado (o con la clave del dueño). El resultado de la IA se guarda para no generarlo ni cobrarlo dos veces.
+            const dueno = !!(process.env.INGRESOS_CLAVE_DUENO && b.clave === process.env.INGRESOS_CLAVE_DUENO);
+            if (!ses.pagado && !dueno) return json(402, { error: 'Aún no está desbloqueado.' });
+            if (ses.ia) return json(200, { ia: ses.ia });
+            if (limited('i' + id, 5)) return json(429, { error: 'Demasiados intentos. Espera unos minutos.' });
+            const P = ses.perfil, t0 = Date.now();
+            let d;
+            try { d = await generateWithRetries(prompt(P), SCHEMA, (x) => validar(x, P), { tag: 'ingresos-informe', maxOutputTokens: 4600, deadline: t0 + 24000, attemptMs: 21000 }); }
+            catch (e) { console.error('[ingresos-informe]', e.message); return json(502, { error: 'No se pudo preparar tu informe personalizado. Tu pago está registrado: intenta de nuevo en un momento.' }); }
+            const ia = salida(d);
+            await sb(`/rest/v1/ingresos_sesiones?id=eq.${id}`, { method: 'PATCH', headers: { Prefer: 'return=minimal' }, body: JSON.stringify({ ia }) }).catch((e) => console.error('[ingresos] guardar ia', e.message));
+            return json(200, { ia });
+        }
+        return json(400, { error: 'Acción no válida.' });
     } catch (e) {
-        console.error('[ingresos-informe]', e.message);
-        return json(502, { error: 'No se pudo preparar tu informe personalizado. Intenta de nuevo.' });
+        console.error('[ingresos]', b && b.accion, e.message);
+        return json(502, { error: 'No se pudo completar. Intenta de nuevo en un momento. Si el cobro sí se hizo, escríbenos y lo resolvemos.' });
     }
 };
