@@ -40,14 +40,14 @@
   var OBJ = ['Tener un ingreso extra aparte de lo que ya hago', 'Ganar más en mi empleo actual (aumento o ascenso)', 'Cambiar de trabajo o de profesión', 'Montar o hacer crecer un negocio', 'Conseguir mi primer ingreso', 'Salir de deudas y ordenarme', 'Prepararme para el retiro'];
   var HORAS = [['Casi nada (menos de 1 hora)', 0.65], ['Entre 1 y 3 horas', 0.8], ['Entre 3 y 6 horas', 1.0], ['Entre 7 y 12 horas', 1.2], ['Entre 13 y 20 horas', 1.35], ['Más de 20 horas', 1.45], ['Cambia mucho de una semana a otra', 0.95]];
   var HORARIO = ['Mañanas', 'Tardes', 'Noches', 'Fines de semana', 'Soy flexible'];
-  var RESP = ['Hijos pequeños', 'Cuido a un adulto mayor o a alguien enfermo', 'Estudio', 'Tengo otro trabajo fuerte', 'Un problema de salud o energía'];
+  var RESP = ['Hijos pequeños', 'Cuido a un adulto mayor o a alguien enfermo', 'Estudio', 'Tengo otro trabajo fuerte', 'Un problema de salud o energía', 'Otra responsabilidad'];
   var MOV = ['Tengo carro', 'Tengo moto o bicicleta', 'Uso transporte público', 'Prefiero o necesito trabajar desde casa'];
   var HAB = ['Cocinar o repostería', 'Limpieza y orden del hogar', 'Cuidar niños o adultos mayores', 'Costura, manualidades o artesanía', 'Belleza y estética', 'Reparaciones y construcción (electricidad, plomería, carpintería…)', 'Manejar vehículos o transportar cosas',
     'Agricultura, animales o jardinería', 'Ventas y atención a clientes', 'Administración, oficina o contabilidad', 'Dirigir equipos y proyectos', 'Estrategia, finanzas o negocios', 'Enseñar, dar clases o tutorías', 'Escribir, redactar o traducir', 'Diseño, video o fotografía',
     'Música, arte o entretenimiento', 'Tecnología (programar, soporte, datos)', 'Marketing y redes sociales', 'Salud y bienestar (enfermería, nutrición, deporte…)', 'Trámites, derecho o servicios profesionales', 'Organizar eventos', 'Mecánica o reparación de equipos',
     'Bodega, seguridad o logística', 'Turismo, hotelería o guía', 'Investigación y análisis', 'Algo más (lo cuento más adelante)'];
   var EXPE = ['Estoy empezando', 'Entre 1 y 3 años', 'Entre 3 y 10 años', 'Más de 10 años', 'Lo hago desde siempre, pero nunca me han pagado por eso'];
-  var PIDEN = ['Consejos o que los escuche', 'Ayuda con trámites o tecnología', 'Que les cocine o prepare algo', 'Que cuide a alguien', 'Que les arregle cosas', 'Que les ayude con tareas o estudios', 'Que organice algo (evento, mudanza, compras)', 'Que los represente o negocie por ellos', 'Que les enseñe algo'];
+  var PIDEN = ['Consejos o que los escuche', 'Ayuda con trámites o tecnología', 'Que les cocine o prepare algo', 'Que cuide a alguien', 'Que les arregle cosas', 'Que les ayude con tareas o estudios', 'Que organice algo (evento, mudanza, compras)', 'Que los represente o negocie por ellos', 'Que les enseñe algo', 'Otra cosa'];
   var ESTUD = ['Sin estudios formales completos', 'Primaria o secundaria', 'Técnico o diplomado', 'Universitario', 'Posgrado'];
   var IDIOMAS = ['Español', 'Inglés básico', 'Inglés intermedio o avanzado', 'Otro idioma además del español'];
   var RECURSOS = ['Carro o moto', 'Computadora', 'Internet estable', 'Celular con buena cámara', 'Herramientas o equipo de mi oficio', 'Cocina o espacio equipado', 'Un cuarto, local o terreno que podría usar', 'Vivienda propia', 'Contactos importantes en una industria', 'Clientes o cartera que ya tengo', 'Una cuenta en redes con audiencia'];
@@ -137,17 +137,17 @@
     add({ id: 'objetivo', sec: 'Tu meta', tipo: 'multi', q: '¿Qué quieres lograr?', sub: 'Elige todo lo que te interese.', ops: function () { return OBJ; }, max: 7 });
     add({ id: 'horas', sec: 'Tu tiempo', tipo: 'uno', q: '¿Cuántas horas a la semana podrías dedicar a ganar más dinero?', sub: 'Además de lo que ya haces.', ops: function () { return L(HORAS); } });
     add({ id: 'horario', sec: 'Tu tiempo', tipo: 'multi', q: '¿En qué horarios podrías hacerlo?', ops: function () { return HORARIO; }, max: 5 });
-    add({ id: 'resp', sec: 'Tu tiempo', tipo: 'multi', q: '¿Qué responsabilidades te quitan tiempo o energía?', ops: function () { return RESP; }, ninguna: 'Ninguna de estas', max: 5 });
+    add({ id: 'resp', sec: 'Tu tiempo', tipo: 'multi', q: '¿Qué responsabilidades te quitan tiempo o energía?', ops: function () { return RESP; }, ninguna: 'No tengo responsabilidades que me quiten tiempo', max: 6 });
     add({ id: 'mov', sec: 'Tu tiempo', tipo: 'multi', q: '¿Cómo te mueves y dónde puedes trabajar? Elige todo lo que aplique.', ops: function () { return MOV; }, max: 4 });
     add({ id: 'hab', sec: 'Lo que sabes hacer', tipo: 'multi', q: '¿Qué sabes hacer? Elige todo lo que quieras (hasta 8).', sub: 'Incluye lo que haces en casa o por gusto, aunque nunca te hayan pagado por eso.', ops: function () { return HAB; }, max: 8 });
     add({ id: 'fuerte', sec: 'Lo que sabes hacer', tipo: 'multi', q: '¿En cuáles te sientes más fuerte? Elige hasta 3.', ops: function () { return (S.a.hab || []).filter(function (i) { return i >= 0; }).map(function (i) { return HAB[i]; }); }, max: 3, si: function () { return (S.a.hab || []).filter(function (i) { return i >= 0; }).length >= 2; }, mapa: function () { return (S.a.hab || []).filter(function (i) { return i >= 0; }); } });
     add({ id: 'exper', sec: 'Lo que sabes hacer', tipo: 'uno', q: '¿Cuánta experiencia tienes en lo que mejor haces?', ops: function () { return EXPE; } });
-    add({ id: 'piden', sec: 'Lo que sabes hacer', tipo: 'multi', q: '¿Qué te piden otras personas con frecuencia?', ops: function () { return PIDEN; }, ninguna: 'Nada de esto', max: 5 });
+    add({ id: 'piden', sec: 'Lo que sabes hacer', tipo: 'multi', q: '¿Qué te piden otras personas con frecuencia?', ops: function () { return PIDEN; }, ninguna: 'Nada en particular', max: 10 });
     add({ id: 'estud', sec: 'Lo que sabes hacer', tipo: 'uno', q: '¿Qué estudios tienes?', ops: function () { return ESTUD; } });
     add({ id: 'idiom', sec: 'Lo que sabes hacer', tipo: 'multi', q: '¿Qué idiomas manejas?', ops: function () { return IDIOMAS; }, max: 4 });
     add({ id: 'sabe', sec: 'Lo que sabes hacer', tipo: 'texto', q: 'Cuéntanos con tus palabras algo que sabes hacer bien o en lo que has trabajado.', sub: 'Opcional, pero mientras más digas, más personal será tu informe. Por ejemplo: «hago pasteles para cumpleaños» o «llevé la contabilidad de una ferretería por 6 años».' });
     add({ id: 'idea', sec: 'Lo que sabes hacer', tipo: 'texto', q: '¿Tienes alguna idea para ganar dinero que ya hayas pensado?', sub: 'Opcional. Cuéntala aunque sea a medias.' });
-    add({ id: 'recursos', sec: 'Lo que tienes a mano', tipo: 'multi', q: '¿Con qué cuentas hoy?', ops: function () { return RECURSOS; }, ninguna: 'Ninguno de estos', max: 11 });
+    add({ id: 'recursos', sec: 'Lo que tienes a mano', tipo: 'multi', q: '¿Con qué cuentas hoy?', ops: function () { return RECURSOS; }, ninguna: 'No tengo ninguno de estos', max: 12 });
     add({ id: 'red', sec: 'Lo que tienes a mano', tipo: 'uno', q: '¿Cuántas personas conoces que podrían contratarte, comprarte o recomendarte?', ops: function () { return L(RED); } });
     add({ id: 'redes', sec: 'Lo que tienes a mano', tipo: 'uno', q: '¿Cómo usas las redes sociales?', ops: function () { return L(REDES); } });
     add({ id: 'riesgo', sec: 'Lo que tienes a mano', tipo: 'uno', q: '¿Cuánto estás dispuesto/a a invertir o arriesgar para ganar más?', ops: function () { return L(RIESGO); } });
