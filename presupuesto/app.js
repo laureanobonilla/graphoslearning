@@ -2,7 +2,7 @@
  * Modelo: varios presupuestos → cada uno con varios meses → cada mes con ingresos, conceptos (variable + fijo), cuentas y porcentajes. */
 (function () {
   'use strict';
-  var KEY = 'presupuesto_v1';
+  var KEY = 'presupuesto_demo_v2';
   var MESES = ['Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio', 'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre'];
   var CATS = { P: 'Primario', R: 'Prescindible', A: 'Ahorro' };
   var CAT_ORDER = ['P', 'R', 'A'];
@@ -12,20 +12,20 @@
   var D, undo = [], redo = [], ordenMonto = false, dragId = null, saveT = null;
 
   // ---------- Plantillas ----------
-  var RUBROS = [['CAR Y LOI', 'P'], ['FUNERARIA', 'P'], ['CELULAR', 'P'], ['comidas fuera', 'R'], ['Casa', 'P'], ['fiestas y compromisos', 'R'], ['MEDICINAS', 'P'], ['Adisa', 'P'], ['BPopular', 'P'], ['PASES', 'P'], ['NETFLIX', 'R']];
-  var CUENTAS = ['coopemep', 'Monedas 100', 'cuenta 1', 'Cuenta 2', 'Efectivo c $', 'APORTE M Y D'];
-  function mesVacio(conRubros) {
+  var RUBROS = [['CAR Y LOI', 'P', 10000, 40000], ['FUNERARIA', 'P', 0, 20000], ['CELULAR', 'P', 0, 12000], ['comidas fuera', 'R', 10000, 30000], ['Casa', 'P', 15000, 170000], ['fiestas y compromisos', 'R', 10000, 40000], ['MEDICINAS', 'P', 0, 20000], ['Adisa', 'P', 0, 5000], ['BPopular', 'P', 0, 40000], ['PASES', 'P', 5000, 25000], ['NETFLIX', 'R', 0, 10000]];
+  var CUENTAS = [['coopemep', 6000], ['Monedas 100', 30000], ['cuenta 1', 21000], ['Cuenta 2', 220000], ['Efectivo c $', 18000], ['APORTE M Y D', 100000]];
+  function mesVacio(conRubros, conMontos) {
     return {
-      ingresos: conRubros ? [{ id: uid(), nombre: 'PENSION', monto: 0 }, { id: uid(), nombre: 'OTROS', monto: 0 }] : [{ id: uid(), nombre: 'Ingreso 1', monto: 0 }],
-      conceptos: conRubros ? RUBROS.map(function (r) { return { id: uid(), nombre: r[0], cat: r[1], variable: 0, fijo: 0, ok: false }; }) : [],
-      cuentas: conRubros ? CUENTAS.map(function (n) { return { id: uid(), nombre: n, monto: 0 }; }) : [],
+      ingresos: conRubros ? [{ id: uid(), nombre: 'PENSION', monto: conMontos ? 500000 : 0 }, { id: uid(), nombre: 'OTROS', monto: 0 }] : [{ id: uid(), nombre: 'Ingreso 1', monto: 0 }],
+      conceptos: conRubros ? RUBROS.map(function (r) { return { id: uid(), nombre: r[0], cat: r[1], variable: conMontos ? r[2] : 0, fijo: conMontos ? r[3] : 0, ok: false }; }) : [],
+      cuentas: conRubros ? CUENTAS.map(function (n) { return { id: uid(), nombre: n[0], monto: conMontos ? n[1] : 0 }; }) : [],
       egManual: null, pct: { P: 50, R: 30, A: 20 }
     };
   }
   function keyDe(d) { return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0'); }
   function datosIniciales() {
     var k = keyDe(new Date()), a = uid(), b = uid(), m1 = {}, m2 = {};
-    m1[k] = mesVacio(true); m2[k] = mesVacio(false);
+    m1[k] = mesVacio(true, !PRIV); m2[k] = mesVacio(false);
     return { v: 1, moneda: '₡', activo: a, orden: [a, b], p: (function () { var o = {}; o[a] = { nombre: 'Presupuesto', meses: m1, mes: k }; o[b] = { nombre: 'Presupuesto 2', meses: m2, mes: k }; return o; })() };
   }
   function cargar() {
