@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="robots" content="noindex, nofollow">
+    <meta name="theme-color" content="#8e5568">
+    <link rel="manifest" href="manifest.webmanifest">
+    <link rel="icon" type="image/png" href="icon-192.png">
+    <link rel="apple-touch-icon" href="icon-192.png">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-title" content="Boda K&L">
+    <title>Apartado de Kari - Boda</title>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;0,600;1,400&family=Plus+Jakarta+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root { --primary:#8e5568; --primary-hover:#754353; --primary-light:#f3ecef; --accent:#dfad76; --bg-color:#fcf8f8; --card-bg:#fff; --text-main:#2b2527; --text-muted:#756e71; --border-color:#ebd7de; --bad:#b4413f; }
+        * { box-sizing:border-box; margin:0; padding:0; }
+        body { font-family:'Plus Jakarta Sans',sans-serif; background:var(--bg-color); color:var(--text-main); min-height:100vh; display:flex; flex-direction:column; align-items:center; padding:2rem 1rem 4rem; }
+        .container { width:100%; max-width:760px; }
+        .back { display:inline-block; color:var(--primary); font-weight:600; font-size:.9rem; text-decoration:none; margin-bottom:1rem; }
+        h1 { font-family:'Playfair Display',serif; font-size:clamp(2rem,5vw,2.6rem); font-weight:600; letter-spacing:-.5px; }
+        h2 { font-family:'Playfair Display',serif; font-size:1.35rem; margin-bottom:.7rem; }
+        .sub { color:var(--text-muted); margin:.3rem 0 1.4rem; }
+        .card { background:var(--card-bg); border:1px solid var(--border-color); border-radius:16px; padding:1.4rem; margin-bottom:1.4rem; box-shadow:0 10px 30px -5px rgba(142,85,104,.08); }
+        label { display:block; font-size:.8rem; font-weight:600; margin:.9rem 0 .35rem; color:var(--text-muted); }
+        input[type=password], input[type=text], textarea { width:100%; padding:.75rem .9rem; border:1px solid var(--border-color); border-radius:10px; font:inherit; font-size:.97rem; background:#faf6f7; color:var(--text-main); }
+        textarea { min-height:7rem; resize:vertical; }
+        input:focus, textarea:focus { outline:none; border-color:var(--primary); background:#fff; box-shadow:0 0 0 4px rgba(142,85,104,.1); }
+        button.btn { background:var(--primary); color:#fff; border:0; border-radius:10px; padding:.75rem 1.3rem; font:600 .95rem 'Plus Jakarta Sans',sans-serif; cursor:pointer; margin-top:1rem; }
+        button.btn:hover { background:var(--primary-hover); } button.btn.ghost { background:transparent; color:var(--primary); border:1px solid var(--border-color); }
+        .err { color:var(--bad); font-size:.9rem; margin-top:.7rem; min-height:1.2em; } .help { color:var(--text-muted); font-size:.88rem; margin-top:.6rem; line-height:1.45; }
+        .top { display:flex; justify-content:space-between; align-items:flex-start; gap:1rem; flex-wrap:wrap; }
+        .grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(210px,1fr)); gap:1rem; }
+        .foto { border:1px solid var(--border-color); border-radius:14px; overflow:hidden; background:#faf6f7; }
+        .foto .im { aspect-ratio:3/4; background:var(--primary-light); display:flex; align-items:center; justify-content:center; color:var(--text-muted); font-size:.85rem; }
+        .foto img { width:100%; height:100%; object-fit:cover; display:block; cursor:zoom-in; }
+        .foto .tx { padding:.7rem .8rem; font-size:.9rem; } .foto .tx b { display:block; } .foto .tx small { color:var(--text-muted); }
+        .ib { background:none; border:0; color:var(--text-muted); cursor:pointer; font:inherit; font-size:.82rem; padding:.2rem 0; margin-top:.3rem; } .ib:hover { color:var(--bad); }
+        .nota { border-left:3px solid var(--accent); background:#faf6f7; border-radius:8px; padding:.7rem .9rem; margin-top:.8rem; white-space:pre-wrap; word-break:break-word; }
+        .nota b { display:block; margin-bottom:.2rem; } .acts button { margin-right:.8rem; }
+        .big { position:fixed; inset:0; background:rgba(20,10,14,.88); display:none; align-items:center; justify-content:center; padding:1rem; z-index:9; cursor:zoom-out; } .big.on { display:flex; } .big img { max-width:100%; max-height:100%; border-radius:8px; }
+        .empty { color:var(--text-muted); font-style:italic; padding:.4rem 0; }
+    </style>
+</head>
+<body>
+<div class="container">
+    <a class="back" href="./">← Pendientes de la boda</a>
+    <div id="app"></div>
+</div>
+<div class="big" id="big"><img alt="Foto ampliada"></div>
+<script>
+const API='/.netlify/functions/boda-karina', KEY='boda_karina_tok';
+const $=(i)=>document.getElementById(i), esc=(s)=>String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+const MSG={corta:'La contraseña debe tener al menos 8 caracteres.',distintas:'Las dos contraseñas no son iguales.',incorrecta:'Contraseña incorrecta.',bloqueada:'Demasiados intentos. Espera 15 minutos e intenta de nuevo.',limite:'Ya hay 40 fotos; borra alguna para subir más.',imagen:'No se pudo usar esa imagen. Prueba con otra foto.',vacia:'Escribe un título o un texto.',no_disponible:'No hay conexión con el servidor. Intenta de nuevo.',demasiadas:'Demasiados intentos seguidos. Espera un minuto.',ya_existe:'Ya hay una contraseña definida.'};
+let tok=null, items=[], fotos={}, editNota=null;
+try{ tok=localStorage.getItem(KEY); }catch(e){}
+async function api(body){ try{ const r=await fetch(API,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({...body,token:tok})}); const j=await r.json().catch(()=>({})); j._s=r.status; return j; }catch(e){ return {error:'no_disponible',_s:0}; } }
+const guardaTok=(t)=>{ tok=t; try{ t?localStorage.setItem(KEY,t):localStorage.removeItem(KEY); }catch(e){} };
+function entrada(configurada){
+  $('app').innerHTML='<h1>Apartado privado de Kari</h1><p class="sub">'+(configurada?'Escribe tu contraseña para entrar.':'Primera vez: elige una contraseña. Solo la sabrás tú, y quedará guardada de forma que nadie más puede verla.')+'</p><div class="card"><form id="fe" autocomplete="on"><label for="p1">'+(configurada?'Contraseña':'Contraseña nueva (mínimo 8 caracteres)')+'</label><input type="password" id="p1" required minlength="'+(configurada?1:8)+'" autocomplete="'+(configurada?'current-password':'new-password')+'">'+(configurada?'':'<label for="p2">Repite la contraseña</label><input type="password" id="p2" required minlength="8" autocomplete="new-password">')+'<button class="btn" type="submit">'+(configurada?'Entrar':'Crear contraseña y entrar')+'</button><div class="err" id="err" role="alert"></div></form></div>';
+  $('fe').onsubmit=async(e)=>{ e.preventDefault(); $('err').textContent=''; const b=e.target.querySelector('button'); b.disabled=true;
+    const j=await api(configurada?{action:'entrar',password:$('p1').value}:{action:'crear',password:$('p1').value,password2:$('p2').value}); b.disabled=false;
+    if(j.token){ guardaTok(j.token); await panel(); return; }
+    $('err').textContent=(MSG[j.error]||'No se pudo entrar.')+(j.quedan!=null&&j.quedan>0&&j.error==='incorrecta'?' Te quedan '+j.quedan+' intentos.':'');
+    if(j.error==='ya_existe') setTimeout(arranque,1200); };
+}
+async function panel(){
+  const j=await api({action:'list'}); if(j._s===401){ guardaTok(null); return arranque(); } items=j.items||[]; pinta();
+}
+function pinta(){
+  const fs=items.filter(i=>i.tipo==='foto'), ns=items.filter(i=>i.tipo==='nota'), e=editNota&&ns.find(n=>n.id===editNota);
+  $('app').innerHTML='<div class="top"><div><h1>Apartado privado de Kari</h1><p class="sub">Solo se entra con tu contraseña.</p></div><div class="acts"><button class="btn ghost" id="cam">Cambiar contraseña</button><button class="btn ghost" id="sal">Salir</button></div></div>'
+  +'<div class="card"><h2>Fotos</h2><div class="grid">'+(fs.length?fs.map(f=>'<div class="foto"><div class="im" id="im'+f.id+'">Cargando…</div><div class="tx">'+(f.titulo?'<b>'+esc(f.titulo)+'</b>':'')+(f.texto?'<small>'+esc(f.texto)+'</small>':'')+'<br><button class="ib" data-del="'+f.id+'">Borrar</button></div></div>').join(''):'<p class="empty">Aún no hay fotos.</p>')+'</div>'
+  +'<form id="ff"><label for="fi">Subir una foto (del vestido u otro detalle)</label><input type="file" id="fi" accept="image/*" required><label for="ft">Título (opcional)</label><input type="text" id="ft" maxlength="120" placeholder="Por ejemplo: Vestido, vista de frente"><label for="fx">Nota (opcional)</label><input type="text" id="fx" maxlength="600"><button class="btn" type="submit">Subir foto</button><div class="err" id="errf" role="alert"></div></form></div>'
+  +'<div class="card"><h2>Notas</h2>'+(ns.length?ns.map(n=>'<div class="nota"><b>'+esc(n.titulo)+'</b>'+esc(n.texto)+'<div><button class="ib" data-ed="'+n.id+'" style="color:var(--primary)">Editar</button> <button class="ib" data-del="'+n.id+'">Borrar</button></div></div>').join(''):'<p class="empty">Aún no hay notas.</p>')
+  +'<form id="fn"><label for="nt">'+(e?'Editar nota':'Nueva nota')+'</label><input type="text" id="nt" maxlength="120" placeholder="Título" value="'+esc(e?e.titulo:'')+'"><label for="nx">Texto</label><textarea id="nx" maxlength="4000">'+esc(e?e.texto:'')+'</textarea><button class="btn" type="submit">'+(e?'Guardar cambios':'Guardar nota')+'</button>'+(e?' <button class="btn ghost" type="button" id="nc">Cancelar</button>':'')+'<div class="err" id="errn" role="alert"></div></form></div>';
+  fs.forEach(async(f)=>{ const el=$('im'+f.id); if(!fotos[f.id]){ const j=await api({action:'foto',id:f.id}); fotos[f.id]=j.imagen||''; } if(el) el.innerHTML=fotos[f.id]?'<img alt="'+esc(f.titulo||'Foto')+'" src="'+fotos[f.id]+'">':'No se pudo cargar'; });
+  $('sal').onclick=()=>{ guardaTok(null); fotos={}; arranque(); };
+  $('cam').onclick=cambiar;
+  $('app').onclick=(ev)=>{ const t=ev.target; if(t.tagName==='IMG'){ $('big').querySelector('img').src=t.src; $('big').classList.add('on'); return; }
+    if(t.dataset.del&&confirm('¿Borrar esto? No se puede deshacer.')) api({action:'borrar',id:Number(t.dataset.del)}).then(j=>{ if(j.items){ items=j.items; pinta(); } else if(j._s===401){ guardaTok(null); arranque(); } });
+    if(t.dataset.ed){ editNota=Number(t.dataset.ed); pinta(); window.scrollTo({top:document.body.scrollHeight,behavior:'smooth'}); } };
+  if($('nc')) $('nc').onclick=()=>{ editNota=null; pinta(); };
+  $('fn').onsubmit=async(ev)=>{ ev.preventDefault(); $('errn').textContent=''; const j=await api({action:'nota',id:editNota,titulo:$('nt').value,texto:$('nx').value}); if(j.items){ items=j.items; editNota=null; pinta(); } else if(j._s===401){ guardaTok(null); arranque(); } else $('errn').textContent=MSG[j.error]||'No se pudo guardar.'; };
+  $('ff').onsubmit=async(ev)=>{ ev.preventDefault(); $('errf').textContent=''; const f=$('fi').files[0]; if(!f) return; const b=ev.target.querySelector('button'); b.disabled=true; b.textContent='Subiendo…';
+    try{ const img=await reducir(f); const j=await api({action:'subir',imagen:img,titulo:$('ft').value,texto:$('fx').value}); if(j.items){ items=j.items; pinta(); } else if(j._s===401){ guardaTok(null); arranque(); } else { $('errf').textContent=MSG[j.error]||'No se pudo subir.'; b.disabled=false; b.textContent='Subir foto'; } }
+    catch(e){ $('errf').textContent=MSG.imagen; b.disabled=false; b.textContent='Subir foto'; } };
+}
+function reducir(file){   // la foto se achica a 1600 px y se guarda como JPEG para que suba rápido
+  return new Promise((ok,no)=>{ const url=URL.createObjectURL(file), im=new Image(); im.onload=()=>{ let w=im.naturalWidth,h=im.naturalHeight,m=1600; if(Math.max(w,h)>m){ const k=m/Math.max(w,h); w=Math.round(w*k); h=Math.round(h*k); } const c=document.createElement('canvas'); c.width=w; c.height=h; const x=c.getContext('2d'); x.fillStyle='#fff'; x.fillRect(0,0,w,h); x.drawImage(im,0,0,w,h); URL.revokeObjectURL(url);
+    let q=.85,d=c.toDataURL('image/jpeg',q); while(d.length>1400000&&q>.4){ q-=.1; d=c.toDataURL('image/jpeg',q); } ok(d); }; im.onerror=()=>{ URL.revokeObjectURL(url); no(new Error('img')); }; im.src=url; });
+}
+function cambiar(){
+  const a=$('app'); a.insertAdjacentHTML('afterbegin','<div class="card" id="cc"><h2>Cambiar contraseña</h2><form id="fc"><label for="c0">Contraseña actual</label><input type="password" id="c0" required autocomplete="current-password"><label for="c1">Contraseña nueva (mínimo 8)</label><input type="password" id="c1" required minlength="8" autocomplete="new-password"><label for="c2">Repite la nueva</label><input type="password" id="c2" required minlength="8" autocomplete="new-password"><button class="btn" type="submit">Cambiar</button> <button class="btn ghost" type="button" id="cx">Cancelar</button><div class="err" id="errc" role="alert"></div></form></div>');
+  $('cx').onclick=()=>$('cc').remove(); $('c0').focus();
+  $('fc').onsubmit=async(e)=>{ e.preventDefault(); const j=await api({action:'cambiar',password:$('c0').value,nueva:$('c1').value,nueva2:$('c2').value}); if(j.token){ guardaTok(j.token); $('cc').remove(); } else $('errc').textContent=MSG[j.error]||'No se pudo cambiar.'; };
+}
+$('big').onclick=()=>$('big').classList.remove('on');
+async function arranque(){
+  const s=await api({action:'estado'}); if(s.error&&s._s!==200){ $('app').innerHTML='<h1>Apartado privado de Kari</h1><p class="sub">'+(MSG[s.error]||'No se pudo cargar.')+'</p>'; return; }
+  if(tok&&s.configurada){ const j=await api({action:'list'}); if(j.items){ items=j.items; return pinta(); } guardaTok(null); }
+  entrada(s.configurada);
+}
+arranque();
+</script>
+</body>
+</html>
