@@ -259,7 +259,8 @@
     var ruta = 'M50 470 C130 462 165 400 235 392 S345 382 382 308 S440 200 502 152', mv = window.matchMedia('(min-width:900px)').matches;
     $app.innerHTML = '<section class="land-hero"><div class="land-copy"><h1>¿Hasta dónde puede llegar tu ingreso?</h1>' +
       '<p>Contesta unas preguntas y mira tu ruta a 6 meses, 1 año y 5 años, en tu moneda. Después, si quieres, recibes un plan hecho con lo que tú sabes hacer.</p>' +
-      '<button class="cta" data-a="empezar">Ver mi ruta</button><span class="fine">Unos 8 minutos · sin crear cuenta</span></div>' +
+      '<p class="quick-t">Empieza con un toque: ¿cuál te describe hoy?</p><div class="quick">' + [[0,'Tengo un empleo'],[2,'Trabajo por mi cuenta'],[3,'Tengo un negocio'],[5,'Busco empleo'],[7,'Estudio']].map(function (q) { return '<button data-a="q1" data-j="' + q[0] + '">' + q[1] + '</button>'; }).join('') + '</div>' +
+      '<span class="fine">Unos 8 minutos en total, puedes parar cuando quieras · sin crear cuenta</span></div>' +
       '<div class="land-art"><svg viewBox="0 0 560 520" preserveAspectRatio="' + (mv ? 'xMidYMax meet' : 'xMidYMax slice') + '" role="img" aria-label="Un sendero que sube hacia la cumbre con campamentos a 6 meses, 1 año, 3 años y 5 años">' +
       '<defs><radialGradient id="sol"><stop offset="0" stop-color="#ffe3b0"/><stop offset=".45" stop-color="#f6a23a" stop-opacity=".9"/><stop offset="1" stop-color="#f6a23a" stop-opacity="0"/></radialGradient></defs>' +
       '<circle cx="478" cy="330" r="140" fill="url(#sol)"/>' +
@@ -313,6 +314,7 @@
   function actual() { return pasos()[S.paso]; }
   $app.addEventListener('click', function (e) {
     var b = e.target.closest('button'); if (!b) return; var a = b.dataset.a;
+    if (a === 'q1') { S.empezo = true; S.paso = 0; S.a.sit = [Number(b.dataset.j)]; guardar(); track('cta'); siguiente(); return; }
     if (a === 'empezar') { S.empezo = true; guardar(); track('cta'); pintar(); return; }
     if (a === 'atras') { if (S.paso > 0) { S.paso--; guardar(); pintar(); } return; }
     if (a === 'reiniciar') { if (S.paid && !S._conf) { S._conf = true; b.textContent = 'Toca de nuevo para confirmar: se borra este informe'; return; } reiniciar(); return; }

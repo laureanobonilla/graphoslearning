@@ -155,3 +155,5 @@ body.land{background:var(--night)}body.land #app{max-width:none;padding:0}
 
 .meta{gap:12px;flex-wrap:wrap}.meta .cmp{flex:1 1 auto;min-width:0}.meta .rest{flex:none}.top .atras{display:block;margin-top:2px;font-size:.9rem}
 @media(min-width:900px){.land-art{align-self:stretch;height:auto;min-height:100svh;margin-top:0}}
+
+.quick-t{margin:22px 0 8px;font-size:15px;opacity:.9}.quick{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}.quick button{font:inherit;font-weight:600;font-size:15px;min-height:46px;padding:0 16px;border-radius:99px;border:1.5px solid rgba(255,255,255,.55);background:rgba(255,255,255,.12);color:#fff;cursor:pointer}.quick button:hover,.quick button:focus-visible{background:#f6a23a;border-color:#f6a23a;color:#2a1600}
