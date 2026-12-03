@@ -41,6 +41,7 @@
         .nota { border-left:3px solid var(--accent); background:#faf6f7; border-radius:8px; padding:.7rem .9rem; margin-top:.8rem; white-space:pre-wrap; word-break:break-word; }
         .nota b { display:block; margin-bottom:.2rem; } .acts button { margin-right:.8rem; }
         .big { position:fixed; inset:0; background:rgba(20,10,14,.88); display:none; align-items:center; justify-content:center; padding:1rem; z-index:9; cursor:zoom-out; } .big.on { display:flex; } .big img { max-width:100%; max-height:100%; border-radius:8px; }
+        .ir { display:flex; flex-wrap:wrap; gap:.5rem; margin:0 0 1.2rem; } .ir a { background:#fff; border:1px solid var(--border-color); border-radius:999px; padding:.4rem .9rem; color:var(--primary); font-weight:600; font-size:.9rem; text-decoration:none; } .ir small { color:var(--text-muted); } .ft { white-space:pre-wrap; word-break:break-word; } section.card { scroll-margin-top:1rem; }
         .empty { color:var(--text-muted); font-style:italic; padding:.4rem 0; }
     </style>
 </head>
@@ -53,7 +54,7 @@
 <script>
 const API='/.netlify/functions/boda-karina', KEY='boda_karina_tok';
 const $=(i)=>document.getElementById(i), esc=(s)=>String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
-const MSG={corta:'La contraseña debe tener al menos 8 caracteres.',distintas:'Las dos contraseñas no son iguales.',incorrecta:'Contraseña incorrecta.',bloqueada:'Demasiados intentos. Espera 15 minutos e intenta de nuevo.',limite:'Ya hay 40 fotos; borra alguna para subir más.',imagen:'No se pudo usar esa imagen. Prueba con otra foto.',vacia:'Escribe un título o un texto.',no_disponible:'No hay conexión con el servidor. Intenta de nuevo.',demasiadas:'Demasiados intentos seguidos. Espera un minuto.',ya_existe:'Ya hay una contraseña definida.'};
+const MSG={corta:'La contraseña debe tener al menos 8 caracteres.',distintas:'Las dos contraseñas no son iguales.',incorrecta:'Contraseña incorrecta.',bloqueada:'Demasiados intentos. Espera 15 minutos e intenta de nuevo.',categoria:'Categoría no válida.',limite:'Ya hay 40 fotos; borra alguna para subir más.',imagen:'No se pudo usar esa imagen. Prueba con otra foto.',vacia:'Escribe un título o un texto.',no_disponible:'No hay conexión con el servidor. Intenta de nuevo.',demasiadas:'Demasiados intentos seguidos. Espera un minuto.',ya_existe:'Ya hay una contraseña definida.'};
 let tok=null, items=[], fotos={}, editNota=null;
 try{ tok=localStorage.getItem(KEY); }catch(e){}
 async function api(body){ try{ const r=await fetch(API,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({...body,token:tok})}); const j=await r.json().catch(()=>({})); j._s=r.status; return j; }catch(e){ return {error:'no_disponible',_s:0}; } }
@@ -69,25 +70,37 @@ function entrada(configurada){
 async function panel(){
   const j=await api({action:'list'}); if(j._s===401){ guardaTok(null); return arranque(); } items=j.items||[]; pinta();
 }
+const CATS=[['vestido','Vestido'],['zapatos','Zapatos'],['maquillaje','Maquillaje'],['velo','Velo'],['unas','Uñas'],['pijama','Pijama']];
+let edF=null;
 function pinta(){
-  const fs=items.filter(i=>i.tipo==='foto'), ns=items.filter(i=>i.tipo==='nota'), e=editNota&&ns.find(n=>n.id===editNota);
+  const bloque=([c,t])=>{ const its=items.filter(i=>i.categoria===c), fs=its.filter(i=>i.tipo==='foto'), ns=its.filter(i=>i.tipo==='nota'), en=editNota&&ns.find(n=>n.id===editNota);
+    return '<section class="card" id="c-'+c+'"><h2>'+t+'</h2>'
+    +(fs.length?'<div class="grid">'+fs.map(f=>'<div class="foto"><div class="im" id="im'+f.id+'">Cargando…</div><div class="tx">'+(edF===f.id
+        ?'<form data-ef="'+f.id+'"><textarea aria-label="Nota de la foto" maxlength="600" style="min-height:4.5rem">'+esc(f.texto)+'</textarea><button class="btn" type="submit" style="margin-top:.5rem;padding:.5rem .9rem">Guardar</button> <button class="btn ghost" type="button" data-cef="1" style="margin-top:.5rem;padding:.5rem .9rem">Cancelar</button></form>'
+        :(f.texto?'<span class="ft">'+esc(f.texto)+'</span>':'<small>Sin nota</small>')+'<br><button class="ib" data-edf="'+f.id+'" style="color:var(--primary)">'+(f.texto?'Editar nota':'Agregar nota')+'</button> <button class="ib" data-del="'+f.id+'">Borrar</button>')+'</div></div>').join('')+'</div>':'<p class="empty">Aún no hay fotos.</p>')
+    +'<form data-foto="'+c+'"><label>Agregar una foto de '+t.toLowerCase()+'</label><input type="file" accept="image/*" required aria-label="Foto de '+t.toLowerCase()+'"><label>Nota de esta foto (opcional)</label><input type="text" maxlength="600" placeholder="Tienda, precio, qué te gustó…" aria-label="Nota de la foto"><button class="btn" type="submit">Subir foto</button><div class="err" role="alert"></div></form>'
+    +(ns.length?'<h3 style="font-size:1rem;margin:1.2rem 0 0">Notas de '+t.toLowerCase()+'</h3>'+ns.map(n=>'<div class="nota">'+esc(n.texto||n.titulo)+'<div><button class="ib" data-ed="'+n.id+'" style="color:var(--primary)">Editar</button> <button class="ib" data-del="'+n.id+'">Borrar</button></div></div>').join(''):'')
+    +'<form data-nota="'+c+'"><label>'+(en?'Editar nota':'Agregar una nota de '+t.toLowerCase())+'</label><textarea maxlength="4000" aria-label="Nota de '+t.toLowerCase()+'" style="min-height:4.5rem">'+esc(en?en.texto:'')+'</textarea><button class="btn" type="submit">'+(en?'Guardar cambios':'Guardar nota')+'</button>'+(en?' <button class="btn ghost" type="button" data-cn="1">Cancelar</button>':'')+'<div class="err" role="alert"></div></form></section>'; };
   $('app').innerHTML='<div class="top"><div><h1>Apartado privado de Kari</h1><p class="sub">Solo se entra con tu contraseña.</p></div><div class="acts"><button class="btn ghost" id="cam">Cambiar contraseña</button><button class="btn ghost" id="sal">Salir</button></div></div>'
-  +'<div class="card"><h2>Fotos</h2><div class="grid">'+(fs.length?fs.map(f=>'<div class="foto"><div class="im" id="im'+f.id+'">Cargando…</div><div class="tx">'+(f.titulo?'<b>'+esc(f.titulo)+'</b>':'')+(f.texto?'<small>'+esc(f.texto)+'</small>':'')+'<br><button class="ib" data-del="'+f.id+'">Borrar</button></div></div>').join(''):'<p class="empty">Aún no hay fotos.</p>')+'</div>'
-  +'<form id="ff"><label for="fi">Subir una foto (del vestido u otro detalle)</label><input type="file" id="fi" accept="image/*" required><label for="ft">Título (opcional)</label><input type="text" id="ft" maxlength="120" placeholder="Por ejemplo: Vestido, vista de frente"><label for="fx">Nota (opcional)</label><input type="text" id="fx" maxlength="600"><button class="btn" type="submit">Subir foto</button><div class="err" id="errf" role="alert"></div></form></div>'
-  +'<div class="card"><h2>Notas</h2>'+(ns.length?ns.map(n=>'<div class="nota"><b>'+esc(n.titulo)+'</b>'+esc(n.texto)+'<div><button class="ib" data-ed="'+n.id+'" style="color:var(--primary)">Editar</button> <button class="ib" data-del="'+n.id+'">Borrar</button></div></div>').join(''):'<p class="empty">Aún no hay notas.</p>')
-  +'<form id="fn"><label for="nt">'+(e?'Editar nota':'Nueva nota')+'</label><input type="text" id="nt" maxlength="120" placeholder="Título" value="'+esc(e?e.titulo:'')+'"><label for="nx">Texto</label><textarea id="nx" maxlength="4000">'+esc(e?e.texto:'')+'</textarea><button class="btn" type="submit">'+(e?'Guardar cambios':'Guardar nota')+'</button>'+(e?' <button class="btn ghost" type="button" id="nc">Cancelar</button>':'')+'<div class="err" id="errn" role="alert"></div></form></div>';
-  fs.forEach(async(f)=>{ const el=$('im'+f.id); if(!fotos[f.id]){ const j=await api({action:'foto',id:f.id}); fotos[f.id]=j.imagen||''; } if(el) el.innerHTML=fotos[f.id]?'<img alt="'+esc(f.titulo||'Foto')+'" src="'+fotos[f.id]+'">':'No se pudo cargar'; });
+    +'<nav class="ir" aria-label="Categorías">'+CATS.map(([c,t])=>'<a href="#c-'+c+'">'+t+' <small>'+items.filter(i=>i.categoria===c&&i.tipo==='foto').length+'</small></a>').join('')+'</nav>'+CATS.map(bloque).join('');
+  items.filter(i=>i.tipo==='foto').forEach(async(f)=>{ const el=$('im'+f.id); if(!el) return; if(!fotos[f.id]){ const j=await api({action:'foto',id:f.id}); fotos[f.id]=j.imagen||''; } const el2=$('im'+f.id); if(el2) el2.innerHTML=fotos[f.id]?'<img alt="Foto de '+esc(f.categoria)+'" src="'+fotos[f.id]+'">':'No se pudo cargar'; });
   $('sal').onclick=()=>{ guardaTok(null); fotos={}; arranque(); };
   $('cam').onclick=cambiar;
-  $('app').onclick=(ev)=>{ const t=ev.target; if(t.tagName==='IMG'){ $('big').querySelector('img').src=t.src; $('big').classList.add('on'); return; }
-    if(t.dataset.del&&confirm('¿Borrar esto? No se puede deshacer.')) api({action:'borrar',id:Number(t.dataset.del)}).then(j=>{ if(j.items){ items=j.items; pinta(); } else if(j._s===401){ guardaTok(null); arranque(); } });
-    if(t.dataset.ed){ editNota=Number(t.dataset.ed); pinta(); window.scrollTo({top:document.body.scrollHeight,behavior:'smooth'}); } };
-  if($('nc')) $('nc').onclick=()=>{ editNota=null; pinta(); };
-  $('fn').onsubmit=async(ev)=>{ ev.preventDefault(); $('errn').textContent=''; const j=await api({action:'nota',id:editNota,titulo:$('nt').value,texto:$('nx').value}); if(j.items){ items=j.items; editNota=null; pinta(); } else if(j._s===401){ guardaTok(null); arranque(); } else $('errn').textContent=MSG[j.error]||'No se pudo guardar.'; };
-  $('ff').onsubmit=async(ev)=>{ ev.preventDefault(); $('errf').textContent=''; const f=$('fi').files[0]; if(!f) return; const b=ev.target.querySelector('button'); b.disabled=true; b.textContent='Subiendo…';
-    try{ const img=await reducir(f); const j=await api({action:'subir',imagen:img,titulo:$('ft').value,texto:$('fx').value}); if(j.items){ items=j.items; pinta(); } else if(j._s===401){ guardaTok(null); arranque(); } else { $('errf').textContent=MSG[j.error]||'No se pudo subir.'; b.disabled=false; b.textContent='Subir foto'; } }
-    catch(e){ $('errf').textContent=MSG.imagen; b.disabled=false; b.textContent='Subir foto'; } };
 }
+const sesion=()=>{ guardaTok(null); arranque(); };
+$('app').addEventListener('click',(ev)=>{ const t=ev.target;
+  if(t.tagName==='IMG'){ $('big').querySelector('img').src=t.src; $('big').classList.add('on'); return; }
+  if(t.dataset.del&&confirm('¿Borrar esto? No se puede deshacer.')) api({action:'borrar',id:Number(t.dataset.del)}).then(j=>{ if(j.items){ items=j.items; pinta(); } else if(j._s===401) sesion(); });
+  else if(t.dataset.ed){ editNota=Number(t.dataset.ed); pinta(); }
+  else if(t.dataset.cn){ editNota=null; pinta(); }
+  else if(t.dataset.edf){ edF=Number(t.dataset.edf); pinta(); }
+  else if(t.dataset.cef){ edF=null; pinta(); } });
+$('app').addEventListener('submit',async(ev)=>{ const f=ev.target; ev.preventDefault(); const err=f.querySelector('.err'); if(err) err.textContent='';
+  if(f.dataset.ef){ const j=await api({action:'editar',id:Number(f.dataset.ef),texto:f.querySelector('textarea').value}); if(j.items){ items=j.items; edF=null; pinta(); } else if(j._s===401) sesion(); return; }
+  if(f.dataset.nota){ const tx=f.querySelector('textarea').value; const j=await api({action:'nota',categoria:f.dataset.nota,id:editNota,titulo:'',texto:tx}); if(j.items){ items=j.items; editNota=null; pinta(); } else if(j._s===401) sesion(); else err.textContent=MSG[j.error]||'No se pudo guardar.'; return; }
+  if(f.dataset.foto){ const file=f.querySelector('input[type=file]').files[0]; if(!file) return; const b=f.querySelector('button'); b.disabled=true; b.textContent='Subiendo…';
+    try{ const img=await reducir(file); const j=await api({action:'subir',categoria:f.dataset.foto,imagen:img,titulo:'',texto:f.querySelector('input[type=text]').value}); if(j.items){ items=j.items; pinta(); } else if(j._s===401) sesion(); else { err.textContent=MSG[j.error]||'No se pudo subir.'; b.disabled=false; b.textContent='Subir foto'; } }
+    catch(e){ err.textContent=MSG.imagen; b.disabled=false; b.textContent='Subir foto'; } } });
 function reducir(file){   // la foto se achica a 1600 px y se guarda como JPEG para que suba rápido
   return new Promise((ok,no)=>{ const url=URL.createObjectURL(file), im=new Image(); im.onload=()=>{ let w=im.naturalWidth,h=im.naturalHeight,m=1600; if(Math.max(w,h)>m){ const k=m/Math.max(w,h); w=Math.round(w*k); h=Math.round(h*k); } const c=document.createElement('canvas'); c.width=w; c.height=h; const x=c.getContext('2d'); x.fillStyle='#fff'; x.fillRect(0,0,w,h); x.drawImage(im,0,0,w,h); URL.revokeObjectURL(url);
     let q=.85,d=c.toDataURL('image/jpeg',q); while(d.length>1400000&&q>.4){ q-=.1; d=c.toDataURL('image/jpeg',q); } ok(d); }; im.onerror=()=>{ URL.revokeObjectURL(url); no(new Error('img')); }; im.src=url; });

@@ -13,13 +13,14 @@ async function sb(path, opt = {}) {
     if (!res.ok) throw new Error(`Supabase ${res.status}: ${text.slice(0, 200)}`);
     return text ? JSON.parse(text) : null;
 }
+const CATS = ['vestido', 'zapatos', 'maquillaje', 'velo', 'unas', 'pijama'];
 const MIN = 8, DIAS = 14, MAX_FOTOS = 40, MAX_IMG = 1500000;
 const hashDe = (pw, salt) => crypto.scryptSync(String(pw), salt, 64).toString('hex');
 const firmar = (hash, exp) => exp + '.' + crypto.createHmac('sha256', hash).update('kari:' + exp).digest('hex');
 const tokenOk = (tok, hash) => { const [exp, sig] = String(tok || '').split('.'); if (!exp || !sig || !(Number(exp) > Date.now())) return false; const ok = firmar(hash, exp).split('.')[1]; return sig.length === ok.length && crypto.timingSafeEqual(Buffer.from(sig), Buffer.from(ok)); };
 const acceso = async () => { const r = await sb('boda_karina_acceso?select=salt,hash,intentos,bloqueo_hasta&id=eq.1'); return r && r[0] ? r[0] : null; };
 const nuevoToken = (hash) => firmar(hash, Date.now() + DIAS * 864e5);
-const items = () => sb('boda_karina_items?select=id,tipo,titulo,texto,created_at&order=id.desc');
+const items = () => sb('boda_karina_items?select=id,tipo,categoria,titulo,texto,created_at&order=id.desc');
 
 exports.handler = async (event) => {
     if (event.httpMethod !== 'POST') return { statusCode: 405, body: 'Method Not Allowed' };
@@ -58,15 +59,21 @@ exports.handler = async (event) => {
             const r = await sb(`boda_karina_items?select=imagen&id=eq.${id}`); return json(200, { imagen: r && r[0] ? r[0].imagen : null });
         }
         if (a === 'subir') {
-            const img = String(b.imagen || ''); if (!/^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(img) || img.length > MAX_IMG) return json(400, { error: 'imagen' });
+            const img = String(b.imagen || ''); const cat = String(b.categoria || ''); if (!CATS.includes(cat)) return json(400, { error: 'categoria' });
+            if (!/^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(img) || img.length > MAX_IMG) return json(400, { error: 'imagen' });
             const n = await sb('boda_karina_items?select=id&tipo=eq.foto'); if ((n || []).length >= MAX_FOTOS) return json(400, { error: 'limite' });
-            await sb('boda_karina_items', { method: 'POST', body: JSON.stringify({ id: Date.now() * 10 + Math.floor(Math.random() * 10), tipo: 'foto', titulo: clean(b.titulo, 120), texto: clean(b.texto, 600), imagen: img }) });
+            await sb('boda_karina_items', { method: 'POST', body: JSON.stringify({ id: Date.now() * 10 + Math.floor(Math.random() * 10), tipo: 'foto', categoria: cat, titulo: clean(b.titulo, 120), texto: clean(b.texto, 600), imagen: img }) });
             return json(200, { items: await items() });
         }
         if (a === 'nota') {
-            const titulo = clean(b.titulo, 120), texto = clean(b.texto, 4000); if (!titulo && !texto) return json(400, { error: 'vacia' });
+            const titulo = clean(b.titulo, 120), texto = clean(b.texto, 4000), cat = String(b.categoria || ''); if (!titulo && !texto) return json(400, { error: 'vacia' });
             if (b.id != null && Number.isSafeInteger(id) && id > 0) await sb(`boda_karina_items?id=eq.${id}&tipo=eq.nota`, { method: 'PATCH', body: JSON.stringify({ titulo, texto }) });
-            else await sb('boda_karina_items', { method: 'POST', body: JSON.stringify({ id: Date.now() * 10 + Math.floor(Math.random() * 10), tipo: 'nota', titulo, texto }) });
+            else { if (!CATS.includes(cat)) return json(400, { error: 'categoria' }); await sb('boda_karina_items', { method: 'POST', body: JSON.stringify({ id: Date.now() * 10 + Math.floor(Math.random() * 10), tipo: 'nota', categoria: cat, titulo, texto }) }); }
+            return json(200, { items: await items() });
+        }
+        if (a === 'editar') {   // cambia la nota de una foto
+            if (!Number.isSafeInteger(id) || id <= 0) return json(400, { error: 'id' });
+            await sb(`boda_karina_items?id=eq.${id}&tipo=eq.foto`, { method: 'PATCH', body: JSON.stringify({ titulo: clean(b.titulo, 120), texto: clean(b.texto, 600) }) });
             return json(200, { items: await items() });
         }
         if (a === 'borrar') { if (!Number.isSafeInteger(id)) return json(400, { error: 'id' }); await sb(`boda_karina_items?id=eq.${id}`, { method: 'DELETE' }); return json(200, { items: await items() }); }

@@ -38,3 +38,6 @@ create table if not exists public.boda_karina_items (
   created_at timestamptz not null default now()
 );
 alter table public.boda_karina_items enable row level security;
+
+-- Categorías del apartado de Kari (vestido, zapatos, maquillaje, velo, uñas, pijama). Seguro repetirlo.
+alter table public.boda_karina_items add column if not exists categoria text not null default '';
