@@ -102,6 +102,7 @@ summary{cursor:pointer;min-height:44px;display:flex;align-items:center}
 .tree li.n0>ul li.n1{font-size:16px}.tree li.n1>b{font-weight:800}.tree li.n2{font-size:15px;color:var(--mute)}.tree li.n2>b{font-weight:600;color:inherit}
 .tree.loose{margin-top:6px}.sl{margin:18px 0 4px}.lk{font-size:14px;color:var(--mute);border:1px solid var(--line);border-radius:10px;padding:2px 10px}.lk summary{min-height:40px;font-weight:600}.lk summary b{color:var(--ink)}.ck{display:flex;gap:10px;align-items:center;min-height:40px;color:var(--ink);font-size:15px;cursor:pointer}.ck input{width:20px;height:20px;flex:none}
 .leg{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin:6px 0 20px}.leg>div{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px}
+.legw h3{margin:0 0 8px}.leg .tg{display:block;font-size:13px;font-weight:700;color:var(--mute);margin-bottom:2px}.regla{margin:-6px 0 20px;padding:10px 14px;border-left:4px solid var(--plum);background:var(--card);border-radius:0 10px 10px 0;font-weight:700;font-size:16px}
 .leg h4{margin:0 0 4px;font-size:16px}.leg p{margin:0;font-size:14px;color:var(--mute);line-height:1.45}.leg .t0{border:2px solid var(--plum)}.leg .t2{background:var(--bg)}
 .dgw{overflow-x:auto;padding:4px 2px 10px}.dg{position:relative}.dgs{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible}
 .dgs path{fill:none;stroke:var(--edge);stroke-width:1.6;transition:opacity .15s}.dgs path.hi{stroke:var(--acc);stroke-width:2.6;opacity:1}.dg.hl .dgs path:not(.hi){opacity:.12}
@@ -152,7 +153,11 @@ summary{cursor:pointer;min-height:44px;display:flex;align-items:center}
 const root=document.getElementById('root');
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let HL=null;
-function leyenda(){return `<div class="leg"><div class="t0"><h4>Pilares</h4><p>Mi objetivo último. Lo que rige todo lo demás: todo lo demás está en función de ellos.</p></div><div><h4>Importantes</h4><p>Lo esencial para los pilares: sin ellos no puedo alcanzarlos. Son los pilares de los pilares, los que los sostienen.</p></div><div class="t2"><h4>Necesarios</h4><p>Lo que sostiene a un importante. Cada uno se liga a uno o varios importantes.</p></div></div>`}
+function leyenda(){return `<div class="legw"><h3>Cómo leer mi mapa</h3><div class="leg">
+<div class="t0"><span class="tg">El fin en sí mismo</span><h4>Pilares</h4><p>Es para lo que vivo. Valen por sí mismos y todo lo demás está en función de ellos.</p></div>
+<div><span class="tg">Medios para los fines</span><h4>Importantes</h4><p>Existen para que los pilares se cumplan. Si alguno llegara a traicionar a un pilar, se corrige el medio, no el fin.</p></div>
+<div class="t2"><span class="tg">Medios para los importantes</span><h4>Necesarios</h4><p>Son los detalles que sostienen a cada importante. Son muchos y es fácil olvidarlos: uno descuidado debilita a su importante y, con él, a los pilares. Hay que revisarlos seguido y reforzar el que esté débil.</p></div>
+</div><p class="regla">Si un medio traiciona a un fin, gana el fin.</p></div>`}
 let EDG=[];
 function mapa(){
  const P=S.V.filter(v=>v.tier==='nucleo');
