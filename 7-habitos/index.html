@@ -211,7 +211,7 @@ const API='/.netlify/functions/habitos',ID=window.netlifyIdentity;
 
 let tm=null,stTxt='Cargando…',lastDel=null,toastT=null;
 const status=t=>{stTxt=t;const e=document.getElementById('st');if(e)e.textContent=t};
-const VIEWS=[['panel','Mi semana'],['sistema','Mi sistema'],['capitulos','Capítulos'],['valores','Valores'],['ideario','Ideario'],['mision','Misión y visión'],['metas','Metas'],['horarios','Horarios'],['revision','Revisión semanal']];
+const VIEWS=[['valores','Valores'],['ideario','Ideario'],['panel','Mi semana'],['mision','Misión y visión'],['metas','Metas'],['sistema','Mi sistema'],['capitulos','Capítulos'],['horarios','Horarios'],['revision','Revisión semanal']];
 const DIAS=['Todos los días','Lunes a viernes','Lunes','Martes','Miércoles','Jueves','Viernes','Sábado','Domingo'];
 const GUIA={
  p1:['Mis paradigmas vigentes','Los mapas con que hoy decido y cuáles quiero revisar.'],
@@ -248,7 +248,7 @@ const pct=id=>{const a=(S.L[id]||[]).filter(x=>!x.off);return a.length?Math.roun
 function route(){let h=location.hash.slice(1);if(!h){try{h=sessionStorage.getItem('7h-view')||''}catch(e){}}
  if(/^(p[1-4]|h[1-7])$/.test(h))return['capitulos',h];
  if(h==='capitulos'){let s='p1';try{s=sessionStorage.getItem('7h-sel')||'p1'}catch(e){}return['capitulos',s]}
- return[VIEWS.some(v=>v[0]===h)?h:'panel',null]}
+ return[VIEWS.some(v=>v[0]===h)?h:'valores',null]}
 
 function list(key,opts={}){
  const arr=S.L[key]||(S.L[key]=[]);const act=arr.filter(x=>!x.off&&(!opts.pend||!ok(x,key))),off=opts.bare?[]:arr.filter(x=>x.off);
