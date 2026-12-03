@@ -102,7 +102,7 @@ summary{cursor:pointer;min-height:44px;display:flex;align-items:center}
 .tree li.n0>ul li.n1{font-size:16px}.tree li.n1>b{font-weight:800}.tree li.n2{font-size:15px;color:var(--mute)}.tree li.n2>b{font-weight:600;color:inherit}.tree li.n3{font-size:14px;color:var(--mute)}.tree li.n3>b{font-weight:600;color:inherit}
 .tree.loose{margin-top:6px}.sl{margin:18px 0 4px}.lk{font-size:14px;color:var(--mute);border:1px solid var(--line);border-radius:10px;padding:2px 10px}.lk summary{min-height:40px;font-weight:600}.lk summary b{color:var(--ink);margin-left:.3em}.opt{display:flex;gap:12px;align-items:flex-start;padding:9px 2px;border-top:1px solid var(--line);color:var(--ink);font-size:15px;line-height:1.3;cursor:pointer}.opt input{width:20px;height:20px;flex:none;margin:1px 0 0;accent-color:var(--plum)}.opt span{min-width:0;overflow-wrap:anywhere}.opt small{display:block;margin-top:2px}.lk summary{padding:6px 0}
 .leg{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin:6px 0 20px}.leg>div{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px}
-.legw h3{margin:0 0 8px}.leg .tg{display:block;font-size:13px;font-weight:700;color:var(--mute);margin-bottom:2px}.leg h4{margin:0 0 4px;font-size:16px}.leg p{margin:0;font-size:14px;color:var(--mute);line-height:1.45}.leg .t0{border:2px solid var(--plum)}.leg .t2{background:var(--bg)}
+.legw h3{margin:0 0 8px}.leg .tg{display:block;font-size:13px;font-weight:700;color:var(--mute);margin-bottom:2px}.leg h4{margin:0 0 4px;font-size:16px}.leg p{margin:0;font-size:14px;color:var(--mute);line-height:1.45}.leg input.tg{width:100%;border:0;border-bottom:1px dashed var(--line);background:transparent;padding:2px 0;font:inherit;font-size:13px;font-weight:700;color:var(--mute)}.leg textarea{width:100%;min-height:96px;border:1px solid var(--line);border-radius:8px;background:transparent;padding:6px 8px;font:inherit;font-size:14px;line-height:1.45;color:var(--ink);resize:vertical}.uso{background:var(--card);border:1px solid var(--line);border-left:4px solid var(--plum);border-radius:14px;padding:12px 16px;margin:0 0 14px}.uso h4{margin:0 0 4px;font-size:16px}.uso p{margin:0;font-size:15px;line-height:1.5}.uso input.tg{width:100%;border:0;border-bottom:1px dashed var(--line);background:transparent;font:inherit;font-size:16px;font-weight:700;color:var(--ink);padding:2px 0}.uso textarea{width:100%;min-height:90px;margin-top:6px;border:1px solid var(--line);border-radius:8px;background:transparent;padding:8px 10px;font:inherit;font-size:15px;line-height:1.5;color:var(--ink);resize:vertical}.leg .t0{border:2px solid var(--plum)}.leg .t2{background:var(--bg)}
 .dgw{overflow-x:auto;padding:4px 2px 10px}.dg{position:relative}.dgs{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible}
 .dgs path{fill:none;stroke:var(--edge);stroke-width:1.6;transition:opacity .15s}.dgs path.hi{stroke:var(--acc);stroke-width:2.6;opacity:1}.dg.hl .dgs path:not(.hi){opacity:.12}
 .lv+.lv{margin-top:54px}.lvl{margin:0 0 8px;font-size:13px;color:var(--mute);font-weight:700}
@@ -152,12 +152,19 @@ summary{cursor:pointer;min-height:44px;display:flex;align-items:center}
 const root=document.getElementById('root');
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let HL=null;
-function leyenda(){return `<div class="legw"><h3>Cómo leer mi mapa</h3><div class="leg">
-<div class="t0"><span class="tg">El fin en sí mismo</span><h4>Fines</h4><p>Es para lo que vivo. Valen por sí mismos y todo lo demás está en función de ellos.</p></div>
-<div><span class="tg">Medios para los fines</span><h4>Pilares</h4><p>Existen para que los fines se cumplan.</p></div>
-<div><span class="tg">Medios para los pilares</span><h4>Importantes</h4><p>Sostienen a cada pilar.</p></div>
-<div class="t2"><span class="tg">Medios para los importantes</span><h4>Necesarios</h4><p>Son los detalles que sostienen a cada importante. Son muchos y es fácil olvidarlos: uno descuidado lo debilita y, con él, a todo lo que sostiene. Hay que revisarlos seguido y reforzar el que esté débil.</p></div>
-</div><p class="note">En <b>reserva</b> quedan los valores que quiero tener a mano pero todavía no tomo en cuenta. No cuentan en el mapa.</p></div>`}
+const LEG0=[
+['nucleo','El fin en sí mismo','Es para lo que vivo. Valen por sí mismos y todo lo demás está en función de ellos. Son mi centro: pienso primero en los fines. Cada uno tiene un alcance propio que va más allá de lo que cubren los pilares.'],
+['importante','Medios para los fines','Son pocos y, para mí, indispensables: sin ellos los fines no se logran. Pero no son los únicos medios ni alcanzan para todo: aun cumpliendo todos los pilares puede faltar algo que el fin pide por sí mismo.'],
+['necesario','Medios para los pilares','Sostienen a cada pilar. Procuro que sean el doble de los pilares, o un poco más, para que la estructura siga siendo sencilla.'],
+['req','Medios para los importantes','Son los detalles que sostienen a cada importante. Son muchos y es fácil olvidarlos: uno descuidado lo debilita y, con él, a todo lo que sostiene. Hay que revisarlos seguido y reforzar el que esté débil.'],
+['uso','Cómo lo uso','Mi centro son los fines: pienso en ellos todo el tiempo. Cuando siento que no los estoy logrando, reviso los pilares y me pregunto cuál me está faltando. Si hace falta más, bajo a los importantes y a los necesarios. No es una escalera que se sube de abajo hacia arriba: cumplir los pilares no basta para lograr los fines.']];
+const legs=()=>{if(!S.LEG)S.LEG=[];LEG0.forEach(([id,t,d])=>{if(!S.LEG.some(x=>x.id===id))S.LEG.push({id,t,d})});return S.LEG};
+function leyenda(ed){const L=Object.fromEntries(legs().map(x=>[x.id,x]));
+ const bx=(k,cls)=>{const x=L[k];return `<div${cls?` class="${cls}"`:''}>${ed?`<input class="tg" data-f="LEG.${k}.t" value="${esc(x.t)}" aria-label="Qué es ${esc(PLU[k]||'')}">`:`<span class="tg">${esc(x.t)}</span>`}<h4>${PLU[k]}</h4>${ed?`<textarea data-f="LEG.${k}.d" aria-label="Qué son ${esc(PLU[k])}">${esc(x.d)}</textarea>`:`<p>${esc(x.d).replace(/\n/g,'<br>')}</p>`}</div>`};
+ const u=L.uso;
+ return `<div class="legw"><h3>Cómo leer mi mapa</h3>${ed?'<p class="note">Los textos se pueden editar: son tuyos.</p>':''}<div class="leg">${bx('nucleo','t0')}${bx('importante')}${bx('necesario')}${bx('req','t2')}</div>
+<div class="uso"><h4>${ed?`<input class="tg" data-f="LEG.uso.t" value="${esc(u.t)}" aria-label="Título">`:esc(u.t)}</h4>${ed?`<textarea data-f="LEG.uso.d" aria-label="Cómo lo uso">${esc(u.d)}</textarea>`:`<p>${esc(u.d).replace(/\n/g,'<br>')}</p>`}</div>
+<p class="note">En <b>reserva</b> quedan los valores que quiero tener a mano pero todavía no tomo en cuenta. No cuentan en el mapa.</p></div>`}
 let EDG=[];
 function mapa(){
  const bar=(v,ref)=>{const ix=padres(v).map(p=>ref.indexOf(p)).filter(i=>i>=0);return ix.length?ix.reduce((a,b)=>a+b,0)/ix.length:1e9};
@@ -355,7 +362,7 @@ function vVal(){
  const card=v=>`<div class="vc t-${v.tier}" data-v="${v.id}"><input class="vn" data-f="V.${v.id}.name" value="${esc(v.name)}" aria-label="Nombre del valor"><div class="seg" role="group" aria-label="Nivel">${TIERS.map(([k,l])=>`<button data-a="tier" data-t="${k}" class="${v.tier===k?'on':''}">${l}</button>`).join('')}</div>${lk(v)}<textarea data-f="V.${v.id}.def" placeholder="¿Qué significa para mí este valor?" aria-label="Definición">${esc(v.def)}</textarea><button class="lnk" data-a="delv">Eliminar</button></div>`;
  const ord=v=>{const p=padres(v)[0];return p?S.V.indexOf(p):1e9};
  const grp=(k,l,nota)=>{const vs=S.V.filter(v=>v.tier===k).sort((a,b)=>ord(a)-ord(b));return vs.length?`<h3>${l} <span class="note">· ${vs.length}</span></h3>${nota?`<p class="note">${nota}</p>`:''}<div class="vgrid">${vs.map(card).join('')}</div>`:''};
- return `<section class="band"><div class="wrap"><h2>Mis valores</h2>${leyenda()}
+ return `<section class="band"><div class="wrap"><h2>Mis valores</h2>${leyenda(true)}
  <div class="sx"><h3 style="margin-top:0">Mi mapa de valores</h3>${mapa()}</div>
  <h3 style="margin-top:28px">Editar y ligar</h3>
  ${NIV.map(([k,,p])=>grp(k,p)).join('')}${grp('no','Reserva','Valores que quiero tener a mano pero todavía no tomo en cuenta. No cuentan en el mapa.')}
@@ -410,7 +417,7 @@ function render(){
  trazar();
 }
 const fit=t=>{t.style.height='auto';t.style.height=t.scrollHeight+2+'px'};
-function ref(p){const [a,b,c]=p.split('.');if(!b)return[S,a];const coll={C:S.C,V:S.V,R:S.R,O:S.roles,H:S.H,I:S.I}[a];return[coll.find(x=>x.id===b),c]}
+function ref(p){const [a,b,c]=p.split('.');if(!b)return[S,a];const coll={C:S.C,V:S.V,R:S.R,O:S.roles,H:S.H,I:S.I,LEG:S.LEG}[a];return[coll.find(x=>x.id===b),c]}
 function item(el){const li=el.closest('.it');if(!li)return[];const arr=S.L[li.dataset.k];return[arr,arr.find(x=>x.id===li.dataset.id)]}
 
 function save(){status('Cambios sin guardar…');clearTimeout(tm);tm=setTimeout(flush,1500)}
