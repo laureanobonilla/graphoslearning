@@ -111,6 +111,8 @@ summary{cursor:pointer;min-height:44px;display:flex;align-items:center}
 .dn.p{border:2px solid var(--plum);box-shadow:0 6px 18px #4a1a4422;min-height:56px}.dn.n{background:var(--bg);font-weight:600}.dn.sl0{border-style:dashed}.dn small{display:block;font-weight:500;font-size:.8em;color:var(--mute);margin-top:2px}
 .dn.on{outline:3px solid var(--acc);outline-offset:1px}.dg.hl .dn:not(.on):not(.ne){opacity:.3}
 @media(max-width:700px){.leg{grid-template-columns:1fr}}
+.dts{display:flex;gap:12px;flex-wrap:wrap}.dts label{display:grid;gap:4px;font-size:13px;font-weight:700;color:var(--mute)}.dts input{height:40px;border:1px solid var(--line);border-radius:8px;background:var(--bg);padding:0 8px;color:var(--ink)}
+.toca{margin:0;padding:8px 10px;border-radius:10px;background:var(--acc);color:#2a0b0a;font-weight:700;font-size:14px}.ic.arch{opacity:.7}.lk h5{margin:10px 0 2px;font-size:12px;color:var(--mute)}
 .vc.t-necesario{background:var(--bg)}.vc.t-no{opacity:.65}
 .lnk{background:none;border:0;color:var(--mute);font-size:14px;cursor:pointer;align-self:flex-end;min-height:36px;text-decoration:underline}
 .addv{display:flex;gap:8px;margin-top:18px;max-width:520px}
@@ -209,7 +211,7 @@ const API='/.netlify/functions/habitos',ID=window.netlifyIdentity;
 
 let tm=null,stTxt='Cargando…',lastDel=null,toastT=null;
 const status=t=>{stTxt=t;const e=document.getElementById('st');if(e)e.textContent=t};
-const VIEWS=[['panel','Mi semana'],['sistema','Mi sistema'],['capitulos','Capítulos'],['valores','Valores'],['mision','Misión y visión'],['metas','Metas'],['horarios','Horarios'],['revision','Revisión semanal']];
+const VIEWS=[['panel','Mi semana'],['sistema','Mi sistema'],['capitulos','Capítulos'],['valores','Valores'],['ideario','Ideario'],['mision','Misión y visión'],['metas','Metas'],['horarios','Horarios'],['revision','Revisión semanal']];
 const DIAS=['Todos los días','Lunes a viernes','Lunes','Martes','Miércoles','Jueves','Viernes','Sábado','Domingo'];
 const GUIA={
  p1:['Mis paradigmas vigentes','Los mapas con que hoy decido y cuáles quiero revisar.'],
@@ -295,6 +297,7 @@ function vSis(){
  <h2 class="gt">Victoria privada</h2>${cap(byId('h1'))}
  ${sec('2. Mi fin en mente','#h2',fm(byId('h2').mi)+prac(byId('h2')))}
  ${sec('Valores','#valores',leyenda()+arbol(true),'Pilares, importantes y necesarios, ligados como un árbol.')}
+ ${sec('Ideario','#ideario',(()=>{const a=(S.I||[]).filter(i=>i.estado!=='archivada');return a.length?`<ul class="pr">${a.map(i=>`<li><b>${esc(i.name)}</b> <small class="note">· ${i.estado==='prueba'?'en prueba':'en práctica'}${i.revisar?' · revisar el '+esc(i.revisar):''}</small>${i.def?`<br>${esc(i.def).replace(/\n/g,'<br>')}`:''}${(i.vals||[]).length?`<br><small class="note">Responde a: ${i.vals.map(id=>S.V.find(v=>v.id===id)).filter(Boolean).map(v=>esc(v.name)).join(', ')}</small>`:''}</li>`).join('')}</ul>`:'<p class="empty">Aún sin definir.</p>'})(),'Ideas que estoy poniendo en práctica, y los valores a los que responden.')}
  ${sec('Misión','#mision',fm(S.mision))}${sec('Visión','#mision',fm(S.vision))}
  ${sec('Roles y su meta clave','#mision',S.roles.length?`<ul class="pr">${S.roles.map(r=>`<li><b>${esc(r.name)}</b> — ${esc(r.goal||'sin meta clave todavía')}${r.how?`<br><small class="note">Mis valores en este rol: ${esc(r.how)}</small>`:''}</li>`).join('')}</ul>`:'<p class="empty">Aún sin definir.</p>')}
  ${sec('Metas por rol','#metas',roles.length?roles.map(r=>`<h4>${esc(r)}</h4><ul class="pr">${metas.filter(x=>(x.tag||'Sin rol')===r).map(x=>`<li>${esc(x.t)} <small class="note">· ${esc(x.h||'')}</small></li>`).join('')}</ul>`).join(''):'<p class="empty">Aún sin definir.</p>')}
@@ -347,6 +350,27 @@ function vVal(){
  ${grp('nucleo','Pilar')}${grp('importante','Importante')}${grp('necesario','Necesario')}${grp('no','Descartado')}
  <form class="addv"><input aria-label="Nuevo valor" placeholder="Nuevo valor (empieza como necesario)…"><button class="btn">Agregar</button></form></div></section>`;
 }
+const ESTADOS=[['prueba','En prueba'],['practica','En práctica'],['archivada','Archivada']];
+const masDias=n=>{const d=new Date();d.setDate(d.getDate()+n);return d.toLocaleDateString('sv')};
+function vIde(){
+ S.I=S.I||[];
+ const vals=i=>(i.vals||[]).map(id=>S.V.find(v=>v.id===id)).filter(v=>v&&v.tier!=='no');
+ const toca=i=>i.estado!=='archivada'&&i.revisar&&i.revisar<=hoy();
+ const card=i=>{const cur=vals(i),ids=cur.map(v=>v.id);
+  const grupo=(t,l)=>{const L=S.V.filter(v=>v.tier===t);return L.length?`<h5>${l}</h5>${L.map(v=>`<label class="ck"><input type="checkbox" data-a="ilig" data-p="${v.id}"${ids.includes(v.id)?' checked':''}> <span>${esc(v.name)}</span></label>`).join('')}`:''};
+  return `<div class="vc ic${i.estado==='archivada'?' arch':''}" data-i="${i.id}"><input class="vn" data-f="I.${i.id}.name" value="${esc(i.name)}" aria-label="Nombre de la idea">
+  <div class="seg" role="group" aria-label="Estado">${ESTADOS.map(([k,l])=>`<button data-a="iest" data-e="${k}" class="${i.estado===k?'on':''}">${l}</button>`).join('')}</div>
+  <textarea data-f="I.${i.id}.def" placeholder="¿Qué hago en la práctica? ¿Cómo se ve cuando la vivo bien?" aria-label="En la práctica">${esc(i.def)}</textarea>
+  <div class="dts"><label>Desde<input type="date" data-f="I.${i.id}.desde" value="${esc(i.desde||'')}"></label><label>Revisar el<input type="date" data-f="I.${i.id}.revisar" value="${esc(i.revisar||'')}"></label></div>
+  ${toca(i)?'<p class="toca">Ya toca revisarla: ¿sigue siendo mía? ¿Responde a mis valores?</p>':''}
+  <details class="lk" data-lk="i${i.id}"${LK.has('i'+i.id)?' open':''}><summary>Responde a los valores: <b>${cur.length?esc(cur.map(v=>v.name).join(', ')):'ninguno todavía'}</b></summary>${grupo('nucleo','Pilares')}${grupo('importante','Importantes')}${grupo('necesario','Necesarios')}</details>
+  <button class="lnk" data-a="deli">Eliminar</button></div>`};
+ const act=S.I.filter(i=>i.estado!=='archivada'),arc=S.I.filter(i=>i.estado==='archivada');
+ return `<section class="band"><div class="wrap"><h2>Mi ideario</h2><p class="note" style="max-width:62ch">Las ideas que estoy poniendo en práctica ahora. Cada una responde a mis valores, y no al revés: si una idea no se apoya en ningún valor mío, o me pide inventar uno solo para justificarla, es señal para revisarla. Las ideas cambian con el tiempo; los valores deberían cambiar mucho menos. Cada idea tiene una fecha para volver a mirarla.</p>
+ ${act.length?`<div class="vgrid">${act.map(card).join('')}</div>`:'<p class="empty">Aún no hay ideas en práctica.</p>'}
+ ${arc.length?`<details class="offs"><summary>Archivadas · ${arc.length}</summary><div class="vgrid">${arc.map(card).join('')}</div></details>`:''}
+ <form class="addi"><input aria-label="Nueva idea" placeholder="Nueva idea que quiero practicar…"><button class="btn">Agregar</button></form></div></section>`;
+}
 function vMis(){
  return `<section class="band"><div class="wrap"><h2>Misión y visión</h2><p class="note">Borradores para corregir, no para jurar. Todo esto se lee completo en <a href="#sistema">Mi sistema</a>.</p><h3>Principio rector</h3><textarea class="big" data-f="principio" aria-label="Principio rector">${esc(S.principio)}</textarea>
  <div class="cols"><div><h3>Misión personal</h3><textarea class="big" data-f="mision" aria-label="Misión">${esc(S.mision)}</textarea></div><div><h3>Visión</h3><textarea class="big" data-f="vision" aria-label="Visión">${esc(S.vision)}</textarea></div></div>
@@ -368,14 +392,14 @@ function vRev(){
 }
 function render(){
  const [v,sel]=route();try{sessionStorage.setItem('7h-view',sel||v);if(sel)sessionStorage.setItem('7h-sel',sel)}catch(e){}
- const body={panel:vPanel,sistema:vSis,capitulos:()=>vCap(sel),valores:vVal,mision:vMis,metas:vMet,horarios:vHor,revision:vRev}[v]();
+ const body={panel:vPanel,sistema:vSis,capitulos:()=>vCap(sel),valores:vVal,ideario:vIde,mision:vMis,metas:vMet,horarios:vHor,revision:vRev}[v]();
  root.innerHTML=`<header class="top"><div class="wrap"><div class="brand"><h1>Mi sistema · 7 hábitos</h1><span class="st" id="st" role="status">${esc(stTxt)} · <a href="#" data-a="salir" style="color:inherit">Salir</a></span></div><nav class="tabs scroll">${VIEWS.map(([k,l])=>`<a href="#${k}" class="${v===k?'on':''}">${l}</a>`).join('')}</nav></div></header>${body}
  <footer class="band foot"><div class="wrap"><details><summary>Respaldo e importación</summary><p>Copia el respaldo para guardarlo aparte, o pega uno y presiona Importar.</p><textarea id="bk" aria-label="Respaldo"></textarea><button class="btn ghost" data-a="copy">Copiar respaldo</button> <button class="btn ghost" data-a="import">Importar</button></details></div></footer>`;
  if(!CSS.supports('field-sizing','content'))root.querySelectorAll('textarea').forEach(fit);
  trazar();
 }
 const fit=t=>{t.style.height='auto';t.style.height=t.scrollHeight+2+'px'};
-function ref(p){const [a,b,c]=p.split('.');if(!b)return[S,a];const coll={C:S.C,V:S.V,R:S.R,O:S.roles,H:S.H}[a];return[coll.find(x=>x.id===b),c]}
+function ref(p){const [a,b,c]=p.split('.');if(!b)return[S,a];const coll={C:S.C,V:S.V,R:S.R,O:S.roles,H:S.H,I:S.I}[a];return[coll.find(x=>x.id===b),c]}
 function item(el){const li=el.closest('.it');if(!li)return[];const arr=S.L[li.dataset.k];return[arr,arr.find(x=>x.id===li.dataset.id)]}
 
 function save(){status('Cambios sin guardar…');clearTimeout(tm);tm=setTimeout(flush,1500)}
@@ -403,6 +427,7 @@ root.addEventListener('input',e=>{const t=e.target;
 root.addEventListener('change',e=>{const t=e.target,a=t.dataset.a;
  if(a==='tog'){const[,x]=item(t),k=t.closest('.it').dataset.k;if(x){if(rec(x,k)){x.last=t.checked?hoy():null}else x.done=t.checked;save();render()}return}
  if(a==='ans'){save();return}
+ if(a==='ilig'){const i=S.I.find(x=>x.id===t.closest('.ic').dataset.i);i.vals=(i.vals||[]).filter(x=>x!==t.dataset.p);if(t.checked)i.vals.push(t.dataset.p);save();render();return}
  if(a==='lig'){const v=S.V.find(x=>x.id===t.closest('.vc').dataset.v);v.pars=(v.pars||[]).filter(i=>i!==t.dataset.p);if(t.checked)v.pars.push(t.dataset.p);save();render();return}
  if(t.dataset.f&&/^H\.[^.]+\.(dia|de)$/.test(t.dataset.f)){save();render();return}
  if(a==='sel'){const[,x]=item(t);if(x){x[t.dataset.sf]=t.value;save();if(t.dataset.sf==='f')render()}return}
@@ -414,14 +439,17 @@ document.fonts&&document.fonts.ready.then(()=>trazar());
 root.addEventListener('focusout',()=>{if(tm){clearTimeout(tm);tm=setTimeout(flush,700)}});
 root.addEventListener('submit',e=>{e.preventDefault();const f=e.target,inp=f.querySelector('input'),v=inp.value.trim();if(!v)return;
  if(f.classList.contains('addv')){S.V.push({id:nid(),name:v,tier:'necesario',def:''})}
+ else if(f.classList.contains('addi')){S.I.push({id:nid(),name:v,def:'',estado:'prueba',desde:hoy(),revisar:masDias(90),vals:[]})}
  else{const k=f.dataset.k,o={};if(k==='goals'){o.tag=S.roles[0]?.name||'';o.h=HZ[0]}if(k==='exps')o.tag='gratis / ya';if(CAPS.test(k))o.f='Cada semana';S.L[k].push(T(v,o))}
- inp.value='';render();save();const n=root.querySelector(f.classList.contains('addv')?'.addv input':`form.add[data-k="${f.dataset.k}"] input`);if(n)n.focus();
+ inp.value='';render();save();const n=root.querySelector(f.classList.contains('addv')?'.addv input':f.classList.contains('addi')?'.addi input':`form.add[data-k="${f.dataset.k}"] input`);if(n)n.focus();
 });
 root.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b||b.tagName==='INPUT'||b.tagName==='TEXTAREA'||b.tagName==='SELECT')return;const a=b.dataset.a;
  if(a==='hl'){HL=HL===b.dataset.n?null:b.dataset.n;aplicaHL();return}
  if(a==='off'||a==='on'){const[,x]=item(b);x.off=a==='off';render();save()}
  else if(a==='del'){const[arr,x]=item(b);del(arr,x,'Elemento')}
  else if(a==='tier'){const v=S.V.find(x=>x.id===b.closest('.vc').dataset.v);v.tier=b.dataset.t;render();save()}
+ else if(a==='iest'){const i=S.I.find(x=>x.id===b.closest('.ic').dataset.i);i.estado=b.dataset.e;render();save()}
+ else if(a==='deli'){del(S.I,S.I.find(x=>x.id===b.closest('.ic').dataset.i),'Idea')}
  else if(a==='delv'){del(S.V,S.V.find(x=>x.id===b.closest('.vc').dataset.v),'Valor')}
  else if(a==='addr'){S.roles.push({id:nid(),name:'Nuevo rol',goal:''});render();save()}
  else if(a==='delr'){del(S.roles,S.roles.find(x=>x.id===b.closest('.rc').dataset.ro),'Rol')}
@@ -433,7 +461,7 @@ root.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b||b.
  else if(a==='pcap'){panelCap=b.dataset.c;try{sessionStorage.setItem('7h-pcap',panelCap)}catch(e){}render();const n=document.getElementById('now');if(n)n.scrollIntoView({block:'start'})}
  else if(a==='salir'){e.preventDefault();ID&&ID.logout()}
  else if(a==='copy'){const t=document.getElementById('bk');t.value=JSON.stringify(S,null,1);t.select();navigator.clipboard?.writeText(t.value).then(()=>toast('Respaldo copiado'),()=>toast('Seleccionado: cópialo con Ctrl+C'))}
- else if(a==='import'){try{const o=JSON.parse(document.getElementById('bk').value);if(!o||!o.C||!o.L)throw 0;S=o;migraV();render();save();toast('Respaldo importado')}catch(err){toast('Ese texto no es un respaldo válido')}}
+ else if(a==='import'){try{const o=JSON.parse(document.getElementById('bk').value);if(!o||!o.C||!o.L)throw 0;S=o;if(!S.I)S.I=[];migraV();render();save();toast('Respaldo importado')}catch(err){toast('Ese texto no es un respaldo válido')}}
 });
 document.getElementById('toast').addEventListener('click',e=>{if(e.target.dataset.a==='undo'&&lastDel){lastDel.arr.splice(lastDel.i,0,lastDel.obj);lastDel=null;e.currentTarget.classList.remove('show');render();save()}});
 const token=()=>{const u=ID&&ID.currentUser();return u?u.jwt():Promise.reject(new Error('sin sesión'))};
@@ -441,7 +469,7 @@ function api(opt){return token().then(t=>{opt=opt||{};opt.headers=Object.assign(
 function gate(msg,salir){root.innerHTML=`<header class="top"><div class="wrap"><div class="brand"><h1>Mi sistema · 7 hábitos</h1></div></div></header><section class="band"><div class="wrap" style="max-width:520px"><h2>Entrar</h2><p class="note">Esta página es privada. Inicia sesión con tu cuenta.</p>${msg?`<p style="color:var(--acc2);font-weight:700">${esc(msg)}</p>`:''}<button class="btn" id="gbtn" style="margin-top:14px">${salir?'Cerrar sesión':'Iniciar sesión'}</button></div></section>`;document.getElementById('gbtn').onclick=()=>salir?ID.logout():ID.open('login')}
 function cargar(){root.innerHTML='<section class="band"><div class="wrap"><p>Cargando…</p></div></section>';
  api().then(([st,j])=>{
-  if(st===200&&j.data){S=j.data;if(!S.H)S.H=[];migraV();REV=j.rev||0;status('Listo · los cambios se guardan solos');render();
+  if(st===200&&j.data){S=j.data;if(!S.H)S.H=[];if(!S.I)S.I=[];migraV();REV=j.rev||0;status('Listo · los cambios se guardan solos');render();
    try{const y=+sessionStorage.getItem('7h-scroll');if(y){sessionStorage.removeItem('7h-scroll');requestAnimationFrame(()=>scrollTo(0,y))}}catch(e){}
 }
   else if(st===200)gate('Aún no están cargados tus datos iniciales. Ejecuta el archivo SQL de arranque en Supabase y recarga.')
