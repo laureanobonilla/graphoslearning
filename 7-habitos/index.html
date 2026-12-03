@@ -104,7 +104,7 @@ summary{cursor:pointer;min-height:44px;display:flex;align-items:center}
 .leg{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin:6px 0 20px}.leg>div{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px}
 .legw h3{margin:0 0 8px}.leg .tg{display:block;font-size:13px;font-weight:700;color:var(--mute);margin-bottom:2px}.leg h4{margin:0 0 4px;font-size:16px}.leg p{margin:0;font-size:14px;color:var(--mute);line-height:1.45}.leg input.tg{width:100%;border:0;border-bottom:1px dashed var(--line);background:transparent;padding:2px 0;font:inherit;font-size:13px;font-weight:700;color:var(--mute)}.leg textarea{width:100%;min-height:96px;border:1px solid var(--line);border-radius:8px;background:transparent;padding:6px 8px;font:inherit;font-size:14px;line-height:1.45;color:var(--ink);resize:vertical}.uso{background:var(--card);border:1px solid var(--line);border-left:4px solid var(--plum);border-radius:14px;padding:12px 16px;margin:0 0 14px}.uso h4{margin:0 0 4px;font-size:16px}.uso p{margin:0;font-size:15px;line-height:1.5}.uso input.tg{width:100%;border:0;border-bottom:1px dashed var(--line);background:transparent;font:inherit;font-size:16px;font-weight:700;color:var(--ink);padding:2px 0}.uso textarea{width:100%;min-height:90px;margin-top:6px;border:1px solid var(--line);border-radius:8px;background:transparent;padding:8px 10px;font:inherit;font-size:15px;line-height:1.5;color:var(--ink);resize:vertical}.leg .t0{border:2px solid var(--plum)}.leg .t2{background:var(--bg)}
 .dgw{overflow-x:auto;padding:4px 2px 10px}.dg{position:relative}.dgs{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible}
-.dgs path{fill:none;stroke:var(--edge);stroke-width:1.6;transition:opacity .15s}.dgs path.hi{stroke:var(--acc);stroke-width:2.6;opacity:1}.dg.hl .dgs path:not(.hi){opacity:.12}
+.dgs path{fill:none;stroke:var(--edge);stroke-width:1.6;transition:opacity .15s}.dgs path.sk{stroke-dasharray:5 4}.dgs path.hi{stroke:var(--acc);stroke-width:2.6;opacity:1}.dg.hl .dgs path:not(.hi){opacity:.12}
 .lv+.lv{margin-top:54px}.lvl{margin:0 0 8px;font-size:13px;color:var(--mute);font-weight:700}
 .lvr{display:grid;grid-template-columns:repeat(var(--c),minmax(0,1fr));gap:10px 8px;container-type:inline-size}
 .lvr.wr{grid-template-columns:repeat(auto-fill,minmax(104px,1fr))}.dn{font:inherit;font-size:1em;font-weight:700;line-height:1.2;min-height:46px;padding:8px 4px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer;overflow-wrap:break-word;position:relative;z-index:1}
@@ -164,14 +164,15 @@ function leyenda(ed){const L=Object.fromEntries(legs().map(x=>[x.id,x]));
  const u=L.uso;
  return `<div class="legw"><h3>Cómo leer mi mapa</h3>${ed?'<p class="note">Los textos se pueden editar: son tuyos.</p>':''}<div class="leg">${bx('nucleo','t0')}${bx('importante')}${bx('necesario')}${bx('req','t2')}</div>
 <div class="uso"><h4>${ed?`<input class="tg" data-f="LEG.uso.t" value="${esc(u.t)}" aria-label="Título">`:esc(u.t)}</h4>${ed?`<textarea data-f="LEG.uso.d" aria-label="Cómo lo uso">${esc(u.d)}</textarea>`:`<p>${esc(u.d).replace(/\n/g,'<br>')}</p>`}</div>
+<p class="note">Un valor se puede ligar a cualquier nivel de arriba, no solo al de justo encima: los pilares son el camino más corto hacia los fines, pero un importante o un necesario también puede servir directamente a un pilar o a un fin. Las líneas punteadas saltan de nivel.</p>
 <p class="note">En <b>reserva</b> quedan los valores que quiero tener a mano pero todavía no tomo en cuenta. No cuentan en el mapa.</p></div>`}
 let EDG=[];
 function mapa(){
- const bar=(v,ref)=>{const ix=padres(v).map(p=>ref.indexOf(p)).filter(i=>i>=0);return ix.length?ix.reduce((a,b)=>a+b,0)/ix.length:1e9};
+ const bar=(v)=>{const ix=padres(v).map(p=>{const r=lv[RK[p.tier]],i=r.indexOf(p);return i<0?-1:(i+.5)/r.length}).filter(i=>i>=0);return ix.length?ix.reduce((a,b)=>a+b,0)/ix.length:1e9};
  const lig=v=>padres(v).length>0;
  const F=S.V.filter(v=>v.tier==='nucleo');
  const lv=[F];EDG=[];
- NIV.slice(1).forEach(([k],j)=>{const l=S.V.filter(v=>v.tier===k&&lig(v)).sort((a,b)=>bar(a,lv[j])-bar(b,lv[j]));lv.push(l);l.forEach(v=>padres(v).forEach(p=>EDG.push([v.id,p.id])))});
+ NIV.slice(1).forEach(([k],j)=>{const l=S.V.filter(v=>v.tier===k&&lig(v)).sort((a,b)=>bar(a)-bar(b));lv.push(l);l.forEach(v=>padres(v).forEach(p=>EDG.push([v.id,p.id,RK[v.tier]-RK[p.tier]>1])))});
  const SL=NIV.slice(1).flatMap(([k])=>S.V.filter(v=>v.tier===k&&!lig(v)));
  const CL={nucleo:'p',importante:'i',necesario:'m',req:'n'};
  const chip=(v,sl)=>`<button class="dn ${CL[v.tier]}${sl?' sl0':''}" data-a="hl" data-n="${v.id}" aria-pressed="false" title="${sl?'Sin ligar todavía':'Ver con qué se liga'}">${esc(v.name)}${sl?`<small>${LAB[v.tier].toLowerCase()}</small>`:''}</button>`;
@@ -190,9 +191,9 @@ function trazar(){
  const R2=dg.getBoundingClientRect();
  const q=id=>dg.querySelector('[data-n="'+id+'"]');
  sv.setAttribute('viewBox',`0 0 ${R2.width} ${R2.height}`);
- sv.innerHTML=EDG.map(([a,b])=>{const A=q(a),B=q(b);if(!A||!B)return'';const x=A.getBoundingClientRect(),y=B.getBoundingClientRect();
+ sv.innerHTML=EDG.map(([a,b,sk])=>{const A=q(a),B=q(b);if(!A||!B)return'';const x=A.getBoundingClientRect(),y=B.getBoundingClientRect();
   const x1=x.left+x.width/2-R2.left,y1=x.top-R2.top,x2=y.left+y.width/2-R2.left,y2=y.bottom-R2.top,d=(y1-y2)/2;
-  return `<path data-a="${a}" data-b="${b}" d="M${x1},${y1} C${x1},${y1-d} ${x2},${y2+d} ${x2},${y2}"/>`}).join('');
+  return `<path${sk?' class="sk"':''} data-a="${a}" data-b="${b}" d="M${x1},${y1} C${x1},${y1-d} ${x2},${y2+d} ${x2},${y2}"/>`}).join('');
  aplicaHL();
 }
 function aplicaHL(){
@@ -213,17 +214,19 @@ const PADRE={importante:'nucleo',necesario:'importante',req:'necesario'};
 const HIJO={nucleo:'importante',importante:'necesario',necesario:'req'};
 const TIERS=[...NIV.map(([k,s])=>[k,s]),['no','Reserva']];
 const LAB=Object.fromEntries(NIV.map(([k,s])=>[k,s])),PLU=Object.fromEntries(NIV.map(([k,,p])=>[k,p]));
-const padres=v=>{const need=PADRE[v.tier];return need?(v.pars||[]).map(id=>S.V.find(x=>x.id===id)).filter(p=>p&&p.tier===need):[]};
-const hijos=(p,t)=>S.V.filter(v=>v.tier===t&&padres(v).includes(p));
+/* Un valor puede ligarse a cualquier nivel de arriba, no solo al inmediato. */
+const RK={nucleo:0,importante:1,necesario:2,req:3};
+const padres=v=>RK[v.tier]>0?(v.pars||[]).map(id=>S.V.find(x=>x.id===id)).filter(p=>p&&RK[p.tier]!==undefined&&RK[p.tier]<RK[v.tier]):[];
+const hijos=(p,t)=>S.V.filter(v=>(!t||v.tier===t)&&padres(v).includes(p));
 const migraV=()=>S.V.forEach(v=>{if(v.tier==='considerar')v.tier='necesario';if(v.par&&!v.pars)v.pars=[v.par];delete v.par});
 const LK=new Set();
 function arbol(det){
  const nm=v=>`<b>${esc(v.name)}</b>${det&&v.def?`<small class="note"> — ${esc(v.def).replace(/\n/g,'<br>')}</small>`:''}`;
  const nivel=v=>NIV.findIndex(x=>x[0]===v.tier);
- const rama=v=>{const h=HIJO[v.tier]?hijos(v,HIJO[v.tier]):[];return `<li class="n${nivel(v)}">${nm(v)}${h.length?`<ul>${h.map(rama).join('')}</ul>`:''}</li>`};
+ const rama=v=>{const h=hijos(v);return `<li class="n${nivel(v)}">${nm(v)}${h.length?`<ul>${h.map(rama).join('')}</ul>`:''}</li>`};
  const F=S.V.filter(v=>v.tier==='nucleo'),SL=S.V.filter(v=>PADRE[v.tier]&&!padres(v).length);
  return (F.length?`<ul class="tree">${F.map(rama).join('')}</ul>`:'<p class="empty">Aún no hay fines.</p>')
- +(SL.length?`<h4 class="sl">Sin ligar todavía</h4><ul class="tree loose">${SL.map(v=>`<li class="n${nivel(v)}">${nm(v)} <small class="note">(${LAB[v.tier].toLowerCase()} sin ${LAB[PADRE[v.tier]].toLowerCase()})</small>${HIJO[v.tier]&&hijos(v,HIJO[v.tier]).length?`<ul>${hijos(v,HIJO[v.tier]).map(rama).join('')}</ul>`:''}</li>`).join('')}</ul>`:'');
+ +(SL.length?`<h4 class="sl">Sin ligar todavía</h4><ul class="tree loose">${SL.map(v=>`<li class="n${nivel(v)}">${nm(v)} <small class="note">(${LAB[v.tier].toLowerCase()} sin ligar a nada de arriba)</small>${hijos(v).length?`<ul>${hijos(v).map(rama).join('')}</ul>`:''}</li>`).join('')}</ul>`:'');
 }
 
 let S=null,REV=0,blocked=false,needRender=false,panelCap=null;try{panelCap=sessionStorage.getItem('7h-pcap')}catch(e){}
@@ -352,13 +355,13 @@ function vCap(sel){
 }
 function vVal(){
  const opt=(v,sel)=>`<option value="${v.id}"${sel?' selected':''}>${esc(v.name)}</option>`;
- const QUE={importante:'Responde a los fines',necesario:'Sirve a los pilares',req:'Sirve a los importantes'};
- const lk=v=>{
-  if(v.tier==='nucleo'){const n=hijos(v,'importante').length;return `<small class="note">${n?n+(n===1?' pilar responde':' pilares responden')+' a este fin':'Ningún pilar ligado todavía'}</small>`}
-  if(!PADRE[v.tier])return '';
-  const cur=padres(v),opts=S.V.filter(x=>x.tier===PADRE[v.tier]),sup=i=>padres(i).map(p=>p.name).join(', ');
-  const chk=o=>`<label class="opt"><input type="checkbox" data-a="lig" data-p="${o.id}"${cur.includes(o)?' checked':''}> <span>${esc(o.name)}${v.tier!=='importante'&&sup(o)?` <small class="note">· ${esc(sup(o))}</small>`:''}</span></label>`;
-  return `<details class="lk" data-lk="${v.id}"${LK.has(v.id)?' open':''}><summary>${QUE[v.tier]}: <b>${cur.length?esc(cur.map(p=>p.name).join(', ')):'ninguno todavía'}</b></summary>${opts.length?opts.map(chk).join(''):`<p class="note">Aún no hay ${PLU[PADRE[v.tier]].toLowerCase()} para ligar.</p>`}</details>`;};
+  const lk=v=>{
+  if(v.tier==='nucleo'){const n=hijos(v).length;return `<small class="note">${n?n+(n===1?' valor responde':' valores responden')+' a este fin':'Ningún valor ligado todavía'}</small>`}
+  if(!RK[v.tier])return '';
+  const cur=padres(v),sup=i=>padres(i).map(p=>p.name).join(', ');
+  const chk=o=>`<label class="opt"><input type="checkbox" data-a="lig" data-p="${o.id}"${cur.includes(o)?' checked':''}> <span>${esc(o.name)}${o.tier!=='importante'&&o.tier!=='nucleo'&&sup(o)?` <small class="note">· ${esc(sup(o))}</small>`:''}</span></label>`;
+  const gr=NIV.filter(([k])=>RK[k]<RK[v.tier]).map(([k,,p])=>{const L=S.V.filter(x=>x.tier===k);return L.length?`<h5>${p}</h5>${L.map(chk).join('')}`:''}).join('');
+  return `<details class="lk" data-lk="${v.id}"${LK.has(v.id)?' open':''}><summary>Sirve a: <b>${cur.length?esc(cur.map(p=>p.name).join(', ')):'ninguno todavía'}</b></summary>${gr||'<p class="note">Aún no hay valores de niveles superiores para ligar.</p>'}</details>`;};
  const card=v=>`<div class="vc t-${v.tier}" data-v="${v.id}"><input class="vn" data-f="V.${v.id}.name" value="${esc(v.name)}" aria-label="Nombre del valor"><div class="seg" role="group" aria-label="Nivel">${TIERS.map(([k,l])=>`<button data-a="tier" data-t="${k}" class="${v.tier===k?'on':''}">${l}</button>`).join('')}</div>${lk(v)}<textarea data-f="V.${v.id}.def" placeholder="¿Qué significa para mí este valor?" aria-label="Definición">${esc(v.def)}</textarea><button class="lnk" data-a="delv">Eliminar</button></div>`;
  const ord=v=>{const p=padres(v)[0];return p?S.V.indexOf(p):1e9};
  const grp=(k,l,nota)=>{const vs=S.V.filter(v=>v.tier===k).sort((a,b)=>ord(a)-ord(b));return vs.length?`<h3>${l} <span class="note">· ${vs.length}</span></h3>${nota?`<p class="note">${nota}</p>`:''}<div class="vgrid">${vs.map(card).join('')}</div>`:''};
