@@ -5,7 +5,7 @@
    PICTURE: la consola con 7 faders (autoevaluación) y medidores LED (tareas hechas).
    COLOUR and TYPE: ciruela profunda dominante, papel lila claro de soporte, coral de acento; Archivo.
    LAYOUT: banda ciruela con pestañas; vistas apiladas en una columna ancha; tarjetas en grilla. */
-:root{color-scheme:light dark;--bg:light-dark(#f6f2f5,#140d13);--ink:light-dark(#1d1320,#f2eaf0);--mute:light-dark(#6c5d69,#a998a5);--card:light-dark(#fff,#1f141e);--line:light-dark(#e5dae2,#36252f);--plum:light-dark(#4a1a44,#2a0f27);--plum2:light-dark(#5e2557,#3b1737);--on:#fbeef6;--acc:#ff5a4e;--acc2:light-dark(#c8352b,#ff8078);--ok:light-dark(#2d7a69,#6fd1b8)}
+:root{color-scheme:light dark;--bg:light-dark(#f6f2f5,#140d13);--ink:light-dark(#1d1320,#f2eaf0);--mute:light-dark(#6c5d69,#a998a5);--card:light-dark(#fff,#1f141e);--line:light-dark(#e5dae2,#36252f);--edge:light-dark(#4a1a4466,#d9a8d255);--plum:light-dark(#4a1a44,#2a0f27);--plum2:light-dark(#5e2557,#3b1737);--on:#fbeef6;--acc:#ff5a4e;--acc2:light-dark(#c8352b,#ff8078);--ok:light-dark(#2d7a69,#6fd1b8)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Archivo,system-ui,sans-serif;overflow-x:clip}
@@ -101,6 +101,16 @@ summary{cursor:pointer;min-height:44px;display:flex;align-items:center}
 .tree li{padding:5px 0}.tree li.n0{margin:0 0 14px;padding:10px 14px;background:var(--card);border:2px solid var(--plum);border-radius:14px;font-size:18px}
 .tree li.n0>ul li.n1{font-size:16px}.tree li.n1>b{font-weight:800}.tree li.n2{font-size:15px;color:var(--mute)}.tree li.n2>b{font-weight:600;color:inherit}
 .tree.loose{margin-top:6px}.sl{margin:18px 0 4px}.lk{font-size:14px;color:var(--mute);border:1px solid var(--line);border-radius:10px;padding:2px 10px}.lk summary{min-height:40px;font-weight:600}.lk summary b{color:var(--ink)}.ck{display:flex;gap:10px;align-items:center;min-height:40px;color:var(--ink);font-size:15px;cursor:pointer}.ck input{width:20px;height:20px;flex:none}
+.leg{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin:6px 0 20px}.leg>div{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px}
+.leg h4{margin:0 0 4px;font-size:16px}.leg p{margin:0;font-size:14px;color:var(--mute);line-height:1.45}.leg .t0{border:2px solid var(--plum)}.leg .t2{background:var(--bg)}
+.dgw{overflow-x:auto;padding:4px 2px 10px}.dg{position:relative}.dgs{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible}
+.dgs path{fill:none;stroke:var(--edge);stroke-width:1.6;transition:opacity .15s}.dgs path.hi{stroke:var(--acc);stroke-width:2.6;opacity:1}.dg.hl .dgs path:not(.hi){opacity:.12}
+.lv+.lv{margin-top:54px}.lvl{margin:0 0 8px;font-size:13px;color:var(--mute);font-weight:700}
+.lvr{display:grid;grid-template-columns:repeat(var(--c),minmax(0,1fr));gap:10px 8px;container-type:inline-size}
+.lvr.wr{grid-template-columns:repeat(auto-fill,minmax(104px,1fr))}.dn{font:inherit;font-size:1em;font-weight:700;line-height:1.2;min-height:46px;padding:8px 4px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer;overflow-wrap:break-word;position:relative;z-index:1}
+.dn.p{border:2px solid var(--plum);box-shadow:0 6px 18px #4a1a4422;min-height:56px}.dn.n{background:var(--bg);font-weight:600}.dn.sl0{border-style:dashed}.dn small{display:block;font-weight:500;font-size:.8em;color:var(--mute);margin-top:2px}
+.dn.on{outline:3px solid var(--acc);outline-offset:1px}.dg.hl .dn:not(.on):not(.ne){opacity:.3}
+@media(max-width:700px){.leg{grid-template-columns:1fr}}
 .vc.t-necesario{background:var(--bg)}.vc.t-no{opacity:.65}
 .lnk{background:none;border:0;color:var(--mute);font-size:14px;cursor:pointer;align-self:flex-end;min-height:36px;text-decoration:underline}
 .addv{display:flex;gap:8px;margin-top:18px;max-width:520px}
@@ -139,6 +149,44 @@ summary{cursor:pointer;min-height:44px;display:flex;align-items:center}
 {
 const root=document.getElementById('root');
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let HL=null;
+function leyenda(){return `<div class="leg"><div class="t0"><h4>Pilares</h4><p>Mi objetivo último. Lo que rige todo lo demás: todo lo demás está en función de ellos.</p></div><div><h4>Importantes</h4><p>Lo esencial para los pilares: sin ellos no puedo alcanzarlos. Son los pilares de los pilares, los que los sostienen.</p></div><div class="t2"><h4>Necesarios</h4><p>Lo que sostiene a un importante. Cada uno se liga a uno o varios importantes.</p></div></div>`}
+let EDG=[];
+function mapa(){
+ const P=S.V.filter(v=>v.tier==='nucleo');
+ const bar=(v,ref)=>{const ix=padres(v).map(p=>ref.indexOf(p)).filter(i=>i>=0);return ix.length?ix.reduce((a,b)=>a+b,0)/ix.length:1e9};
+ const I=S.V.filter(v=>v.tier==='importante').sort((a,b)=>bar(a,P)-bar(b,P));
+ const N=S.V.filter(v=>v.tier==='necesario').sort((a,b)=>bar(a,I)-bar(b,I));
+ EDG=[];I.forEach(i=>padres(i).forEach(p=>EDG.push([i.id,p.id])));N.forEach(n=>padres(n).forEach(p=>EDG.push([n.id,p.id])));
+ const lig=v=>padres(v).length>0,Il=I.filter(lig),Nl=N.filter(lig),SL=[...I.filter(v=>!lig(v)),...N.filter(v=>!lig(v))];
+ const chip=(v,cl,sl)=>`<button class="dn ${cl}${sl?' sl0':''}" data-a="hl" data-n="${v.id}" aria-pressed="false" title="${sl?'Sin ligar todavía':'Ver con qué se liga'}">${esc(v.name)}${sl?`<small>${v.tier==='importante'?'importante':'necesario'}</small>`:''}</button>`;
+ /* pilares e importantes: una sola fila que se achica (fit). Necesarios y sin ligar: tamaño legible que se acomoda en varias filas (wr). */
+ const fila=(l,cl,tit,vacio,modo,sl)=>`<div class="lv"><h4 class="lvl">${tit} · ${l.length}</h4>${l.length?`<div class="lvr ${modo}" style="--c:${modo==='fit'?l.length:6}">${l.map(v=>chip(v,sl?(v.tier==='importante'?'i':'n'):cl,sl)).join('')}</div>`:`<p class="empty">${vacio}</p>`}</div>`;
+ const mc=Math.max(P.length,Il.length,1);
+ return `<div class="dgw"><div class="dg" style="min-width:${mc*74}px"><svg class="dgs" aria-hidden="true"></svg>${fila(P,'p','Pilares','Aún no hay pilares.','fit')}${fila(Il,'i','Importantes','Aún no hay importantes ligados a un pilar.','fit')}${fila(Nl,'n','Necesarios','Aún no hay necesarios ligados a un importante.','wr')}${SL.length?fila(SL,'n','Sin ligar todavía','','wr',true):''}</div></div><p class="note">Toca un valor para ver solo sus ligues. Para ligar uno, usa «Editar y ligar» más abajo.</p>`;
+}
+function trazar(){
+ const dg=root.querySelector('.dg');if(!dg)return;const sv=dg.querySelector('.dgs'),R=dg.getBoundingClientRect();
+ if(!R.width)return;
+ dg.querySelectorAll('.lvr').forEach(r=>{const ns=[...r.children];if(!ns.length)return;const wr=r.classList.contains('wr');
+  const w=ns[0].getBoundingClientRect().width;let L=4;ns.forEach(n=>(n.firstChild?n.firstChild.textContent:'').split(/\s+/).forEach(x=>{L=Math.max(L,x.length)}));
+  const f=(w-12)/(L*.58);r.style.fontSize=(wr?Math.max(11,Math.min(14,f)):Math.max(9,Math.min(17,f)))+'px'});
+ const R2=dg.getBoundingClientRect();
+ const q=id=>dg.querySelector('[data-n="'+id+'"]');
+ sv.setAttribute('viewBox',`0 0 ${R2.width} ${R2.height}`);
+ sv.innerHTML=EDG.map(([a,b])=>{const A=q(a),B=q(b);if(!A||!B)return'';const x=A.getBoundingClientRect(),y=B.getBoundingClientRect();
+  const x1=x.left+x.width/2-R2.left,y1=x.top-R2.top,x2=y.left+y.width/2-R2.left,y2=y.bottom-R2.top,d=(y1-y2)/2;
+  return `<path data-a="${a}" data-b="${b}" d="M${x1},${y1} C${x1},${y1-d} ${x2},${y2+d} ${x2},${y2}"/>`}).join('');
+ aplicaHL();
+}
+function aplicaHL(){
+ const dg=root.querySelector('.dg');if(!dg)return;
+ if(HL&&!dg.querySelector('[data-n="'+HL+'"]'))HL=null;
+ dg.classList.toggle('hl',!!HL);
+ const ne=new Set(HL?[HL]:[]);
+ dg.querySelectorAll('path').forEach(p=>{const hi=!!HL&&(p.dataset.a===HL||p.dataset.b===HL);p.classList.toggle('hi',hi);if(hi){ne.add(p.dataset.a);ne.add(p.dataset.b)}});
+ dg.querySelectorAll('.dn').forEach(n=>{n.classList.toggle('on',n.dataset.n===HL);n.classList.toggle('ne',ne.has(n.dataset.n));n.setAttribute('aria-pressed',n.dataset.n===HL)});
+}
 let seq=0;const nid=()=>'i'+Date.now().toString(36)+(seq++).toString(36)+Math.random().toString(36).slice(2,5);
 const T=(t,o={})=>({id:nid(),t,done:false,off:false,...o});
 const HZ=['corto plazo','mediano plazo','largo plazo'];
@@ -246,7 +294,7 @@ function vSis(){
  <h2 class="gt">Antes de los hábitos</h2>${['p1','p2','p3','p4'].map(id=>cap(byId(id))).join('')}
  <h2 class="gt">Victoria privada</h2>${cap(byId('h1'))}
  ${sec('2. Mi fin en mente','#h2',fm(byId('h2').mi)+prac(byId('h2')))}
- ${sec('Valores','#valores',arbol(true),'Pilares, importantes y necesarios, ligados como un árbol.')}
+ ${sec('Valores','#valores',leyenda()+arbol(true),'Pilares, importantes y necesarios, ligados como un árbol.')}
  ${sec('Misión','#mision',fm(S.mision))}${sec('Visión','#mision',fm(S.vision))}
  ${sec('Roles y su meta clave','#mision',S.roles.length?`<ul class="pr">${S.roles.map(r=>`<li><b>${esc(r.name)}</b> — ${esc(r.goal||'sin meta clave todavía')}${r.how?`<br><small class="note">Mis valores en este rol: ${esc(r.how)}</small>`:''}</li>`).join('')}</ul>`:'<p class="empty">Aún sin definir.</p>')}
  ${sec('Metas por rol','#metas',roles.length?roles.map(r=>`<h4>${esc(r)}</h4><ul class="pr">${metas.filter(x=>(x.tag||'Sin rol')===r).map(x=>`<li>${esc(x.t)} <small class="note">· ${esc(x.h||'')}</small></li>`).join('')}</ul>`).join(''):'<p class="empty">Aún sin definir.</p>')}
@@ -293,8 +341,8 @@ function vVal(){
  const card=v=>`<div class="vc t-${v.tier}" data-v="${v.id}"><input class="vn" data-f="V.${v.id}.name" value="${esc(v.name)}" aria-label="Nombre del valor"><div class="seg" role="group" aria-label="Nivel">${TIERS.map(([k,l])=>`<button data-a="tier" data-t="${k}" class="${v.tier===k?'on':''}">${l}</button>`).join('')}</div>${lk(v)}<textarea data-f="V.${v.id}.def" placeholder="¿Qué significa para mí este valor?" aria-label="Definición">${esc(v.def)}</textarea><button class="lnk" data-a="delv">Eliminar</button></div>`;
  const ord=v=>{const p=padres(v)[0];return p?S.V.indexOf(p):1e9};
  const grp=(k,l)=>{const vs=S.V.filter(v=>v.tier===k).sort((a,b)=>ord(a)-ord(b));return vs.length?`<h3>${l}${k==='nucleo'?'es':k==='no'?'s':'s'} <span class="note">· ${vs.length}</span></h3><div class="vgrid">${vs.map(card).join('')}</div>`:''};
- return `<section class="band"><div class="wrap"><h2>Mis valores</h2><p class="note" style="max-width:62ch">Un árbol de tres niveles. Los <b>pilares</b> son lo que no se negocia. Cada <b>importante</b> responde a uno o varios pilares. Cada <b>necesario</b> sirve a uno o varios importantes. Al ligarlos abajo, el árbol se arma solo y un valor aparece bajo cada uno de sus padres.</p>
- <div class="sx"><h3 style="margin-top:0">Mi árbol</h3>${arbol(false)}</div>
+ return `<section class="band"><div class="wrap"><h2>Mis valores</h2>${leyenda()}
+ <div class="sx"><h3 style="margin-top:0">Mi mapa de valores</h3>${mapa()}</div>
  <h3 style="margin-top:28px">Editar y ligar</h3>
  ${grp('nucleo','Pilar')}${grp('importante','Importante')}${grp('necesario','Necesario')}${grp('no','Descartado')}
  <form class="addv"><input aria-label="Nuevo valor" placeholder="Nuevo valor (empieza como necesario)…"><button class="btn">Agregar</button></form></div></section>`;
@@ -324,6 +372,7 @@ function render(){
  root.innerHTML=`<header class="top"><div class="wrap"><div class="brand"><h1>Mi sistema · 7 hábitos</h1><span class="st" id="st" role="status">${esc(stTxt)} · <a href="#" data-a="salir" style="color:inherit">Salir</a></span></div><nav class="tabs scroll">${VIEWS.map(([k,l])=>`<a href="#${k}" class="${v===k?'on':''}">${l}</a>`).join('')}</nav></div></header>${body}
  <footer class="band foot"><div class="wrap"><details><summary>Respaldo e importación</summary><p>Copia el respaldo para guardarlo aparte, o pega uno y presiona Importar.</p><textarea id="bk" aria-label="Respaldo"></textarea><button class="btn ghost" data-a="copy">Copiar respaldo</button> <button class="btn ghost" data-a="import">Importar</button></details></div></footer>`;
  if(!CSS.supports('field-sizing','content'))root.querySelectorAll('textarea').forEach(fit);
+ trazar();
 }
 const fit=t=>{t.style.height='auto';t.style.height=t.scrollHeight+2+'px'};
 function ref(p){const [a,b,c]=p.split('.');if(!b)return[S,a];const coll={C:S.C,V:S.V,R:S.R,O:S.roles,H:S.H}[a];return[coll.find(x=>x.id===b),c]}
@@ -360,6 +409,8 @@ root.addEventListener('change',e=>{const t=e.target,a=t.dataset.a;
  if(a==='txt'||t.dataset.f||t.dataset.r)save();
 });
 root.addEventListener('toggle',e=>{const d=e.target;if(d.dataset&&d.dataset.lk){d.open?LK.add(d.dataset.lk):LK.delete(d.dataset.lk)}},true);
+try{new ResizeObserver(()=>trazar()).observe(root)}catch(e){}
+document.fonts&&document.fonts.ready.then(()=>trazar());
 root.addEventListener('focusout',()=>{if(tm){clearTimeout(tm);tm=setTimeout(flush,700)}});
 root.addEventListener('submit',e=>{e.preventDefault();const f=e.target,inp=f.querySelector('input'),v=inp.value.trim();if(!v)return;
  if(f.classList.contains('addv')){S.V.push({id:nid(),name:v,tier:'necesario',def:''})}
@@ -367,6 +418,7 @@ root.addEventListener('submit',e=>{e.preventDefault();const f=e.target,inp=f.que
  inp.value='';render();save();const n=root.querySelector(f.classList.contains('addv')?'.addv input':`form.add[data-k="${f.dataset.k}"] input`);if(n)n.focus();
 });
 root.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b||b.tagName==='INPUT'||b.tagName==='TEXTAREA'||b.tagName==='SELECT')return;const a=b.dataset.a;
+ if(a==='hl'){HL=HL===b.dataset.n?null:b.dataset.n;aplicaHL();return}
  if(a==='off'||a==='on'){const[,x]=item(b);x.off=a==='off';render();save()}
  else if(a==='del'){const[arr,x]=item(b);del(arr,x,'Elemento')}
  else if(a==='tier'){const v=S.V.find(x=>x.id===b.closest('.vc').dataset.v);v.tier=b.dataset.t;render();save()}
