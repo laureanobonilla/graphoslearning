@@ -100,7 +100,7 @@ summary{cursor:pointer;min-height:44px;display:flex;align-items:center}
 .tree,.tree ul{list-style:none;margin:0;padding:0}.tree ul{margin:2px 0 4px 10px;padding-left:16px;border-left:2px solid var(--line)}
 .tree li{padding:5px 0}.tree li.n0{margin:0 0 14px;padding:10px 14px;background:var(--card);border:2px solid var(--plum);border-radius:14px;font-size:18px}
 .tree li.n0>ul li.n1{font-size:16px}.tree li.n1>b{font-weight:800}.tree li.n2{font-size:15px;color:var(--mute)}.tree li.n2>b{font-weight:600;color:inherit}
-.tree.loose{margin-top:6px}.sl{margin:18px 0 4px}.lk{display:grid;gap:4px;font-size:13px;color:var(--mute);font-weight:700}.lk select{min-height:40px;border:1px solid var(--line);border-radius:8px;background:var(--bg);padding:0 8px;font-size:15px;color:var(--ink);width:100%}
+.tree.loose{margin-top:6px}.sl{margin:18px 0 4px}.lk{font-size:14px;color:var(--mute);border:1px solid var(--line);border-radius:10px;padding:2px 10px}.lk summary{min-height:40px;font-weight:600}.lk summary b{color:var(--ink)}.ck{display:flex;gap:10px;align-items:center;min-height:40px;color:var(--ink);font-size:15px;cursor:pointer}.ck input{width:20px;height:20px;flex:none}
 .vc.t-necesario{background:var(--bg)}.vc.t-no{opacity:.65}
 .lnk{background:none;border:0;color:var(--mute);font-size:14px;cursor:pointer;align-self:flex-end;min-height:36px;text-decoration:underline}
 .addv{display:flex;gap:8px;margin-top:18px;max-width:520px}
@@ -143,13 +143,15 @@ let seq=0;const nid=()=>'i'+Date.now().toString(36)+(seq++).toString(36)+Math.ra
 const T=(t,o={})=>({id:nid(),t,done:false,off:false,...o});
 const HZ=['corto plazo','mediano plazo','largo plazo'];
 const TIERS=[['nucleo','Pilar'],['importante','Importante'],['necesario','Necesario'],['no','Descartado']];
-const padre=v=>{const p=v.par&&S.V.find(x=>x.id===v.par);const need=v.tier==='importante'?'nucleo':v.tier==='necesario'?'importante':null;return p&&need&&p.tier===need?p:null};
-const hijos=(p,t)=>S.V.filter(v=>v.tier===t&&padre(v)===p);
+const padres=v=>{const need=v.tier==='importante'?'nucleo':v.tier==='necesario'?'importante':null;return need?(v.pars||[]).map(id=>S.V.find(x=>x.id===id)).filter(p=>p&&p.tier===need):[]};
+const hijos=(p,t)=>S.V.filter(v=>v.tier===t&&padres(v).includes(p));
+const migraV=()=>S.V.forEach(v=>{if(v.tier==='considerar')v.tier='necesario';if(v.par&&!v.pars)v.pars=[v.par];delete v.par});
+const LK=new Set();
 function arbol(det){
  const nm=v=>`<b>${esc(v.name)}</b>${det&&v.def?`<small class="note"> — ${esc(v.def).replace(/\n/g,'<br>')}</small>`:''}`;
  const nec=l=>l.length?`<ul>${l.map(n=>`<li class="n2">${nm(n)}</li>`).join('')}</ul>`:'';
  const imp=l=>l.length?`<ul>${l.map(i=>`<li class="n1">${nm(i)}${nec(hijos(i,'necesario'))}</li>`).join('')}</ul>`:'';
- const P=S.V.filter(v=>v.tier==='nucleo'),sinI=S.V.filter(v=>v.tier==='importante'&&!padre(v)),sinN=S.V.filter(v=>v.tier==='necesario'&&!padre(v));
+ const P=S.V.filter(v=>v.tier==='nucleo'),sinI=S.V.filter(v=>v.tier==='importante'&&!padres(v).length),sinN=S.V.filter(v=>v.tier==='necesario'&&!padres(v).length);
  return (P.length?`<ul class="tree">${P.map(p=>`<li class="n0">${nm(p)}${imp(hijos(p,'importante'))}</li>`).join('')}</ul>`:'<p class="empty">Aún no hay pilares.</p>')
  +(sinI.length||sinN.length?`<h4 class="sl">Sin ligar todavía</h4><ul class="tree loose">${sinI.map(i=>`<li class="n1">${nm(i)} <small class="note">(importante sin pilar)</small>${nec(hijos(i,'necesario'))}</li>`).join('')}${sinN.map(n=>`<li class="n2">${nm(n)} <small class="note">(necesario sin importante)</small></li>`).join('')}</ul>`:'');
 }
@@ -282,14 +284,16 @@ function vVal(){
  const opt=(v,sel)=>`<option value="${v.id}"${sel?' selected':''}>${esc(v.name)}</option>`;
  const lk=v=>{
   if(v.tier==='nucleo'){const n=hijos(v,'importante').length;return `<small class="note">${n?n+(n===1?' importante responde':' importantes responden')+' a este pilar':'Ningún importante ligado todavía'}</small>`}
-  const cur=padre(v);
-  if(v.tier==='importante')return `<label class="lk">Responde al pilar<select data-f="V.${v.id}.par" aria-label="Pilar al que responde"><option value="">— sin ligar —</option>${P.map(p=>opt(p,cur===p)).join('')}</select></label>`;
-  if(v.tier==='necesario')return `<label class="lk">Sirve al importante<select data-f="V.${v.id}.par" aria-label="Importante al que sirve"><option value="">— sin ligar —</option>${P.map(p=>{const l=hijos(p,'importante');return l.length?`<optgroup label="${esc(p.name)}">${l.map(i=>opt(i,cur===i)).join('')}</optgroup>`:''}).join('')}${(()=>{const l=I.filter(i=>!padre(i));return l.length?`<optgroup label="Sin pilar">${l.map(i=>opt(i,cur===i)).join('')}</optgroup>`:''})()}</select></label>`;
+  const cur=padres(v),pil=i=>padres(i).map(p=>p.name).join(', ');
+  const opts=v.tier==='importante'?P:I;if(v.tier!=='importante'&&v.tier!=='necesario')return '';
+  const que=v.tier==='importante'?'Responde a los pilares':'Sirve a los importantes';
+  const chk=o=>`<label class="ck"><input type="checkbox" data-a="lig" data-p="${o.id}"${cur.includes(o)?' checked':''}> <span>${esc(o.name)}${v.tier==='necesario'&&pil(o)?` <small class="note">· ${esc(pil(o))}</small>`:''}</span></label>`;
+  return `<details class="lk" data-lk="${v.id}"${LK.has(v.id)?' open':''}><summary>${que}: <b>${cur.length?esc(cur.map(p=>p.name).join(', ')):'ninguno todavía'}</b></summary>${opts.length?opts.map(chk).join(''):`<p class="note">Aún no hay ${v.tier==='importante'?'pilares':'importantes'} para ligar.</p>`}</details>`;
   return '';};
  const card=v=>`<div class="vc t-${v.tier}" data-v="${v.id}"><input class="vn" data-f="V.${v.id}.name" value="${esc(v.name)}" aria-label="Nombre del valor"><div class="seg" role="group" aria-label="Nivel">${TIERS.map(([k,l])=>`<button data-a="tier" data-t="${k}" class="${v.tier===k?'on':''}">${l}</button>`).join('')}</div>${lk(v)}<textarea data-f="V.${v.id}.def" placeholder="¿Qué significa para mí este valor?" aria-label="Definición">${esc(v.def)}</textarea><button class="lnk" data-a="delv">Eliminar</button></div>`;
- const ord=v=>{const p=padre(v);return p?S.V.indexOf(p):1e9};
+ const ord=v=>{const p=padres(v)[0];return p?S.V.indexOf(p):1e9};
  const grp=(k,l)=>{const vs=S.V.filter(v=>v.tier===k).sort((a,b)=>ord(a)-ord(b));return vs.length?`<h3>${l}${k==='nucleo'?'es':k==='no'?'s':'s'} <span class="note">· ${vs.length}</span></h3><div class="vgrid">${vs.map(card).join('')}</div>`:''};
- return `<section class="band"><div class="wrap"><h2>Mis valores</h2><p class="note" style="max-width:62ch">Un árbol de tres niveles. Los <b>pilares</b> son lo que no se negocia. Cada <b>importante</b> responde a un pilar. Cada <b>necesario</b> sirve a un importante. Al ligarlos abajo, el árbol se arma solo.</p>
+ return `<section class="band"><div class="wrap"><h2>Mis valores</h2><p class="note" style="max-width:62ch">Un árbol de tres niveles. Los <b>pilares</b> son lo que no se negocia. Cada <b>importante</b> responde a uno o varios pilares. Cada <b>necesario</b> sirve a uno o varios importantes. Al ligarlos abajo, el árbol se arma solo y un valor aparece bajo cada uno de sus padres.</p>
  <div class="sx"><h3 style="margin-top:0">Mi árbol</h3>${arbol(false)}</div>
  <h3 style="margin-top:28px">Editar y ligar</h3>
  ${grp('nucleo','Pilar')}${grp('importante','Importante')}${grp('necesario','Necesario')}${grp('no','Descartado')}
@@ -350,10 +354,12 @@ root.addEventListener('input',e=>{const t=e.target;
 root.addEventListener('change',e=>{const t=e.target,a=t.dataset.a;
  if(a==='tog'){const[,x]=item(t),k=t.closest('.it').dataset.k;if(x){if(rec(x,k)){x.last=t.checked?hoy():null}else x.done=t.checked;save();render()}return}
  if(a==='ans'){save();return}
- if(t.dataset.f&&/^(H\.[^.]+\.(dia|de)|V\.[^.]+\.par)$/.test(t.dataset.f)){save();render();return}
+ if(a==='lig'){const v=S.V.find(x=>x.id===t.closest('.vc').dataset.v);v.pars=(v.pars||[]).filter(i=>i!==t.dataset.p);if(t.checked)v.pars.push(t.dataset.p);save();render();return}
+ if(t.dataset.f&&/^H\.[^.]+\.(dia|de)$/.test(t.dataset.f)){save();render();return}
  if(a==='sel'){const[,x]=item(t);if(x){x[t.dataset.sf]=t.value;save();if(t.dataset.sf==='f')render()}return}
  if(a==='txt'||t.dataset.f||t.dataset.r)save();
 });
+root.addEventListener('toggle',e=>{const d=e.target;if(d.dataset&&d.dataset.lk){d.open?LK.add(d.dataset.lk):LK.delete(d.dataset.lk)}},true);
 root.addEventListener('focusout',()=>{if(tm){clearTimeout(tm);tm=setTimeout(flush,700)}});
 root.addEventListener('submit',e=>{e.preventDefault();const f=e.target,inp=f.querySelector('input'),v=inp.value.trim();if(!v)return;
  if(f.classList.contains('addv')){S.V.push({id:nid(),name:v,tier:'necesario',def:''})}
@@ -375,7 +381,7 @@ root.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b||b.
  else if(a==='pcap'){panelCap=b.dataset.c;try{sessionStorage.setItem('7h-pcap',panelCap)}catch(e){}render();const n=document.getElementById('now');if(n)n.scrollIntoView({block:'start'})}
  else if(a==='salir'){e.preventDefault();ID&&ID.logout()}
  else if(a==='copy'){const t=document.getElementById('bk');t.value=JSON.stringify(S,null,1);t.select();navigator.clipboard?.writeText(t.value).then(()=>toast('Respaldo copiado'),()=>toast('Seleccionado: cópialo con Ctrl+C'))}
- else if(a==='import'){try{const o=JSON.parse(document.getElementById('bk').value);if(!o||!o.C||!o.L)throw 0;S=o;S.V.forEach(v=>{if(v.tier==='considerar')v.tier='necesario'});render();save();toast('Respaldo importado')}catch(err){toast('Ese texto no es un respaldo válido')}}
+ else if(a==='import'){try{const o=JSON.parse(document.getElementById('bk').value);if(!o||!o.C||!o.L)throw 0;S=o;migraV();render();save();toast('Respaldo importado')}catch(err){toast('Ese texto no es un respaldo válido')}}
 });
 document.getElementById('toast').addEventListener('click',e=>{if(e.target.dataset.a==='undo'&&lastDel){lastDel.arr.splice(lastDel.i,0,lastDel.obj);lastDel=null;e.currentTarget.classList.remove('show');render();save()}});
 const token=()=>{const u=ID&&ID.currentUser();return u?u.jwt():Promise.reject(new Error('sin sesión'))};
@@ -383,7 +389,7 @@ function api(opt){return token().then(t=>{opt=opt||{};opt.headers=Object.assign(
 function gate(msg,salir){root.innerHTML=`<header class="top"><div class="wrap"><div class="brand"><h1>Mi sistema · 7 hábitos</h1></div></div></header><section class="band"><div class="wrap" style="max-width:520px"><h2>Entrar</h2><p class="note">Esta página es privada. Inicia sesión con tu cuenta.</p>${msg?`<p style="color:var(--acc2);font-weight:700">${esc(msg)}</p>`:''}<button class="btn" id="gbtn" style="margin-top:14px">${salir?'Cerrar sesión':'Iniciar sesión'}</button></div></section>`;document.getElementById('gbtn').onclick=()=>salir?ID.logout():ID.open('login')}
 function cargar(){root.innerHTML='<section class="band"><div class="wrap"><p>Cargando…</p></div></section>';
  api().then(([st,j])=>{
-  if(st===200&&j.data){S=j.data;if(!S.H)S.H=[];S.V.forEach(v=>{if(v.tier==='considerar')v.tier='necesario'});REV=j.rev||0;status('Listo · los cambios se guardan solos');render();
+  if(st===200&&j.data){S=j.data;if(!S.H)S.H=[];migraV();REV=j.rev||0;status('Listo · los cambios se guardan solos');render();
    try{const y=+sessionStorage.getItem('7h-scroll');if(y){sessionStorage.removeItem('7h-scroll');requestAnimationFrame(()=>scrollTo(0,y))}}catch(e){}
 }
   else if(st===200)gate('Aún no están cargados tus datos iniciales. Ejecuta el archivo SQL de arranque en Supabase y recarga.')
