@@ -97,6 +97,11 @@ summary{cursor:pointer;min-height:44px;display:flex;align-items:center}
 .seg button{min-height:34px;padding:0 10px;border-radius:99px;border:1px solid var(--line);background:none;font-size:13px;cursor:pointer;color:inherit}
 .seg button.on{background:var(--plum);border-color:var(--plum);color:var(--on)}
 .vc textarea{min-height:88px;font-size:15px}
+.tree,.tree ul{list-style:none;margin:0;padding:0}.tree ul{margin:2px 0 4px 10px;padding-left:16px;border-left:2px solid var(--line)}
+.tree li{padding:5px 0}.tree li.n0{margin:0 0 14px;padding:10px 14px;background:var(--card);border:2px solid var(--plum);border-radius:14px;font-size:18px}
+.tree li.n0>ul li.n1{font-size:16px}.tree li.n1>b{font-weight:800}.tree li.n2{font-size:15px;color:var(--mute)}.tree li.n2>b{font-weight:600;color:inherit}
+.tree.loose{margin-top:6px}.sl{margin:18px 0 4px}.lk{display:grid;gap:4px;font-size:13px;color:var(--mute);font-weight:700}.lk select{min-height:40px;border:1px solid var(--line);border-radius:8px;background:var(--bg);padding:0 8px;font-size:15px;color:var(--ink);width:100%}
+.vc.t-necesario{background:var(--bg)}.vc.t-no{opacity:.65}
 .lnk{background:none;border:0;color:var(--mute);font-size:14px;cursor:pointer;align-self:flex-end;min-height:36px;text-decoration:underline}
 .addv{display:flex;gap:8px;margin-top:18px;max-width:520px}
 .roles{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:12px}
@@ -137,7 +142,17 @@ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 let seq=0;const nid=()=>'i'+Date.now().toString(36)+(seq++).toString(36)+Math.random().toString(36).slice(2,5);
 const T=(t,o={})=>({id:nid(),t,done:false,off:false,...o});
 const HZ=['corto plazo','mediano plazo','largo plazo'];
-const TIERS=[['nucleo','Pilar'],['importante','Importante'],['considerar','Por decidir'],['no','Descartado']];
+const TIERS=[['nucleo','Pilar'],['importante','Importante'],['necesario','Necesario'],['no','Descartado']];
+const padre=v=>{const p=v.par&&S.V.find(x=>x.id===v.par);const need=v.tier==='importante'?'nucleo':v.tier==='necesario'?'importante':null;return p&&need&&p.tier===need?p:null};
+const hijos=(p,t)=>S.V.filter(v=>v.tier===t&&padre(v)===p);
+function arbol(det){
+ const nm=v=>`<b>${esc(v.name)}</b>${det&&v.def?`<small class="note"> — ${esc(v.def).replace(/\n/g,'<br>')}</small>`:''}`;
+ const nec=l=>l.length?`<ul>${l.map(n=>`<li class="n2">${nm(n)}</li>`).join('')}</ul>`:'';
+ const imp=l=>l.length?`<ul>${l.map(i=>`<li class="n1">${nm(i)}${nec(hijos(i,'necesario'))}</li>`).join('')}</ul>`:'';
+ const P=S.V.filter(v=>v.tier==='nucleo'),sinI=S.V.filter(v=>v.tier==='importante'&&!padre(v)),sinN=S.V.filter(v=>v.tier==='necesario'&&!padre(v));
+ return (P.length?`<ul class="tree">${P.map(p=>`<li class="n0">${nm(p)}${imp(hijos(p,'importante'))}</li>`).join('')}</ul>`:'<p class="empty">Aún no hay pilares.</p>')
+ +(sinI.length||sinN.length?`<h4 class="sl">Sin ligar todavía</h4><ul class="tree loose">${sinI.map(i=>`<li class="n1">${nm(i)} <small class="note">(importante sin pilar)</small>${nec(hijos(i,'necesario'))}</li>`).join('')}${sinN.map(n=>`<li class="n2">${nm(n)} <small class="note">(necesario sin importante)</small></li>`).join('')}</ul>`:'');
+}
 
 let S=null,REV=0,blocked=false,needRender=false,panelCap=null;try{panelCap=sessionStorage.getItem('7h-pcap')}catch(e){}
 const API='/.netlify/functions/habitos',ID=window.netlifyIdentity;
@@ -220,8 +235,7 @@ function vSis(){
  const cap=c=>{const g=GUIA[c.id]||[c.title,''];return sec(`${esc(c.n)}. ${esc(g[0])}`,'#'+c.id,fm(c.mi)+prac(c))};
  const byId=id=>S.C.find(c=>c.id===id);
  const val=v=>`<li><b>${esc(v.name)}</b>${v.def?` — ${esc(v.def).replace(/\n/g,'<br>')}`:''}</li>`;
- const nuc=S.V.filter(v=>v.tier==='nucleo'),imp=S.V.filter(v=>v.tier==='importante'),cons=S.V.filter(v=>v.tier==='considerar');
- const metas=(S.L.goals||[]).filter(x=>!x.off);const roles=[...new Set(metas.map(x=>x.tag||'Sin rol'))];
+  const metas=(S.L.goals||[]).filter(x=>!x.off);const roles=[...new Set(metas.map(x=>x.tag||'Sin rol'))];
  const hor=DIAS.map(d=>[d,[...S.H].filter(h=>h.dia===d).sort((a,b)=>(a.de||'').localeCompare(b.de||''))]).filter(x=>x[1].length);
  const rowsH=hor.map(([d,hs])=>`<li><b>${esc(d)}</b><ul>${hs.map(h=>`<li>${esc(h.de||'')}${h.a?' – '+esc(h.a):''} ${esc(h.que||'')}${h.rol?` <small class="note">(${esc(h.rol)})</small>`:''}</li>`).join('')}</ul></li>`).join('');
  const lst=k=>{const a=(S.L[k]||[]).filter(x=>!x.off);return a.length?`<ul class="pr">${a.map(x=>`<li>${x.tag?`<span class="pf">${esc(x.tag)}</span> `:''}${esc(x.t)}${x.h?` <small class="note">· ${esc(x.h)}</small>`:''}</li>`).join('')}</ul>`:'<p class="empty">Aún sin definir.</p>'};
@@ -230,7 +244,7 @@ function vSis(){
  <h2 class="gt">Antes de los hábitos</h2>${['p1','p2','p3','p4'].map(id=>cap(byId(id))).join('')}
  <h2 class="gt">Victoria privada</h2>${cap(byId('h1'))}
  ${sec('2. Mi fin en mente','#h2',fm(byId('h2').mi)+prac(byId('h2')))}
- ${sec('Valores','#valores',`<ul class="pr">${nuc.map(val).join('')}</ul>${imp.length?`<h4>Importantes</h4><ul class="pr">${imp.map(val).join('')}</ul>`:''}${cons.length?`<p class="note"><b>Por decidir:</b> ${cons.map(v=>esc(v.name)).join(', ')}.</p>`:''}`,'Pilares primero.')}
+ ${sec('Valores','#valores',arbol(true),'Pilares, importantes y necesarios, ligados como un árbol.')}
  ${sec('Misión','#mision',fm(S.mision))}${sec('Visión','#mision',fm(S.vision))}
  ${sec('Roles y su meta clave','#mision',S.roles.length?`<ul class="pr">${S.roles.map(r=>`<li><b>${esc(r.name)}</b> — ${esc(r.goal||'sin meta clave todavía')}${r.how?`<br><small class="note">Mis valores en este rol: ${esc(r.how)}</small>`:''}</li>`).join('')}</ul>`:'<p class="empty">Aún sin definir.</p>')}
  ${sec('Metas por rol','#metas',roles.length?roles.map(r=>`<h4>${esc(r)}</h4><ul class="pr">${metas.filter(x=>(x.tag||'Sin rol')===r).map(x=>`<li>${esc(x.t)} <small class="note">· ${esc(x.h||'')}</small></li>`).join('')}</ul>`).join(''):'<p class="empty">Aún sin definir.</p>')}
@@ -264,10 +278,22 @@ function vCap(sel){
  <div class="pn">${pv?`<a href="#${pv.id}">← ${esc(pv.title)}</a>`:'<span></span>'}${nx?`<a href="#${nx.id}">${esc(nx.title)} →</a>`:''}</div></div></section>`;
 }
 function vVal(){
- const card=v=>`<div class="vc t-${v.tier}" data-v="${v.id}"><input class="vn" data-f="V.${v.id}.name" value="${esc(v.name)}" aria-label="Nombre del valor"><div class="seg" role="group" aria-label="Nivel">${TIERS.map(([k,l])=>`<button data-a="tier" data-t="${k}" class="${v.tier===k?'on':''}">${l}</button>`).join('')}</div><textarea data-f="V.${v.id}.def" placeholder="¿Qué significa para mí este valor?" aria-label="Definición">${esc(v.def)}</textarea><button class="lnk" data-a="delv">Eliminar</button></div>`;
- return `<section class="band"><div class="wrap"><h2>Mi escala de valores</h2><p class="note" style="max-width:62ch">Los primeros salen de lo que ya dije; los «por decidir» son valores comunes que quedan de machote para definirlos, subirlos o descartarlos. Todo se puede reescribir.</p>
- ${TIERS.map(([k,l])=>{const vs=S.V.filter(v=>v.tier===k);return vs.length?`<h3>${l} <span class="note">· ${vs.length}</span></h3><div class="vgrid">${vs.map(card).join('')}</div>`:''}).join('')}
- <form class="addv"><input aria-label="Nuevo valor" placeholder="Nuevo valor…"><button class="btn">Agregar</button></form></div></section>`;
+ const P=S.V.filter(v=>v.tier==='nucleo'),I=S.V.filter(v=>v.tier==='importante');
+ const opt=(v,sel)=>`<option value="${v.id}"${sel?' selected':''}>${esc(v.name)}</option>`;
+ const lk=v=>{
+  if(v.tier==='nucleo'){const n=hijos(v,'importante').length;return `<small class="note">${n?n+(n===1?' importante responde':' importantes responden')+' a este pilar':'Ningún importante ligado todavía'}</small>`}
+  const cur=padre(v);
+  if(v.tier==='importante')return `<label class="lk">Responde al pilar<select data-f="V.${v.id}.par" aria-label="Pilar al que responde"><option value="">— sin ligar —</option>${P.map(p=>opt(p,cur===p)).join('')}</select></label>`;
+  if(v.tier==='necesario')return `<label class="lk">Sirve al importante<select data-f="V.${v.id}.par" aria-label="Importante al que sirve"><option value="">— sin ligar —</option>${P.map(p=>{const l=hijos(p,'importante');return l.length?`<optgroup label="${esc(p.name)}">${l.map(i=>opt(i,cur===i)).join('')}</optgroup>`:''}).join('')}${(()=>{const l=I.filter(i=>!padre(i));return l.length?`<optgroup label="Sin pilar">${l.map(i=>opt(i,cur===i)).join('')}</optgroup>`:''})()}</select></label>`;
+  return '';};
+ const card=v=>`<div class="vc t-${v.tier}" data-v="${v.id}"><input class="vn" data-f="V.${v.id}.name" value="${esc(v.name)}" aria-label="Nombre del valor"><div class="seg" role="group" aria-label="Nivel">${TIERS.map(([k,l])=>`<button data-a="tier" data-t="${k}" class="${v.tier===k?'on':''}">${l}</button>`).join('')}</div>${lk(v)}<textarea data-f="V.${v.id}.def" placeholder="¿Qué significa para mí este valor?" aria-label="Definición">${esc(v.def)}</textarea><button class="lnk" data-a="delv">Eliminar</button></div>`;
+ const ord=v=>{const p=padre(v);return p?S.V.indexOf(p):1e9};
+ const grp=(k,l)=>{const vs=S.V.filter(v=>v.tier===k).sort((a,b)=>ord(a)-ord(b));return vs.length?`<h3>${l}${k==='nucleo'?'es':k==='no'?'s':'s'} <span class="note">· ${vs.length}</span></h3><div class="vgrid">${vs.map(card).join('')}</div>`:''};
+ return `<section class="band"><div class="wrap"><h2>Mis valores</h2><p class="note" style="max-width:62ch">Un árbol de tres niveles. Los <b>pilares</b> son lo que no se negocia. Cada <b>importante</b> responde a un pilar. Cada <b>necesario</b> sirve a un importante. Al ligarlos abajo, el árbol se arma solo.</p>
+ <div class="sx"><h3 style="margin-top:0">Mi árbol</h3>${arbol(false)}</div>
+ <h3 style="margin-top:28px">Editar y ligar</h3>
+ ${grp('nucleo','Pilar')}${grp('importante','Importante')}${grp('necesario','Necesario')}${grp('no','Descartado')}
+ <form class="addv"><input aria-label="Nuevo valor" placeholder="Nuevo valor (empieza como necesario)…"><button class="btn">Agregar</button></form></div></section>`;
 }
 function vMis(){
  return `<section class="band"><div class="wrap"><h2>Misión y visión</h2><p class="note">Borradores para corregir, no para jurar. Todo esto se lee completo en <a href="#sistema">Mi sistema</a>.</p><h3>Principio rector</h3><textarea class="big" data-f="principio" aria-label="Principio rector">${esc(S.principio)}</textarea>
@@ -324,13 +350,13 @@ root.addEventListener('input',e=>{const t=e.target;
 root.addEventListener('change',e=>{const t=e.target,a=t.dataset.a;
  if(a==='tog'){const[,x]=item(t),k=t.closest('.it').dataset.k;if(x){if(rec(x,k)){x.last=t.checked?hoy():null}else x.done=t.checked;save();render()}return}
  if(a==='ans'){save();return}
- if(t.dataset.f&&/^H\.[^.]+\.(dia|de)$/.test(t.dataset.f)){save();render();return}
+ if(t.dataset.f&&/^(H\.[^.]+\.(dia|de)|V\.[^.]+\.par)$/.test(t.dataset.f)){save();render();return}
  if(a==='sel'){const[,x]=item(t);if(x){x[t.dataset.sf]=t.value;save();if(t.dataset.sf==='f')render()}return}
  if(a==='txt'||t.dataset.f||t.dataset.r)save();
 });
 root.addEventListener('focusout',()=>{if(tm){clearTimeout(tm);tm=setTimeout(flush,700)}});
 root.addEventListener('submit',e=>{e.preventDefault();const f=e.target,inp=f.querySelector('input'),v=inp.value.trim();if(!v)return;
- if(f.classList.contains('addv')){S.V.push({id:nid(),name:v,tier:'considerar',def:''})}
+ if(f.classList.contains('addv')){S.V.push({id:nid(),name:v,tier:'necesario',def:''})}
  else{const k=f.dataset.k,o={};if(k==='goals'){o.tag=S.roles[0]?.name||'';o.h=HZ[0]}if(k==='exps')o.tag='gratis / ya';if(CAPS.test(k))o.f='Cada semana';S.L[k].push(T(v,o))}
  inp.value='';render();save();const n=root.querySelector(f.classList.contains('addv')?'.addv input':`form.add[data-k="${f.dataset.k}"] input`);if(n)n.focus();
 });
@@ -349,7 +375,7 @@ root.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b||b.
  else if(a==='pcap'){panelCap=b.dataset.c;try{sessionStorage.setItem('7h-pcap',panelCap)}catch(e){}render();const n=document.getElementById('now');if(n)n.scrollIntoView({block:'start'})}
  else if(a==='salir'){e.preventDefault();ID&&ID.logout()}
  else if(a==='copy'){const t=document.getElementById('bk');t.value=JSON.stringify(S,null,1);t.select();navigator.clipboard?.writeText(t.value).then(()=>toast('Respaldo copiado'),()=>toast('Seleccionado: cópialo con Ctrl+C'))}
- else if(a==='import'){try{const o=JSON.parse(document.getElementById('bk').value);if(!o||!o.C||!o.L)throw 0;S=o;render();save();toast('Respaldo importado')}catch(err){toast('Ese texto no es un respaldo válido')}}
+ else if(a==='import'){try{const o=JSON.parse(document.getElementById('bk').value);if(!o||!o.C||!o.L)throw 0;S=o;S.V.forEach(v=>{if(v.tier==='considerar')v.tier='necesario'});render();save();toast('Respaldo importado')}catch(err){toast('Ese texto no es un respaldo válido')}}
 });
 document.getElementById('toast').addEventListener('click',e=>{if(e.target.dataset.a==='undo'&&lastDel){lastDel.arr.splice(lastDel.i,0,lastDel.obj);lastDel=null;e.currentTarget.classList.remove('show');render();save()}});
 const token=()=>{const u=ID&&ID.currentUser();return u?u.jwt():Promise.reject(new Error('sin sesión'))};
@@ -357,7 +383,7 @@ function api(opt){return token().then(t=>{opt=opt||{};opt.headers=Object.assign(
 function gate(msg,salir){root.innerHTML=`<header class="top"><div class="wrap"><div class="brand"><h1>Mi sistema · 7 hábitos</h1></div></div></header><section class="band"><div class="wrap" style="max-width:520px"><h2>Entrar</h2><p class="note">Esta página es privada. Inicia sesión con tu cuenta.</p>${msg?`<p style="color:var(--acc2);font-weight:700">${esc(msg)}</p>`:''}<button class="btn" id="gbtn" style="margin-top:14px">${salir?'Cerrar sesión':'Iniciar sesión'}</button></div></section>`;document.getElementById('gbtn').onclick=()=>salir?ID.logout():ID.open('login')}
 function cargar(){root.innerHTML='<section class="band"><div class="wrap"><p>Cargando…</p></div></section>';
  api().then(([st,j])=>{
-  if(st===200&&j.data){S=j.data;if(!S.H)S.H=[];REV=j.rev||0;status('Listo · los cambios se guardan solos');render();
+  if(st===200&&j.data){S=j.data;if(!S.H)S.H=[];S.V.forEach(v=>{if(v.tier==='considerar')v.tier='necesario'});REV=j.rev||0;status('Listo · los cambios se guardan solos');render();
    try{const y=+sessionStorage.getItem('7h-scroll');if(y){sessionStorage.removeItem('7h-scroll');requestAnimationFrame(()=>scrollTo(0,y))}}catch(e){}
 }
   else if(st===200)gate('Aún no están cargados tus datos iniciales. Ejecuta el archivo SQL de arranque en Supabase y recarga.')
