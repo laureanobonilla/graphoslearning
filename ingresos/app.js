@@ -124,17 +124,17 @@
     var p = [], L = function (a) { return a.map(function (x) { return Array.isArray(x) ? x[0] : x; }); };
     function add(o) { p.push(o); }
     add({ id: 'sit', sec: 'Tu punto de partida', tipo: 'multi', q: '¿Cuáles describen tu situación hoy?', sub: 'Elige todas las que apliquen (hasta 3). Por ejemplo, un empleo y un negocio propio a la vez.', ops: function () { return L(SIT); }, max: 3 });
-    add({ id: 'edad', sec: 'Tu punto de partida', tipo: 'uno', q: '¿En qué rango de edad estás?', ops: function () { return EDAD; }, sub: 'Sirve para ajustar las opciones a tu etapa; no cambia tu puntaje.' });
-    add({ id: 'zona', sec: 'Tu punto de partida', tipo: 'uno', q: '¿Dónde vives?', ops: function () { return ZONA; } });
-    add({ id: 'moneda', sec: 'Tu dinero hoy', tipo: 'moneda', q: '¿En qué moneda piensas tus ingresos?' });
-    add({ id: 'ingreso', sec: 'Tu dinero hoy', tipo: 'uno', q: '¿Cuánto ingresa al mes por tu trabajo hoy, después de impuestos?', sub: 'Un aproximado sirve. Si no tienes ingresos propios, elige esa opción.', ops: function () { return mon(S.moneda).rangos.map(function (x) { return x[1]; }); } });
+    add({ id: 'moneda', sec: 'Tu punto de partida', tipo: 'moneda', q: '¿En qué moneda piensas tus ingresos?' });
+    add({ id: 'meta', sec: 'Tu meta', tipo: 'uno', q: '¿Cuánto necesitas ganar al mes para vivir con tranquilidad?', sub: 'Piensa en lo que de verdad necesitas para cubrir tu vida sin apuros, no en el máximo que soñarías. Con eso armamos un plan creíble.', ops: function () { return mon(S.moneda).metas.map(function (x) { return x[1]; }); } });
+    add({ id: 'sueno', sec: 'Tu meta', tipo: 'uno', q: '¿Y cuánto te gustaría ganar al mes si todo saliera bien?', sub: 'Piensa en darte tus gustos y algunos lujos: viajes, salidas, un carro mejor. Elige un monto mayor al anterior; si ya elegiste el más alto, deja el mismo.', ops: function () { return mon(S.moneda).metas.map(function (x) { return x[1]; }); } });
+    add({ id: 'plazo', sec: 'Tu meta', tipo: 'uno', q: '¿Cuánto tiempo puedes esperar para ver tus primeros ingresos nuevos?', sub: 'Es lo que tu situación permite, no lo que desearías. Con esto elegimos entre rutas rápidas y rutas que tardan más pero rinden más.', ops: function () { return PLAZO; } });
+    add({ id: 'objetivo', sec: 'Tu meta', tipo: 'multi', q: '¿Qué quieres lograr?', sub: 'Elige todo lo que te interese.', ops: function () { return OBJ; }, max: 7 });
+    add({ id: 'edad', sec: 'Tu dinero hoy', tipo: 'uno', q: '¿En qué rango de edad estás?', ops: function () { return EDAD; }, sub: 'Sirve para ajustar las opciones a tu etapa; no cambia tu puntaje.' });
+    add({ id: 'zona', sec: 'Tu dinero hoy', tipo: 'uno', q: '¿Dónde vives?', ops: function () { return ZONA; } });
     add({ id: 'fuentes', sec: 'Tu dinero hoy', tipo: 'multi', q: '¿De dónde viene el dinero que entra hoy?', ops: function () { return FUENTES; }, ninguna: 'Por ahora no entra dinero propio', max: 7 });
     add({ id: 'holgura', sec: 'Tu dinero hoy', tipo: 'uno', q: 'Después de pagar lo básico del mes, ¿cómo quedas?', ops: function () { return L(HOLG); } });
     add({ id: 'ahorros', sec: 'Tu dinero hoy', tipo: 'uno', q: '¿Cuánto tienes ahorrado?', ops: function () { return AHORROS; } });
-    add({ id: 'meta', sec: 'Tu meta', tipo: 'uno', q: '¿Cuánto necesitas ganar al mes para vivir con tranquilidad?', sub: 'Piensa en lo que de verdad necesitas para cubrir tu vida sin apuros, no en el máximo que soñarías. Con eso armamos un plan creíble.', ops: function () { return mon(S.moneda).metas.map(function (x) { return x[1]; }); } });
-    add({ id: 'sueno', sec: 'Tu meta', tipo: 'uno', q: '¿Y cuánto ganarías para darte además tus gustos y algunos lujos?', sub: 'Viajes, salidas, un carro mejor, darle gustos a tu familia… Elige un monto mayor al anterior; si ya elegiste el más alto, deja el mismo.', ops: function () { return mon(S.moneda).metas.map(function (x) { return x[1]; }); } });
-    add({ id: 'plazo', sec: 'Tu meta', tipo: 'uno', q: '¿Cuánto tiempo puedes esperar para ver tus primeros ingresos nuevos?', sub: 'Es lo que tu situación permite, no lo que desearías. Con esto elegimos entre rutas rápidas y rutas que tardan más pero rinden más.', ops: function () { return PLAZO; } });
-    add({ id: 'objetivo', sec: 'Tu meta', tipo: 'multi', q: '¿Qué quieres lograr?', sub: 'Elige todo lo que te interese.', ops: function () { return OBJ; }, max: 7 });
+    add({ id: 'ingreso', sec: 'Tu dinero hoy', tipo: 'uno', q: '¿Cuánto ingresa al mes por tu trabajo hoy, después de impuestos?', sub: 'Un aproximado sirve. Es opcional: si prefieres no decirlo, lo estimamos a partir de tu meta.', ops: function () { return mon(S.moneda).rangos.map(function (x) { return x[1]; }).concat(['Prefiero no decirlo']); } });
     add({ id: 'horas', sec: 'Tu tiempo', tipo: 'uno', q: '¿Cuántas horas a la semana podrías dedicar a ganar más dinero?', sub: 'Además de lo que ya haces.', ops: function () { return L(HORAS); } });
     add({ id: 'horario', sec: 'Tu tiempo', tipo: 'multi', q: '¿En qué horarios podrías hacerlo?', ops: function () { return HORARIO; }, max: 5 });
     add({ id: 'resp', sec: 'Tu tiempo', tipo: 'multi', q: '¿Qué responsabilidades te quitan tiempo o energía?', ops: function () { return RESP; }, ninguna: 'No tengo responsabilidades que me quiten tiempo', max: 6 });
@@ -203,7 +203,8 @@
     return s * hh * ho * ri * (0.92 + 0.025 * Math.min(6, rec));
   }
   function tasa(q, esc) { var g = (0.004 + 0.019 * q) * factores() + 0.004 * esc; return Math.max(0.002, Math.min(0.045, g)); }
-  function ingresoHoy() { var i = val('ingreso'); return i != null && i >= 0 ? mon(S.moneda).rangos[i][0] : 0; }
+  function ingresoSaltado() { var i = val('ingreso'); return i != null && i >= mon(S.moneda).rangos.length; }
+  function ingresoHoy() { var i = val('ingreso'); if (ingresoSaltado()) return Math.round(metaVal() * 0.55); return i != null && i >= 0 ? mon(S.moneda).rangos[i][0] : 0; }
   function suenoVal() { var i = val('sueno'); return i != null && i >= 0 ? mon(S.moneda).metas[i][0] : 0; }
   function metaVal() { var i = val('meta'); return i != null && i >= 0 ? mon(S.moneda).metas[i][0] : 0; }
   function ruta(g, meses, I0) {
@@ -225,7 +226,7 @@
     var serie = []; for (var m = 0; m <= 60; m++) serie.push({ m: m, base: seguirIgual(m, I0), c: esc(0.55, m), p: esc(1, m), a: esc(1.5, m) });
     var extra12 = 0; for (var k = 1; k <= 12; k++) extra12 += ruta(g, k, I0) - seguirIgual(k, I0);
     var meta = metaVal(), mesesMeta = null; if (meta > I0) { for (var mm = 1; mm <= 60; mm++) if (ruta(g, mm, I0) >= meta) { mesesMeta = mm; break; } }
-    return { p: p, q: q, g: g, filas: filas, orden: orden, peor: orden[0], con36: con36, sin36: sin36, mejora36: con36 - sin36, serie: serie, extra12: extra12, I0: I0, meta: meta, sueno: suenoVal(), mesesMeta: mesesMeta };
+    return { p: p, q: q, g: g, filas: filas, orden: orden, peor: orden[0], con36: con36, sin36: sin36, mejora36: con36 - sin36, serie: serie, extra12: extra12, I0: I0, estimado: ingresoSaltado() && I0 > 0, meta: meta, sueno: suenoVal(), mesesMeta: mesesMeta };
   }
 
   // ---------- Perfil que se envía a la IA (todo en texto legible) ----------
@@ -259,7 +260,7 @@
     var ruta = 'M50 470 C130 462 165 400 235 392 S345 382 382 308 S440 200 502 152', mv = window.matchMedia('(min-width:900px)').matches;
     $app.innerHTML = '<section class="land-hero"><div class="land-copy"><h1>¿Hasta dónde puede llegar tu ingreso?</h1>' +
       '<p>Contesta unas preguntas y mira tu ruta a 6 meses, 1 año y 5 años, en tu moneda. Después, si quieres, recibes un plan hecho con lo que tú sabes hacer.</p>' +
-      '<p class="quick-t">Empieza con un toque: ¿cuál te describe hoy?</p><div class="quick">' + [[0,'Tengo un empleo'],[2,'Trabajo por mi cuenta'],[3,'Tengo un negocio'],[5,'Busco empleo'],[7,'Estudio']].map(function (q) { return '<button data-a="q1" data-j="' + q[0] + '">' + q[1] + '</button>'; }).join('') + '</div>' +
+      '<p class="quick-t">Haz el test. Empieza con un toque: ¿cuál te describe hoy?</p><div class="quick">' + [[0,'Tengo un empleo'],[2,'Trabajo por mi cuenta'],[3,'Tengo un negocio'],[5,'Busco empleo'],[7,'Estudio']].map(function (q) { return '<button data-a="q1" data-j="' + q[0] + '">' + q[1] + '</button>'; }).join('') + '</div>' +
       '<span class="fine">Unos 8 minutos en total, puedes parar cuando quieras · sin crear cuenta</span></div>' +
       '<div class="land-art"><svg viewBox="0 0 560 520" preserveAspectRatio="' + (mv ? 'xMidYMax meet' : 'xMidYMax slice') + '" role="img" aria-label="Un sendero que sube hacia la cumbre con campamentos a 6 meses, 1 año, 3 años y 5 años">' +
       '<defs><radialGradient id="sol"><stop offset="0" stop-color="#ffe3b0"/><stop offset=".45" stop-color="#f6a23a" stop-opacity=".9"/><stop offset="1" stop-color="#f6a23a" stop-opacity="0"/></radialGradient></defs>' +
@@ -273,7 +274,7 @@
       '<section class="land-more"><div><span><h2>Tu proyección, en tu moneda</h2><p>Cifras a 6 meses, 1, 3 y 5 años, ajustadas a tu país y a tu situación, con un escenario prudente, uno probable y uno ambicioso.</p></span>' +
       '<span><h2>Rutas hechas con lo que sabes hacer</h2><p>Sea que trabajes, estudies, emprendas, cuides a tu familia o busques empleo: el plan parte de tus habilidades reales, no de una lista genérica.</p></span>' +
       '<span><h2>Sin respuestas buenas ni malas</h2><p>Ocho tramos cortos. Puedes salir y volver: tu avance se guarda en este dispositivo.</p></span>' +
-      '<button class="cta" data-a="empezar" style="margin-top:6px">Ver mi ruta</button></div></section>';
+      '<button class="cta" data-a="empezar" style="margin-top:6px">Hacer el test</button></div></section>';
     var path = document.getElementById('trk'), g = document.getElementById('camps');
     if (path && path.getTotalLength) {
       var Ltot = path.getTotalLength(), pts = [[0.3, '6 meses'], [0.52, '1 año'], [0.76, '3 años']];
@@ -347,7 +348,7 @@
   var CFG = { clientId: '' };
   var CLAVE = (function () { try { var m = location.search.match(/[?&]clave=([\w-]{6,80})/); if (m) localStorage.setItem('ingresos_clave', m[1]); return localStorage.getItem('ingresos_clave') || ''; } catch (e) { return ''; } })();
   function post(body) { return fetch(API, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) }).then(function (r) { return r.json().then(function (j) { j.__s = r.status; return j; }); }); }
-  function minUSD() { var i = val('ingreso'); if (i == null || i < 0) return 0; var c = mon(S.moneda).rangos[i]; return (c[2] || 0) / TABLA[S.moneda][1]; }
+  function minUSD() { var i = val('ingreso'); if (i == null || i < 0 || ingresoSaltado()) return 0; var c = mon(S.moneda).rangos[i]; return (c[2] || 0) / TABLA[S.moneda][1]; }
   function finalizar() {
     if (S.paid && S.ia) return informe();
     if (S.paid && S.sid) return generar();
@@ -454,7 +455,7 @@
     document.body.classList.remove('land');
     var M = modelo(), P = !!(S.paid && S.ia), I = P ? S.ia : null, pts = Math.round(M.q * 100), niv = pts < 35 ? 'Punto de partida' : pts < 55 ? 'En construcción' : pts < 75 ? 'En marcha' : 'Listo para escalar';
     var f6 = M.filas[0], f12 = M.filas[1], I0 = M.I0;
-    var titulo = I0 > 0 ? 'Con tus hábitos de hoy, podrías pasar de <b>' + dinero(I0) + '</b> a unos <b>' + dinero(f12.p) + '</b> al mes en 12 meses.' : 'Con tus hábitos de hoy, podrías llegar a unos <b>' + dinero(f12.p) + '</b> al mes en 12 meses.';
+    var titulo = I0 > 0 ? 'Con tus hábitos de hoy, tu ingreso podría pasar de ' + (M.estimado ? 'unos ' : '') + '<b>' + dinero(I0) + '</b>' + (M.estimado ? ' (estimado)' : '') + ' a unos <b>' + dinero(f12.p) + '</b> al mes en 12 meses.' : 'Con tus hábitos de hoy, podrías llegar a unos <b>' + dinero(f12.p) + '</b> al mes en 12 meses.';
     function metaDato(v, nom) {
       if (!v) return '';
       if (I0 >= v) return '<p class="dato">' + nom + ' (<b>' + dinero(v) + '</b> al mes): ya lo alcanzas hoy.</p>';
@@ -475,7 +476,7 @@
       '<section class="blq">' + '<h2>Tu proyección a 5 años</h2><p class="lead">Tres escenarios sobre tu ritmo de crecimiento: <b>prudente</b> si aplicas poco, <b>probable</b> si mantienes los cambios y <b>ambicioso</b> si te los tomas muy en serio. La línea punteada es lo que pasaría si todo sigue igual.</p>' +
       '<div class="tabla"><table><thead><tr><th>Plazo</th><th>Si sigues igual</th><th>Prudente</th><th class="pr">Probable</th><th>Ambicioso</th></tr></thead><tbody>' + M.filas.map(function (f) { var l = f.m < 12 ? f.m + ' meses' : (f.m / 12) + (f.m === 12 ? ' año' : ' años'); return '<tr><th>' + l + '</th><td>' + dinero(f.base) + '</td><td>' + dinero(f.c) + '</td><td class="pr">' + dinero(f.p) + '</td><td>' + dinero(f.a) + '</td></tr>'; }).join('') + '</tbody></table></div>' +
       grafico(M) + '<p class="nota">Ingreso mensual estimado. La franja es el rango entre prudente y ambicioso. Es un modelo sencillo, no una promesa.</p>' +
-      (I0 > 0 ? '' : '<p class="dato">Como hoy no tienes ingresos propios, la proyección arranca con un primer ingreso modesto alrededor del tercer mes.</p>') + '</section>' + (P ? '' : muro()) +
+      (M.estimado ? '<p class="dato">No indicaste tu ingreso actual, así que la proyección parte de una estimación calculada a partir de tu meta. Si lo agregas, las cifras se afinan.</p>' : '') + (I0 > 0 ? '' : '<p class="dato">Como hoy no tienes ingresos propios, la proyección arranca con un primer ingreso modesto alrededor del tercer mes.</p>') + '</section>' + (P ? '' : muro()) +
 
       (P ? '<section class="blq pago">' + cinta('Parte de pago · tu mapa de hábitos') + '<h2>Tu mapa de hábitos</h2><p class="lead">Cada barra es un hábito que mueve tus ingresos. Los más cortos son donde más ganas por mejorar.</p><div class="mapa">' +
       M.orden.map(function (k) { var v = Math.round(M.p[k] * 100), n = nivel(M.p[k]); return '<div class="fila ' + n + '"><span class="nm">' + DIM[k].n + '</span><span class="bar"><i style="width:' + Math.max(4, v) + '%"></i></span><span class="tg">' + (n === 'alto' ? 'Fortaleza' : n === 'medio' ? 'En desarrollo' : 'Freno') + '</span></div>'; }).join('') + '</div>' +
