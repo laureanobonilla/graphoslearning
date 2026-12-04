@@ -236,7 +236,7 @@ const API='/.netlify/functions/habitos',ID=window.netlifyIdentity;
 let tm=null,stTxt='Cargando…',lastDel=null,toastT=null;
 const status=t=>{stTxt=t;const e=document.getElementById('st');if(e)e.textContent=t};
 const VIEWS=[['valores','Valores'],['ideario','Ideario'],['panel','Mi semana'],['mision','Misión y visión'],['metas','Metas'],['sistema','Mi sistema'],['capitulos','Capítulos'],['horarios','Horarios'],['revision','Revisión semanal']];
-const DIAS=['Todos los días','Lunes a viernes','Lunes','Martes','Miércoles','Jueves','Viernes','Sábado','Domingo'];
+const DIAS=['Todos los días','Lunes a viernes','Lunes','Martes','Miércoles','Jueves','Viernes','Sábado','Domingo','Fin de semana'];
 const GUIA={
  p1:['Mis paradigmas vigentes','Los mapas con que hoy decido y cuáles quiero revisar.'],
  p2:['Ser y parecer','Qué quiero que sea cierto de mí y qué presento hacia afuera.'],
@@ -290,7 +290,7 @@ h2:`<p class="note" style="margin-top:14px">Este hábito se trabaja en <a href="
 
 const LV=['Lunes','Martes','Miércoles','Jueves','Viernes','Sábado','Domingo'];
 function semana(){
- const en=(h,i)=>h.dia===LV[i]||h.dia==='Todos los días'||(h.dia==='Lunes a viernes'&&i<5);
+ const en=(h,i)=>h.dia===LV[i]||h.dia==='Todos los días'||(h.dia==='Lunes a viernes'&&i<5)||(h.dia==='Fin de semana'&&i>4);
  if(!S.H.length)return '<p class="empty">Aún no hay bloques. Se arman en <a href="#horarios">Horarios</a> y aquí se ve la semana completa.</p>';
  return `<div class="wk">${LV.map((d,i)=>`<div class="wd"><h4>${d}</h4>${S.H.filter(h=>en(h,i)).sort((a,b)=>(a.de||'').localeCompare(b.de||'')).map(h=>`<div class="wb"><b>${esc(h.de||'')}${h.a?'–'+esc(h.a):''}</b> ${esc(h.que||'')}${h.rol?`<small>${esc(h.rol)}</small>`:''}</div>`).join('')||'<p class="empty">Libre</p>'}</div>`).join('')}</div>`;
 }
@@ -334,10 +334,10 @@ function vSis(){
  ${sec('Preguntas que quiero responder','#metas',fm(S.preguntas))}
  </div></section>`;
 }
-const TB=[['foco','Foco fuerte','Concentración total: no hago nada más durante los 25 minutos.'],['ligero','Ligero','Trabajo más suave, como conversar una idea en voz alta.'],['casa','Casa','Cocinar, ordenar: manos y cabeza descansada.'],['crea','Creación','Canciones y entregas a clientes.'],['estudio','Lectura y estudio','Leer o estudiar un tema.'],['lab','Laboratorio','Experimentar con sonidos. No es un pomodoro: es probar con calma.']];
+const TB=[['foco','Foco fuerte','Concentración total: no hago nada más durante los 25 minutos.'],['ligero','Ligero','Trabajo más suave, como conversar una idea en voz alta.'],['casa','Casa','Cocinar, ordenar: manos y cabeza descansada.'],['crea','Creación','Canciones y entregas a clientes.'],['estudio','Lectura y estudio','Leer o estudiar un tema.'],['lab','Laboratorio','Experimentar con sonidos. No es un pomodoro: es probar con calma.'],['pareja','Pareja y familia','Tiempo de atención completa, sin pantallas ni otras ideas en la cabeza.'],['proy','Proyecto','Boda, ventas, mejoras a mis aplicaciones.'],['ocio','Libre y arte','Una película de arte, un tema libre: lo que me nutre y me da derecho a distraerme.']];
 const nBloq=b=>Math.max(0,+b.cant||0);
 function bloques(){
- const sem=S.B.filter(b=>b.dia==='Lunes a viernes'||b.dia==='Todos los días'),por=k=>sem.filter(b=>b.tipo===k).reduce((a,b)=>a+nBloq(b),0),tot=sem.reduce((a,b)=>a+nBloq(b),0);
+ const fin=S.B.filter(b=>b.dia==='Fin de semana'||b.dia==='Sábado'||b.dia==='Domingo'||b.dia==='Todos los días'),tf=fin.reduce((a,b)=>a+nBloq(b),0),sem=S.B.filter(b=>b.dia==='Lunes a viernes'||b.dia==='Todos los días'),por=k=>sem.filter(b=>b.tipo===k).reduce((a,b)=>a+nBloq(b),0),tot=sem.reduce((a,b)=>a+nBloq(b),0);
  const foco=por('foco'),opt=(arr,v)=>arr.map(x=>`<option ${x===v?'selected':''}>${esc(x)}</option>`).join(''),rn=S.roles.map(r=>r.name);
  const vals=S.V.filter(v=>v.tier!=='no');
  const card=b=>{const cur=vals.filter(v=>(b.vals||[]).includes(v.id)),key='b'+b.id;
@@ -349,7 +349,7 @@ function bloques(){
   <details class="lk" data-lk="${key}"${LK.has(key)?' open':''}><summary>Sirve a: <b>${cur.length?esc(cur.map(v=>v.name).join(', ')):'ningún valor todavía'}</b></summary>${gr||'<p class="note">Aún no hay valores.</p>'}</details>
   <div class="bm"><label>Meta (bloques)<input type="number" min="0" inputmode="numeric" data-f="B.${b.id}.meta" value="${esc(b.meta||'')}" placeholder="opcional" aria-label="Meta total de bloques"></label>${mt?`<span class="pg"><button class="ib" data-a="bh" data-d="-1" aria-label="Quitar uno">−</button><b>${+b.hechos||0} de ${mt}</b><button class="ib" data-a="bh" data-d="1" aria-label="Sumar uno">+</button></span>`:''}<button class="lnk" data-a="delb">Eliminar</button></div></div>`};
  return `<h3 style="margin-top:32px">Mis bloques de 25 minutos</h3><p class="note" style="max-width:62ch">Lo que hago en cada día, por tipo. No todos pesan igual: solo los de <b>foco fuerte</b> cuentan contra mi límite de concentración (10 al día).</p>
- <div class="bsum"><div><b>${foco}</b><span>de foco fuerte</span></div><div><b>${tot-foco}</b><span>de otros tipos</span></div><div><b>${tot}</b><span>en total, lunes a viernes</span></div></div>${foco>10?'<p class="toca">Tienes más de 10 bloques de foco fuerte al día: pasa tu límite.</p>':''}
+ <div class="bsum"><div><b>${foco}</b><span>de foco fuerte</span></div><div><b>${tot-foco}</b><span>de otros tipos</span></div><div><b>${tot}</b><span>en total, lunes a viernes</span></div></div>${tf?`<p class="note">Sábado y domingo: <b>${tf}</b> bloques en total (unas ${(tf*25/60).toFixed(1).replace('.0','')} horas), repartidos entre los dos días como me convenga.</p>`:''}${foco>10?'<p class="toca">Tienes más de 10 bloques de foco fuerte al día: pasa tu límite.</p>':''}
  ${S.B.map(card).join('')||'<p class="empty">Aún no hay bloques. Agrega el primero.</p>'}
  <button class="btn" data-a="addb" style="margin-top:12px">Agregar bloque de 25 minutos</button>`;
 }
