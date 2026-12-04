@@ -141,6 +141,7 @@ summary{cursor:pointer;min-height:44px;display:flex;align-items:center}
 .wk{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-top:14px}.wd{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px}.wd h4{margin:0 0 6px}.wb{padding:6px 0;border-top:1px solid var(--line);font-size:14px}.wb small{display:block;color:var(--mute)}.wd .empty{margin:0;font-size:13px}
 .gt{font-size:clamp(20px,2.6vw,26px);margin:30px 0 4px;color:var(--plum)}.fm{white-space:normal;font-size:16.5px;max-width:74ch}.sx h4{margin:14px 0 4px;font-size:15px;color:var(--mute)}
 .pr{margin:6px 0 0;padding-left:20px}.pr li{margin:5px 0}.pr .pf{display:inline-block;font-size:12px;font-weight:700;background:var(--line);color:var(--ink);padding:1px 8px;border-radius:99px;margin-right:4px}.pr .est{color:var(--ok)}.pr .est.toca{color:var(--acc2);font-weight:600}.hr2 ul{margin:2px 0 6px}
+.bk{background:var(--card);border:1px solid var(--line);border-left:4px solid var(--mute);border-radius:12px;padding:12px 14px;margin:10px 0;display:grid;gap:8px}.bk.t-foco{border-left-color:var(--plum)}.bk.t-lab{border-left-style:dashed}.bt{display:flex;gap:10px;align-items:flex-end;min-width:0}.bk .bn{flex:1;min-width:0;height:44px;border:1px solid var(--line);border-radius:8px;background:var(--bg);padding:0 10px;font:inherit;font-weight:700;font-size:16px}.bk .bcn{display:grid;gap:2px;font-size:12px;color:var(--mute)}.bk .bcn input{width:72px;height:44px;border:1px solid var(--line);border-radius:8px;background:var(--bg);padding:0 8px;font-size:16px}.bm input{width:110px;height:44px;border:1px solid var(--line);border-radius:8px;background:var(--bg);padding:0 8px;font-size:16px}.bs{display:flex;flex-wrap:wrap;gap:8px}.bs select{height:44px;border:1px solid var(--line);border-radius:8px;background:var(--bg);padding:0 8px;font-size:15px;min-width:0;max-width:100%}.bk .q{width:100%;height:44px;border:1px solid var(--line);border-radius:8px;background:var(--bg);padding:0 10px;font:inherit}.bm{display:flex;flex-wrap:wrap;gap:12px;align-items:flex-end;justify-content:space-between}.bm label{display:grid;gap:2px;font-size:12px;color:var(--mute)}.pg{display:flex;align-items:center;gap:8px;font-size:15px}.bsum{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:10px 0}.bsum div{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px}.bsum b{display:block;font-size:26px}.bsum span{font-size:13px;color:var(--mute)}@media(max-width:480px){.bsum b{font-size:22px}}
 .hr{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}.hr input[type=time],.hr select{height:44px;border:1px solid var(--line);border-radius:8px;background:var(--card);padding:0 8px;font-size:15px}.hr .q{flex:1 1 220px;height:44px;border:1px solid var(--line);border-radius:8px;background:var(--card);padding:0 10px}
 @media print{.tabs,.top .st,.btn,.lnk,.foot,#toast{display:none!important}.top{background:none;color:#000}body{background:#fff}.sx{break-inside:avoid;border-color:#bbb}}
 .now{background:var(--card);border:2px solid var(--plum);border-radius:20px;padding:clamp(16px,3vw,28px);box-shadow:0 10px 30px #4a1a4418}
@@ -333,12 +334,31 @@ function vSis(){
  ${sec('Preguntas que quiero responder','#metas',fm(S.preguntas))}
  </div></section>`;
 }
+const TB=[['foco','Foco fuerte','Concentración total: no hago nada más durante los 25 minutos.'],['ligero','Ligero','Trabajo más suave, como conversar una idea en voz alta.'],['casa','Casa','Cocinar, ordenar: manos y cabeza descansada.'],['crea','Creación','Canciones y entregas a clientes.'],['estudio','Lectura y estudio','Leer o estudiar un tema.'],['lab','Laboratorio','Experimentar con sonidos. No es un pomodoro: es probar con calma.']];
+const nBloq=b=>Math.max(0,+b.cant||0);
+function bloques(){
+ const sem=S.B.filter(b=>b.dia==='Lunes a viernes'||b.dia==='Todos los días'),por=k=>sem.filter(b=>b.tipo===k).reduce((a,b)=>a+nBloq(b),0),tot=sem.reduce((a,b)=>a+nBloq(b),0);
+ const foco=por('foco'),opt=(arr,v)=>arr.map(x=>`<option ${x===v?'selected':''}>${esc(x)}</option>`).join(''),rn=S.roles.map(r=>r.name);
+ const vals=S.V.filter(v=>v.tier!=='no');
+ const card=b=>{const cur=vals.filter(v=>(b.vals||[]).includes(v.id)),key='b'+b.id;
+  const gr=NIV.map(([k,,p])=>{const L=vals.filter(v=>v.tier===k);return L.length?`<h5>${p}</h5>${L.map(v=>`<label class="opt"><input type="checkbox" data-a="blig" data-p="${v.id}"${(b.vals||[]).includes(v.id)?' checked':''}> <span>${esc(v.name)}</span></label>`).join('')}`:''}).join('');
+  const mt=+b.meta||0;
+  return `<div class="bk t-${b.tipo}" data-b="${b.id}"><div class="bt"><input class="bn" data-f="B.${b.id}.name" value="${esc(b.name)}" placeholder="Nombre del bloque" aria-label="Nombre del bloque"><label class="bcn">Cuántos<input type="number" min="0" max="20" inputmode="numeric" data-f="B.${b.id}.cant" value="${esc(b.cant??'')}" aria-label="Cantidad de bloques de 25 minutos"></label></div>
+  <div class="bs"><select data-f="B.${b.id}.tipo" aria-label="Tipo">${TB.map(([k,l])=>`<option value="${k}"${b.tipo===k?' selected':''}>${l}</option>`).join('')}</select><select data-f="B.${b.id}.dia" aria-label="Cuándo">${opt(DIAS,b.dia)}</select><select data-f="B.${b.id}.rol" aria-label="Rol"><option value="">Sin rol</option>${opt(rn,b.rol)}</select></div>
+  <input class="q" data-f="B.${b.id}.nota" value="${esc(b.nota||'')}" placeholder="¿Cuándo y cómo? (ej.: después del último bloque de trabajo)" aria-label="Nota">
+  <details class="lk" data-lk="${key}"${LK.has(key)?' open':''}><summary>Sirve a: <b>${cur.length?esc(cur.map(v=>v.name).join(', ')):'ningún valor todavía'}</b></summary>${gr||'<p class="note">Aún no hay valores.</p>'}</details>
+  <div class="bm"><label>Meta (bloques)<input type="number" min="0" inputmode="numeric" data-f="B.${b.id}.meta" value="${esc(b.meta||'')}" placeholder="opcional" aria-label="Meta total de bloques"></label>${mt?`<span class="pg"><button class="ib" data-a="bh" data-d="-1" aria-label="Quitar uno">−</button><b>${+b.hechos||0} de ${mt}</b><button class="ib" data-a="bh" data-d="1" aria-label="Sumar uno">+</button></span>`:''}<button class="lnk" data-a="delb">Eliminar</button></div></div>`};
+ return `<h3 style="margin-top:32px">Mis bloques de 25 minutos</h3><p class="note" style="max-width:62ch">Lo que hago en cada día, por tipo. No todos pesan igual: solo los de <b>foco fuerte</b> cuentan contra mi límite de concentración (10 al día).</p>
+ <div class="bsum"><div><b>${foco}</b><span>de foco fuerte</span></div><div><b>${tot-foco}</b><span>de otros tipos</span></div><div><b>${tot}</b><span>en total, lunes a viernes</span></div></div>${foco>10?'<p class="toca">Tienes más de 10 bloques de foco fuerte al día: pasa tu límite.</p>':''}
+ ${S.B.map(card).join('')||'<p class="empty">Aún no hay bloques. Agrega el primero.</p>'}
+ <button class="btn" data-a="addb" style="margin-top:12px">Agregar bloque de 25 minutos</button>`;
+}
 function vHor(){
  const rn=S.roles.map(r=>r.name),rows=[...S.H].sort((a,b)=>DIAS.indexOf(a.dia)-DIAS.indexOf(b.dia)||(a.de||'').localeCompare(b.de||''));
  const opt=(arr,v)=>arr.map(x=>`<option ${x===v?'selected':''}>${esc(x)}</option>`).join('');
  return `<section class="band"><div class="wrap"><h2>Horarios</h2><p class="note" style="max-width:62ch">Bloques fijos de mi semana: trabajo, música, estudio, descanso, tiempo con Karina… Se leen completos, por día, en <a href="#sistema">Mi sistema</a>.</p>
  ${rows.map(h=>`<div class="hr" data-h="${h.id}"><select data-f="H.${h.id}.dia" aria-label="Día">${opt(DIAS,h.dia)}</select><input type="time" data-f="H.${h.id}.de" value="${esc(h.de)}" aria-label="Desde"><span>a</span><input type="time" data-f="H.${h.id}.a" value="${esc(h.a)}" aria-label="Hasta"><input class="q" data-f="H.${h.id}.que" value="${esc(h.que)}" placeholder="¿Qué se hace en este bloque?" aria-label="Qué se hace"><select data-f="H.${h.id}.rol" aria-label="Rol"><option value="">Sin rol</option>${opt(rn,h.rol)}</select><button class="ib" data-a="delh" aria-label="Eliminar" title="Eliminar">×</button></div>`).join('')||'<p class="empty">Aún no hay bloques.</p>'}
- <button class="btn" data-a="addh" style="margin-top:12px">Agregar bloque</button></div></section>`;
+ <button class="btn" data-a="addh" style="margin-top:12px">Agregar bloque</button>${bloques()}</div></section>`;
 }
 function vCap(sel){
  if(['h4','h5','h6'].includes(sel))return vVic();
@@ -420,7 +440,7 @@ function render(){
  trazar();
 }
 const fit=t=>{t.style.height='auto';t.style.height=t.scrollHeight+2+'px'};
-function ref(p){const [a,b,c]=p.split('.');if(!b)return[S,a];const coll={C:S.C,V:S.V,R:S.R,O:S.roles,H:S.H,I:S.I,LEG:S.LEG}[a];return[coll.find(x=>x.id===b),c]}
+function ref(p){const [a,b,c]=p.split('.');if(!b)return[S,a];const coll={C:S.C,V:S.V,R:S.R,O:S.roles,H:S.H,I:S.I,LEG:S.LEG,B:S.B}[a];return[coll.find(x=>x.id===b),c]}
 function item(el){const li=el.closest('.it');if(!li)return[];const arr=S.L[li.dataset.k];return[arr,arr.find(x=>x.id===li.dataset.id)]}
 
 function save(){status('Cambios sin guardar…');clearTimeout(tm);tm=setTimeout(flush,1500)}
@@ -450,7 +470,8 @@ root.addEventListener('change',e=>{const t=e.target,a=t.dataset.a;
  if(a==='ans'){save();return}
  if(a==='ilig'){const i=S.I.find(x=>x.id===t.closest('.ic').dataset.i);i.vals=(i.vals||[]).filter(x=>x!==t.dataset.p);if(t.checked)i.vals.push(t.dataset.p);save();render();return}
  if(a==='lig'){const v=S.V.find(x=>x.id===t.closest('.vc').dataset.v);v.pars=(v.pars||[]).filter(i=>i!==t.dataset.p);if(t.checked)v.pars.push(t.dataset.p);save();render();return}
- if(t.dataset.f&&/^H\.[^.]+\.(dia|de)$/.test(t.dataset.f)){save();render();return}
+ if(a==='blig'){const b=S.B.find(x=>x.id===t.closest('.bk').dataset.b);b.vals=(b.vals||[]).filter(x=>x!==t.dataset.p);if(t.checked)b.vals.push(t.dataset.p);save();render();return}
+ if(t.dataset.f&&/^(H\.[^.]+\.(dia|de)|B\.[^.]+\.(tipo|dia|cant|meta))$/.test(t.dataset.f)){save();render();return}
  if(a==='sel'){const[,x]=item(t);if(x){x[t.dataset.sf]=t.value;save();if(t.dataset.sf==='f')render()}return}
  if(a==='txt'||t.dataset.f||t.dataset.r)save();
 });
@@ -475,6 +496,9 @@ root.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b||b.
  else if(a==='addr'){S.roles.push({id:nid(),name:'Nuevo rol',goal:''});render();save()}
  else if(a==='delr'){del(S.roles,S.roles.find(x=>x.id===b.closest('.rc').dataset.ro),'Rol')}
  else if(a==='addrev'){S.R.push({id:nid(),date:new Date().toISOString().slice(0,10),a:'',b:'',c:''});render();save()}
+ else if(a==='addb'){S.B.push({id:nid(),name:'',tipo:'foco',cant:1,dia:'Lunes a viernes',rol:'',nota:'',vals:[]});render();save()}
+ else if(a==='delb'){del(S.B,S.B.find(x=>x.id===b.closest('.bk').dataset.b),'Bloque')}
+ else if(a==='bh'){const x=S.B.find(y=>y.id===b.closest('.bk').dataset.b);x.hechos=Math.max(0,(+x.hechos||0)+(+b.dataset.d));render();save()}
  else if(a==='addh'){S.H.push({id:nid(),dia:'Lunes a viernes',de:'',a:'',que:'',rol:''});render();save()}
  else if(a==='delh'){del(S.H,S.H.find(x=>x.id===b.closest('.hr').dataset.h),'Bloque')}
  else if(a==='print'){window.print()}
@@ -482,7 +506,7 @@ root.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b||b.
  else if(a==='pcap'){panelCap=b.dataset.c;try{sessionStorage.setItem('7h-pcap',panelCap)}catch(e){}render();const n=document.getElementById('now');if(n)n.scrollIntoView({block:'start'})}
  else if(a==='salir'){e.preventDefault();ID&&ID.logout()}
  else if(a==='copy'){const t=document.getElementById('bk');t.value=JSON.stringify(S,null,1);t.select();navigator.clipboard?.writeText(t.value).then(()=>toast('Respaldo copiado'),()=>toast('Seleccionado: cópialo con Ctrl+C'))}
- else if(a==='import'){try{const o=JSON.parse(document.getElementById('bk').value);if(!o||!o.C||!o.L)throw 0;S=o;if(!S.I)S.I=[];migraV();render();save();toast('Respaldo importado')}catch(err){toast('Ese texto no es un respaldo válido')}}
+ else if(a==='import'){try{const o=JSON.parse(document.getElementById('bk').value);if(!o||!o.C||!o.L)throw 0;S=o;if(!S.I)S.I=[];if(!S.B)S.B=[];migraV();render();save();toast('Respaldo importado')}catch(err){toast('Ese texto no es un respaldo válido')}}
 });
 document.getElementById('toast').addEventListener('click',e=>{if(e.target.dataset.a==='undo'&&lastDel){lastDel.arr.splice(lastDel.i,0,lastDel.obj);lastDel=null;e.currentTarget.classList.remove('show');render();save()}});
 const token=()=>{const u=ID&&ID.currentUser();return u?u.jwt():Promise.reject(new Error('sin sesión'))};
@@ -490,7 +514,7 @@ function api(opt){return token().then(t=>{opt=opt||{};opt.headers=Object.assign(
 function gate(msg,salir){root.innerHTML=`<header class="top"><div class="wrap"><div class="brand"><h1>Mi sistema · 7 hábitos</h1></div></div></header><section class="band"><div class="wrap" style="max-width:520px"><h2>Entrar</h2><p class="note">Esta página es privada. Inicia sesión con tu cuenta.</p>${msg?`<p style="color:var(--acc2);font-weight:700">${esc(msg)}</p>`:''}<button class="btn" id="gbtn" style="margin-top:14px">${salir?'Cerrar sesión':'Iniciar sesión'}</button></div></section>`;document.getElementById('gbtn').onclick=()=>salir?ID.logout():ID.open('login')}
 function cargar(){root.innerHTML='<section class="band"><div class="wrap"><p>Cargando…</p></div></section>';
  api().then(([st,j])=>{
-  if(st===200&&j.data){S=j.data;if(!S.H)S.H=[];if(!S.I)S.I=[];migraV();REV=j.rev||0;status('Listo · los cambios se guardan solos');render();
+  if(st===200&&j.data){S=j.data;if(!S.H)S.H=[];if(!S.I)S.I=[];if(!S.B)S.B=[];migraV();REV=j.rev||0;status('Listo · los cambios se guardan solos');render();
    try{const y=+sessionStorage.getItem('7h-scroll');if(y){sessionStorage.removeItem('7h-scroll');requestAnimationFrame(()=>scrollTo(0,y))}}catch(e){}
 }
   else if(st===200)gate('Aún no están cargados tus datos iniciales. Ejecuta el archivo SQL de arranque en Supabase y recarga.')
