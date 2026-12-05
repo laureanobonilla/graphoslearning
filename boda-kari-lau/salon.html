@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="robots" content="noindex, nofollow">
+    <meta name="theme-color" content="#8e5568">
+    <link rel="manifest" href="manifest.webmanifest">
+    <link rel="icon" type="image/png" href="icon-192.png">
+    <link rel="apple-touch-icon" href="icon-192.png">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-title" content="Boda K&L">
+    <title>Salón - Boda Kari & Lau</title>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;0,600;1,400&family=Plus+Jakarta+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+
+        :root { --primary:#8e5568; --primary-hover:#754353; --primary-light:#f3ecef; --accent:#dfad76; --bg-color:#fcf8f8; --card-bg:#fff; --text-main:#2b2527; --text-muted:#756e71; --border-color:#ebd7de; --ok:#3f7d4e; --warn:#a8641f; }
+        * { box-sizing:border-box; margin:0; padding:0; }
+        body { font-family:'Plus Jakarta Sans',sans-serif; background:var(--bg-color); color:var(--text-main); min-height:100vh; display:flex; flex-direction:column; align-items:center; padding:2rem 1rem 3rem; }
+        .container { width:100%; max-width:820px; }
+        .back { display:inline-block; color:var(--primary); font-weight:600; font-size:.9rem; text-decoration:none; margin-bottom:1rem; }
+        h1 { font-family:'Playfair Display',serif; font-size:clamp(2rem,5vw,2.6rem); font-weight:600; letter-spacing:-.5px; }
+        .sub { color:var(--text-muted); margin:.3rem 0 1.4rem; }
+        .card { background:var(--card-bg); border:1px solid var(--border-color); border-radius:16px; padding:1.4rem; margin-bottom:1.4rem; box-shadow:0 10px 30px -5px rgba(142,85,104,.08); }
+        .card h2 { font-family:'Playfair Display',serif; font-size:1.25rem; margin-bottom:.6rem; }
+        .franja { display:flex; height:84px; border-radius:14px; overflow:hidden; border:1px solid var(--border-color); }
+        .franja i { flex:1 1 0; min-width:0; } .franja.vacia { align-items:center; justify-content:center; color:var(--text-muted); font-style:italic; background:#faf6f7; font-size:.92rem; }
+        label { display:block; font-size:.8rem; font-weight:600; color:var(--text-muted); margin-bottom:.25rem; }
+        input[type=text], select, textarea { width:100%; padding:.7rem .85rem; border:1px solid var(--border-color); border-radius:10px; font:inherit; font-size:.95rem; background:#faf6f7; color:var(--text-main); }
+        textarea { min-height:90px; resize:vertical; line-height:1.45; }
+        input:focus, select:focus, textarea:focus { outline:none; border-color:var(--primary); background:#fff; box-shadow:0 0 0 4px rgba(142,85,104,.1); }
+        input[type=color] { width:100%; height:46px; padding:3px; border:1px solid var(--border-color); border-radius:10px; background:#faf6f7; cursor:pointer; }
+        .f { display:grid; grid-template-columns:90px 1fr 1fr; gap:.7rem; margin-bottom:.7rem; } .f2 { display:grid; grid-template-columns:1fr 1fr; gap:.7rem; margin-bottom:.7rem; }
+        button.btn { background:var(--primary); color:#fff; border:0; border-radius:10px; padding:.75rem 1.2rem; font:600 .95rem 'Plus Jakarta Sans',sans-serif; cursor:pointer; }
+        button.btn:hover { background:var(--primary-hover); } button.btn.ghost { background:transparent; color:var(--primary); border:1px solid var(--border-color); }
+        .acc { display:flex; gap:.6rem; margin-top:.2rem; flex-wrap:wrap; }
+        .grp { margin-top:1.4rem; } .grp h2 { font-family:'Playfair Display',serif; font-size:1.2rem; display:flex; align-items:baseline; gap:.6rem; }
+        .grp h2 span { font:600 .85rem 'Plus Jakarta Sans',sans-serif; color:var(--text-muted); } .grp .hint { color:var(--text-muted); font-size:.85rem; margin:.15rem 0 .5rem; }
+        .col { display:flex; align-items:center; gap:.9rem; padding:.7rem .1rem; border-bottom:1px solid var(--border-color); }
+        .sw { flex:none; width:54px; height:54px; border-radius:50%; border:1px solid rgba(0,0,0,.12); box-shadow:inset 0 0 0 3px rgba(255,255,255,.55); }
+        .col .t { flex:1; min-width:0; } .col .t b { display:block; font-weight:600; word-break:break-word; } .col .t code { font-size:.82rem; color:var(--text-muted); }
+        .col .t p { font-size:.88rem; color:var(--text-main); margin-top:.15rem; word-break:break-word; } .col .t p.u { color:var(--text-muted); }
+        .ib { background:none; border:0; color:var(--text-muted); cursor:pointer; padding:.6rem; border-radius:8px; font-size:.95rem; } .ib:hover { color:var(--primary); background:var(--primary-light); } .ib.del:hover { color:#c94a4a; background:rgba(201,74,74,.08); }
+        .col.evitar .sw { background-image:linear-gradient(135deg,transparent 46%,#c94a4a 46%,#c94a4a 54%,transparent 54%); }
+        #fotoBox img, #fotoBox canvas { width:100%; max-height:420px; object-fit:contain; border-radius:12px; border:1px solid var(--border-color); display:block; margin-bottom:.8rem; cursor:crosshair; background:#faf6f7; }
+        .empty { color:var(--text-muted); font-style:italic; padding:.7rem .2rem; font-size:.92rem; }
+        .status { text-align:center; color:var(--text-muted); font-size:.82rem; margin-top:.4rem; min-height:1.2em; }
+        @media(max-width:560px){ .f { grid-template-columns:70px 1fr; } .f > :nth-child(3) { grid-column:1/-1; } .f2 { grid-template-columns:1fr; } }
+    
+        .arch { display:flex; align-items:center; gap:.9rem; padding:.8rem .1rem; border-bottom:1px solid var(--border-color); }
+        .arch .ic { flex:none; width:46px; height:46px; border-radius:12px; background:var(--primary-light); color:var(--primary); display:flex; align-items:center; justify-content:center; font-size:1.2rem; }
+        .arch .t { flex:1; min-width:0; } .arch .t b { display:block; word-break:break-word; } .arch .t small { color:var(--text-muted); } .arch .t p { font-size:.88rem; margin-top:.15rem; word-break:break-word; }
+        .vista { margin-top:.6rem; } .vista img { max-width:100%; border-radius:12px; border:1px solid var(--border-color); } .vista iframe { width:100%; height:70vh; border:1px solid var(--border-color); border-radius:12px; }
+        .f1 { margin-bottom:.7rem; }
+    </style>
+</head>
+<body>
+<div class="container">
+    <a class="back" href="./">← Pendientes de la boda</a>
+    <h1>El salón</h1>
+    <p class="sub">Fotos y PDF sobre el salón: cotizaciones, contrato, planos, mesas, referencias. Los ven y suben Kari y Lau.</p>
+
+    <div class="card">
+        <h2>Subir un archivo</h2>
+        <form id="f" autocomplete="off">
+            <div class="f1"><label for="archivo">Foto o PDF (los PDF hasta 3 MB)</label><input type="file" id="archivo" accept="image/*,application/pdf" required></div>
+            <div class="f1"><label for="titulo">Título</label><input type="text" id="titulo" required maxlength="100" placeholder="Ej.: Cotización del salón, Plano de mesas"></div>
+            <div class="f1"><label for="nota">Nota</label><textarea id="nota" maxlength="600" style="min-height:64px" placeholder="Qué incluye, fecha, a quién preguntar…"></textarea></div>
+            <div class="acc"><button class="btn" id="go">Subir</button></div>
+        </form>
+    </div>
+
+    <div class="card"><h2>Archivos</h2><div id="lista"><div class="empty">Cargando…</div></div></div>
+    <div class="status" id="st"></div>
+</div>
+<script>
+const API='/.netlify/functions/boda-salon';
+const $=(i)=>document.getElementById(i), esc=(s)=>String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+let archivos=[], busy=false, abierto=null;
+const kb=(n)=>n>=1048576?(n/1048576).toFixed(1)+' MB':Math.max(1,Math.round(n/1024))+' KB';
+async function llamar(body){ const r=await fetch(API,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)}); const j=await r.json().catch(()=>({})); if(!r.ok) throw new Error(j.error||'http'); return j; }
+async function cargar(body,ok){ $('st').textContent=body.action==='list'?'':'Guardando…'; try{ const j=await llamar(body); archivos=j.archivos; pintar(); $('st').textContent=ok||''; return true; }catch(e){ console.error(e); $('st').textContent='No se pudo completar. Revisa tu conexión e intenta de nuevo.'; return false; } }
+function pintar(){
+  $('lista').innerHTML=archivos.length?archivos.map(a=>`<div class="arch" data-id="${a.id}"><div class="ic"><i class="fa-solid ${a.mime==='application/pdf'?'fa-file-pdf':'fa-image'}"></i></div><div class="t"><b>${esc(a.titulo)}</b><small>${a.mime==='application/pdf'?'PDF':'Foto'} · ${kb(a.tam)} · ${new Date(a.created_at).toLocaleDateString('es-CR')}</small>${a.nota?`<p>${esc(a.nota)}</p>`:''}<div class="vista" id="v${a.id}"></div></div><button class="ib" data-v="${a.id}" aria-label="Ver ${esc(a.titulo)}"><i class="fa-solid fa-eye"></i></button><button class="ib" data-e="${a.id}" aria-label="Editar ${esc(a.titulo)}"><i class="fa-solid fa-pen"></i></button><button class="ib del" data-d="${a.id}" aria-label="Eliminar ${esc(a.titulo)}"><i class="fa-solid fa-trash"></i></button></div>`).join(''):'<div class="empty">Todavía no hay archivos. Sube el primero arriba.</div>';
+  if(abierto&&archivos.some(a=>String(a.id)===abierto)) ver(abierto,true); else abierto=null;
+}
+function aBlob(d){ const bin=atob(d.datos), u=new Uint8Array(bin.length); for(let i=0;i<bin.length;i++) u[i]=bin.charCodeAt(i); return URL.createObjectURL(new Blob([u],{type:d.mime})); }
+async function ver(id,mantener){ const box=$('v'+id); if(!box) return; if(!mantener&&box.innerHTML){ box.innerHTML=''; abierto=null; return; }
+  document.querySelectorAll('.vista').forEach(v=>{ if(v!==box) v.innerHTML=''; }); abierto=String(id); box.innerHTML='<small>Abriendo…</small>';
+  try{ const d=await llamar({action:'get',id:Number(id)}), u=aBlob(d); box.innerHTML=d.mime==='application/pdf'?`<iframe src="${u}" title="PDF"></iframe><p><a href="${u}" download="${esc(d.nombre_arch||'archivo.pdf')}">Descargar PDF</a></p>`:`<img src="${u}" alt=""><p><a href="${u}" download="${esc(d.nombre_arch||'foto.jpg')}">Descargar foto</a></p>`; }catch(e){ box.innerHTML='<small>No se pudo abrir.</small>'; } }
+function reducir(file){ return new Promise((ok,ko)=>{ const u=URL.createObjectURL(file), im=new Image(); im.onload=()=>{ const k=Math.min(1,1800/Math.max(im.width,im.height)), c=document.createElement('canvas'); c.width=Math.round(im.width*k); c.height=Math.round(im.height*k); const x=c.getContext('2d'); x.fillStyle='#fff'; x.fillRect(0,0,c.width,c.height); x.drawImage(im,0,0,c.width,c.height); URL.revokeObjectURL(u); let q=.85, d=c.toDataURL('image/jpeg',q); while(d.length>3000000&&q>.3){ q-=.1; d=c.toDataURL('image/jpeg',q); } ok(d.split(',')[1]); }; im.onerror=()=>ko(new Error('img')); im.src=u; }); }
+function leerB64(file){ return new Promise((ok,ko)=>{ const r=new FileReader(); r.onload=()=>ok(String(r.result).split(',')[1]); r.onerror=()=>ko(new Error('lectura')); r.readAsDataURL(file); }); }
+$('archivo').addEventListener('change',()=>{ const f=$('archivo').files[0]; if(f&&!$('titulo').value) $('titulo').value=f.name.replace(/\.[^.]+$/,'').slice(0,100); });
+$('f').addEventListener('submit',async(e)=>{ e.preventDefault(); if(busy) return; const f=$('archivo').files[0]; if(!f) return; const pdf=f.type==='application/pdf'||/\.pdf$/i.test(f.name);
+  if(!pdf&&!f.type.startsWith('image/')){ $('st').textContent='Solo se aceptan fotos o PDF.'; return; }
+  if(pdf&&f.size>3200000){ $('st').textContent='Ese PDF pesa '+kb(f.size)+'; el máximo es 3 MB. Comprímelo e inténtalo de nuevo.'; return; }
+  busy=true; $('go').disabled=true; $('st').textContent='Subiendo…';
+  try{ const datos=pdf?await leerB64(f):await reducir(f); const ok=await cargar({action:'add',titulo:$('titulo').value,nota:$('nota').value,mime:pdf?'application/pdf':'image/jpeg',nombre_arch:f.name,datos},'Archivo subido'); if(ok) $('f').reset(); }catch(e){ $('st').textContent='No se pudo leer ese archivo.'; }
+  busy=false; $('go').disabled=false; });
+$('lista').addEventListener('click',async(e)=>{ const b=e.target.closest('button'); if(!b) return;
+  if(b.dataset.v) ver(b.dataset.v);
+  else if(b.dataset.e){ const a=archivos.find(x=>String(x.id)===b.dataset.e); if(!a) return; const t=prompt('Título',a.titulo); if(t===null) return; const n=prompt('Nota',a.nota); if(n===null) return; await cargar({action:'update',id:a.id,titulo:t||a.titulo,nota:n},'Cambios guardados'); }
+  else if(b.dataset.d){ const a=archivos.find(x=>String(x.id)===b.dataset.d); if(a&&confirm('¿Eliminar «'+a.titulo+'»?')) await cargar({action:'delete',id:a.id},'Archivo eliminado'); } });
+if('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(()=>{});
+cargar({action:'list'});
+</script>
+</body>
+</html>
