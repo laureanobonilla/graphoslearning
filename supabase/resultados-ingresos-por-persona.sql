@@ -1,10 +1,10 @@
--- RUTA DE INGRESOS: UNA SOLA CONSULTA, una fila por persona, desde HOY (hora de Costa Rica). SOLO LEE: no cambia ni borra nada.
+-- RUTA DE INGRESOS: UNA SOLA CONSULTA, una fila por persona, desde HOY a las 10:30 am (hora de Costa Rica). SOLO LEE: no cambia ni borra nada.
 -- Para cambiar el desde cuándo, edita la fecha de la línea «creado >=». Excluye bots y tus propias visitas (?yo=1).
 -- Orden de preguntas (versión del 4 dic. 4:29 pm): 1 situación (toque de la portada), 2 moneda, 3 meta, 4 sueño, 5 plazo… el ingreso actual viene más adelante.
 -- «Va en la pregunta» = la siguiente a la última que contestó (la que tenía en pantalla cuando se fue o donde sigue).
 with e as (
   select * from public.ingresos_eventos
-  where not bot and not yo and aid is not null and creado >= timestamptz '2026-12-05 00:00:00-06'
+  where not bot and not yo and aid is not null and creado >= timestamptz '2026-12-05 10:30:00-06'
 ),
 resp as (   -- la última respuesta de cada persona a cada pregunta (por si volvió a contestar)
   select distinct on (aid, qid) aid, qid, n, resp, resp->>0 as r0
