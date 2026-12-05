@@ -15,8 +15,8 @@ async function sb(path, opt = {}) {
 }
 const COLS = 'id,nombre,hex,rol,uso,notas';
 async function todo() {
-    const [colores, cfg] = await Promise.all([sb(`boda_paleta?select=${COLS}&order=id.asc`), sb('boda_config?select=valor&clave=eq.paleta_nota')]);
-    return { colores, nota: cfg && cfg[0] && typeof cfg[0].valor === 'string' ? cfg[0].valor : '' };
+    const [colores, cfg, ft] = await Promise.all([sb(`boda_paleta?select=${COLS}&order=id.asc`), sb('boda_config?select=valor&clave=eq.paleta_nota'), sb('boda_config?select=valor&clave=eq.paleta_foto')]);
+    return { colores, nota: cfg && cfg[0] && typeof cfg[0].valor === 'string' ? cfg[0].valor : '', foto: ft && ft[0] && typeof ft[0].valor === 'string' ? ft[0].valor : '' };
 }
 exports.handler = async (event) => {
     if (event.httpMethod !== 'POST') return { statusCode: 405, body: 'Method Not Allowed' };
@@ -35,6 +35,12 @@ exports.handler = async (event) => {
         }
         if (a === 'nota') {
             await sb('boda_config?on_conflict=clave', { method: 'POST', headers: { Prefer: 'resolution=merge-duplicates,return=representation' }, body: JSON.stringify({ clave: 'paleta_nota', valor: clean(b.nota, 1500) }) });
+            return json(200, await todo());
+        }
+        if (a === 'foto') {
+            const f = String(b.foto || '');
+            if (f && (!/^data:image\/jpeg;base64,[A-Za-z0-9+\/=]+$/.test(f) || f.length > 900000)) return json(400, { error: 'foto' });
+            await sb('boda_config?on_conflict=clave', { method: 'POST', headers: { Prefer: 'resolution=merge-duplicates,return=representation' }, body: JSON.stringify({ clave: 'paleta_foto', valor: f }) });
             return json(200, await todo());
         }
         if (a === 'delete') {
