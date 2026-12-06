@@ -29,7 +29,6 @@
   }
 
   // ---------- Opciones del perfil (la parte numérica va en el 2.º valor cuando alimenta el modelo) ----------
-  var TIENE = ['Sí, mi negocio ya vende (desde hace más de 1 año)', 'Sí, ya vende, pero lo empecé hace menos de 1 año', 'No: todavía no tengo un negocio que venda'];
   var TIPO = [['Vendo productos (tienda, comercio, distribución)', 1.0], ['Ofrezco servicios profesionales o técnicos', 1.1], ['Restaurante, cafetería o comida', 0.9], ['Produzco o fabrico algo', 1.0], ['Agricultura, ganadería o agroindustria', 0.9], ['Turismo, hospedaje o eventos', 0.95],
     ['Salud, belleza o bienestar', 1.05], ['Educación o capacitación', 1.05], ['Tecnología o negocio digital', 1.15], ['Construcción, inmobiliaria o transporte', 1.0], ['Otro tipo de negocio', 1.0]];
   var ETAPA = [['Es solo una idea: todavía no vendo', 0.7], ['Recién empiezo (menos de 1 año)', 0.9], ['Entre 1 y 3 años', 1.05], ['Entre 3 y 10 años', 1.05], ['Más de 10 años', 0.95], ['Está pasando por una crisis o va cayendo', 0.75]];
@@ -125,9 +124,8 @@
     var p = [], L = function (a) { return a.map(function (x) { return Array.isArray(x) ? x[0] : x; }); };
     function add(o) { p.push(o); }
     function yaVende() { return val('etapa') !== 0; }
-    add({ id: 'tiene', sec: 'Tu negocio', tipo: 'uno', q: '¿Tienes un negocio que ya vende?', sub: 'Esta herramienta es para hacer crecer un negocio que ya existe, desde un emprendimiento pequeño hasta una empresa con equipo. No sirve para crear uno desde cero.', ops: function () { return TIENE; } });
     add({ id: 'tipo', sec: 'Tu negocio', tipo: 'multi', q: '¿Qué tipo de negocio tienes?', sub: 'Elige hasta 2 si combinas dos actividades.', ops: function () { return L(TIPO); }, max: 2 });
-    add({ id: 'etapa', sec: 'Tu negocio', tipo: 'uno', off: 2, q: '¿En qué etapa está tu negocio?', si: function () { return val('tiene') === 0; }, ops: function () { return L(ETAPA).slice(2); } });
+    add({ id: 'etapa', sec: 'Tu negocio', tipo: 'uno', q: '¿En qué etapa está tu negocio?', ops: function () { return L(ETAPA); } });
     add({ id: 'tam', sec: 'Tu negocio', tipo: 'uno', q: '¿Cuántas personas trabajan en él, contándote a ti?', ops: function () { return L(TAM); } });
     add({ id: 'formal', sec: 'Tu negocio', tipo: 'uno', q: '¿Cómo está formalizado?', sub: 'No cambia tu puntaje; sirve para que las ideas sean posibles en tu caso.', ops: function () { return L(FORMAL); } });
     add({ id: 'zona', sec: 'Tu negocio', tipo: 'uno', q: '¿Dónde está?', ops: function () { return ZONA; } });
@@ -264,7 +262,7 @@
     var ruta = 'M50 470 C130 462 165 400 235 392 S345 382 382 308 S440 200 502 152', mv = window.matchMedia('(min-width:900px)').matches;
     $app.innerHTML = '<section class="land-hero"><div class="land-copy"><h1>¿Hasta dónde puede llegar tu negocio?</h1>' +
       '<p>Contesta unas preguntas sobre tu negocio y mira hacia dónde pueden ir tus ventas a 6 meses, 1 año y 5 años, en tu moneda. Después, si quieres, recibes un plan hecho con tu negocio, tus clientes y tus números.</p>' +
-      '<p class="quick-t">Haz el test. Empieza con un toque: ¿tienes un negocio que ya vende?</p><div class="quick">' + [[0,'Sí, mi negocio ya vende'],[1,'Ya vende, pero es nuevo'],[2,'Todavía no tengo negocio']].map(function (q) { return '<button data-a="q1" data-j="' + q[0] + '">' + q[1] + '</button>'; }).join('') + '</div>' +
+      '<p class="quick-t">Haz el test. Empieza con un toque: ¿qué tipo de negocio tienes?</p><div class="quick">' + [[0,'Vendo productos'],[1,'Ofrezco servicios'],[2,'Restaurante o comida'],[3,'Produzco algo']].map(function (q) { return '<button data-a="q1" data-j="' + q[0] + '">' + q[1] + '</button>'; }).join('') + '</div>' +
       '<span class="fine">Unos 10 minutos en total, puedes parar cuando quieras · sin crear cuenta</span></div>' +
       '<div class="land-art"><svg viewBox="0 0 560 520" preserveAspectRatio="' + (mv ? 'xMidYMax meet' : 'xMidYMax slice') + '" role="img" aria-label="Un sendero que sube hacia la cumbre con campamentos a 6 meses, 1 año, 3 años y 5 años">' +
       '<defs><radialGradient id="sol"><stop offset="0" stop-color="#ffe3b0"/><stop offset=".45" stop-color="#f6a23a" stop-opacity=".9"/><stop offset="1" stop-color="#f6a23a" stop-opacity="0"/></radialGradient></defs>' +
@@ -287,14 +285,8 @@
     }
     window.scrollTo(0, 0);
   }
-  function noNegocio() {
-    document.body.classList.remove('land');
-    $app.innerHTML = '<section class="q"><h2>Esta herramienta es para negocios que ya venden</h2><p class="sub">Sirve para hacer crecer un negocio que ya existe, no para crear uno desde cero. Si lo que buscas es ganar más a título personal (con un empleo, un ingreso extra o tus habilidades), tenemos otra herramienta hecha para eso: el mismo tipo de test, pero para tus ingresos.</p>' +
-      '<div class="acc" style="margin-top:20px"><a class="btn" href="/ingresos/" style="display:inline-block;text-decoration:none">Ir a la herramienta de ingresos personales</a><button class="btn ghost" data-a="cambiar">Me equivoqué: mi negocio ya vende</button></div></section>'; window.scrollTo(0, 0);
-  }
   function pintar() {
     document.body.classList.remove('land');
-    if (S.a.tiene === 2) return noNegocio();
     var L = pasos(), i = Math.min(S.paso, L.length);
     if (i >= L.length) return finalizar();
     if (!S.empezo && i === 0 && !Object.keys(S.a).length) return inicio();
@@ -304,7 +296,7 @@
       var loc = mon(S.local), ops = S.local === 'USD' ? [mon('USD').nombre] : [loc.nombre, mon('USD').nombre];
       h += '<div class="ops dos">' + ops.map(function (o, j) { return '<button class="op' + ((S.moneda === 'USD') === (S.local === 'USD' ? true : j === 1) ? ' on' : '') + '" data-j="' + j + '"><span class="tx">' + esc(o) + '</span></button>'; }).join('') + '</div>';
     } else if (s.tipo === 'uno') {
-      var o = s.ops(), sel = val(s.id) == null ? null : val(s.id) - (s.off || 0); h += '<div class="ops">' + o.map(function (t, j) { return '<button class="op' + (sel === j ? ' on' : '') + '" data-j="' + j + '"><span class="tx">' + esc(t) + '</span></button>'; }).join('') + '</div>';
+      var o = s.ops(), sel = val(s.id); h += '<div class="ops">' + o.map(function (t, j) { return '<button class="op' + (sel === j ? ' on' : '') + '" data-j="' + j + '"><span class="tx">' + esc(t) + '</span></button>'; }).join('') + '</div>';
     } else if (s.tipo === 'multi') {
       var oo = s.ops(), sel2 = val(s.id) || [], none = sel2.indexOf(-1) >= 0;
       h += '<div class="ops">' + oo.map(function (t, j) { return '<button class="op chk' + (sel2.indexOf(j) >= 0 ? ' on' : '') + '" data-j="' + j + '"><span class="cb"></span><span class="tx">' + esc(t) + '</span></button>'; }).join('') +
@@ -325,8 +317,7 @@
   function actual() { return pasos()[S.paso]; }
   $app.addEventListener('click', function (e) {
     var b = e.target.closest('button'); if (!b) return; var a = b.dataset.a;
-    if (a === 'q1') { var j0 = Number(b.dataset.j); S.empezo = true; S.paso = 0; S.a.tiene = j0; if (j0 === 1) S.a.etapa = 1; else delete S.a.etapa; guardar(); track('cta'); if (j0 === 2) { track('pregunta', { n: 1, qid: 'tiene', resp: [TIENE[2]] }); return noNegocio(); } siguiente(); return; }
-    if (a === 'cambiar') { delete S.a.tiene; delete S.a.etapa; S.paso = 0; guardar(); pintar(); return; }
+    if (a === 'q1') { S.empezo = true; S.paso = 0; S.a.tipo = [Number(b.dataset.j)]; guardar(); track('cta'); siguiente(); return; }
     if (a === 'empezar') { S.empezo = true; guardar(); track('cta'); pintar(); return; }
     if (a === 'atras') { if (S.paso > 0) { S.paso--; guardar(); pintar(); } return; }
     if (a === 'reiniciar') { if (S.paid && !S._conf) { S._conf = true; b.textContent = 'Toca de nuevo para confirmar: se borra este informe'; return; } reiniciar(); return; }
@@ -342,12 +333,7 @@
     }
     if (!b.classList.contains('op')) return;
     if (s.tipo === 'moneda') { var nueva = S.local === 'USD' ? 'USD' : (b.dataset.j === '1' ? 'USD' : S.local); if (nueva !== S.moneda) { delete S.a.ventas; delete S.a.meta; delete S.a.sueno; } S.moneda = nueva; S.elegida = true; guardar(); setTimeout(siguiente, 200); return; }
-    if (s.tipo === 'uno') {
-      var jj = Number(b.dataset.j); S.a[s.id] = jj + (s.off || 0);
-      if (s.id === 'tiene') { if (jj === 1) S.a.etapa = 1; else delete S.a.etapa; }
-      Array.prototype.forEach.call(b.parentNode.children, function (x) { x.classList.toggle('on', x === b); }); guardar();
-      setTimeout(function () { if (s.id === 'tiene' && jj === 2) { track('pregunta', { n: S.paso + 1, qid: s.id, resp: respTxt(s) }); return noNegocio(); } siguiente(); }, 200); return;
-    }
+    if (s.tipo === 'uno') { S.a[s.id] = Number(b.dataset.j); Array.prototype.forEach.call(b.parentNode.children, function (x) { x.classList.toggle('on', x === b); }); guardar(); setTimeout(siguiente, 200); return; }
     if (s.tipo === 'rasgo') { S.a[s.id] = Number(b.dataset.v); S.ro[s.id] = Number(b.dataset.oi); Array.prototype.forEach.call(b.parentNode.children, function (x) { x.classList.toggle('on', x === b); }); guardar(); setTimeout(siguiente, 200); return; }
     if (s.tipo === 'multi') {
       var j = Number(b.dataset.j), cur = (S.a[s.id] || []).slice();
