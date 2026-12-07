@@ -1,10 +1,10 @@
--- DIAGNÓSTICO DE CLICS (SOLO LEE): ¿la gente que llega se queda o se va al instante? Para negocios e ingresos, desde hoy 6 dic. a las 11:00 (hora CR).
+-- DIAGNÓSTICO DE CLICS (SOLO LEE): ¿la gente que llega se queda o se va al instante? Para negocios e ingresos, desde hoy 7 dic. a las 12:05 (hora CR).
 -- «se quedó 8 s» = el evento «vivo» (la página siguió abierta y visible 8 segundos). «tocó el botón» = evento «cta».
 -- Si de cada 100 visitas solo 20-30 se quedan 8 s, la mayoría de los clics son toques accidentales o de gente que se arrepiente al instante.
 with ev as (
-  select 'negocios' as app, aid, evento, pais, creado from public.negocios_eventos where not bot and not yo and aid is not null and creado >= timestamptz '2026-12-06 11:00:00-06'
+  select 'negocios' as app, aid, evento, pais, creado from public.negocios_eventos where not bot and not yo and aid is not null and creado >= timestamptz '2026-12-07 12:05:00-06'
   union all
-  select 'ingresos', aid, evento, pais, creado from public.ingresos_eventos where not bot and not yo and aid is not null and creado >= timestamptz '2026-12-06 11:00:00-06'
+  select 'ingresos', aid, evento, pais, creado from public.ingresos_eventos where not bot and not yo and aid is not null and creado >= timestamptz '2026-12-07 12:05:00-06'
 ),
 p as (   -- una fila por persona (aid) y app
   select app, aid, coalesce((array_agg(pais order by creado desc) filter (where pais is not null))[1], '?') as pais,
