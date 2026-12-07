@@ -117,6 +117,7 @@ summary{cursor:pointer;min-height:44px;display:flex;align-items:center}
 .lnk{background:none;border:0;color:var(--mute);font-size:14px;cursor:pointer;align-self:flex-end;min-height:36px;text-decoration:underline}
 .addv{display:flex;gap:8px;margin-top:18px;max-width:520px}
 .roles{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:12px}
+.esq{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px;margin:12px 0 18px}.ep{background:var(--card);border:1px solid var(--line);border-top:4px solid var(--plum);border-radius:12px;padding:10px 14px}.ep h4{margin:0 0 6px;font-size:16px}.ep ul{margin:0;padding-left:0;list-style:none;border-left:2px solid var(--line)}.ep li{padding:4px 0 4px 12px}.ep .empty{margin:0;font-size:13px;padding:0}.ep.sp{border-top-color:var(--mute);border-style:dashed}
 .rc{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;display:flex;flex-direction:column;gap:6px}
 .rc input{font-weight:700;border:0;background:none;font-size:17px;padding:4px 0}
 .note{font-size:14px;color:var(--mute)}
@@ -374,7 +375,7 @@ function vSis(){
  ${sec('Ideario','#ideario',(()=>{const a=(S.I||[]).filter(i=>i.estado!=='archivada');return a.length?`<ul class="pr">${a.map(i=>`<li><b>${esc(i.name)}</b> <small class="note">· ${i.estado==='prueba'?'en prueba':'en práctica'}${i.revisar?' · revisar el '+esc(i.revisar):''}</small>${i.def?`<br>${esc(i.def).replace(/\n/g,'<br>')}`:''}${(i.vals||[]).length?`<br><small class="note">Responde a: ${i.vals.map(id=>S.V.find(v=>v.id===id)).filter(Boolean).map(v=>esc(v.name)).join(', ')}</small>`:''}</li>`).join('')}</ul>`:'<p class="empty">Aún sin definir.</p>'})(),'Ideas que estoy poniendo en práctica, y los valores a los que responden.')}
  ${sec('Misión','#mision',fm(S.mision))}${sec('Visión','#mision',fm(S.vision))}
  ${sec('Roles y su meta clave','#mision',S.roles.length?`<ul class="pr">${S.roles.map(r=>`<li><b>${esc(r.name)}</b> — ${esc(r.goal||'sin meta clave todavía')}${r.how?`<br><small class="note">Mis valores en este rol: ${esc(r.how)}</small>`:''}</li>`).join('')}</ul>`:'<p class="empty">Aún sin definir.</p>')}
- ${sec('Metas generales (rubros permanentes)','#metas',(S.MG||[]).length?`<ul class="pr">${S.MG.map(g=>{const c=(g.vals||[]).map(id=>S.V.find(v=>v.id===id)).filter(v=>v&&v.tier!=='no');return `<li><b>${esc(g.name)}</b>${g.def?` — ${esc(g.def).replace(/\n/g,'<br>')}`:''}${g.now?`<br><small class="note">Ahora: ${esc(g.now).replace(/\n/g,'<br>')}</small>`:''}${c.length?`<br><small class="note">Sirve a: ${esc(c.map(v=>v.name).join(', '))}</small>`:''}</li>`}).join('')}</ul>`:'<p class="empty">Aún sin definir.</p>')}
+ ${sec('Metas generales (rubros permanentes)','#metas',(()=>{const M=S.MG||[];if(!M.length)return '<p class="empty">Aún sin definir.</p>';const P=S.V.filter(v=>v.tier==='importante');const li=g=>`<li><b>${esc(g.name)}</b>${g.def?` — ${esc(g.def).replace(/\n/g,'<br>')}`:''}${g.now?`<br><small class="note">Ahora: ${esc(g.now).replace(/\n/g,'<br>')}</small>`:''}</li>`;const bl=[...P.map(p=>[p.name,M.filter(g=>(g.vals||[]).includes(p.id))]),['Sin pilar todavía',M.filter(g=>!(g.vals||[]).some(id=>P.some(p=>p.id===id)))]].filter(x=>x[1].length);return bl.map(([n,L])=>`<h4>${esc(n)}</h4><ul class="pr">${L.map(li).join('')}</ul>`).join('')})())}
  ${sec('Metas por rol, con plazo','#metas',roles.length?roles.map(r=>`<h4>${esc(r)}</h4><ul class="pr">${metas.filter(x=>(x.tag||'Sin rol')===r).map(x=>`<li>${esc(x.t)} <small class="note">· ${esc(x.h||'')}</small></li>`).join('')}</ul>`).join(''):'<p class="empty">Aún sin definir.</p>')}
  ${cap(byId('h3'))}
  ${sec('Mi semana','#horarios',semana())}
@@ -477,15 +478,18 @@ function vMis(){
 }
 function vMG(){
  S.MG=S.MG||[];
- const cur=g=>(g.vals||[]).map(id=>S.V.find(v=>v.id===id)).filter(v=>v&&v.tier!=='no');
+ const cur=g=>(g.vals||[]).map(id=>S.V.find(v=>v.id===id)).filter(v=>v&&v.tier==='importante');
+ const pil=S.V.filter(v=>v.tier==='importante'),sin=S.MG.filter(g=>!cur(g).length);
+ const esq=`<div class="esq">${pil.map(p=>{const L=S.MG.filter(g=>(g.vals||[]).includes(p.id));return `<div class="ep"><h4>${esc(p.name)}</h4>${L.length?`<ul>${L.map(g=>`<li>${esc(g.name)}</li>`).join('')}</ul>`:'<p class="empty">Sin metas generales</p>'}</div>`}).join('')}${sin.length?`<div class="ep sp"><h4>Sin pilar todavía</h4><ul>${sin.map(g=>`<li>${esc(g.name)}</li>`).join('')}</ul></div>`:''}</div>`;
  const card=g=>{const c=cur(g),ids=c.map(v=>v.id);
   const grupo=(t,l)=>{const L=S.V.filter(v=>v.tier===t);return L.length?`<h5>${l}</h5>${L.map(v=>`<label class="opt"><input type="checkbox" data-a="mgl" data-p="${v.id}"${ids.includes(v.id)?' checked':''}> <span>${esc(v.name)}</span></label>`).join('')}`:''};
   return `<div class="vc" data-g="${g.id}"><input class="vn" data-f="MG.${g.id}.name" value="${esc(g.name)}" aria-label="Nombre de la meta general">
   <textarea data-f="MG.${g.id}.def" placeholder="¿Qué busco aquí, de forma permanente?" aria-label="Qué busco">${esc(g.def||'')}</textarea>
   <textarea data-f="MG.${g.id}.now" placeholder="¿De qué formas la persigo ahora? (lecturas, proyectos, charlas, hábitos…)" aria-label="Cómo la persigo ahora">${esc(g.now||'')}</textarea>
-  <details class="lk" data-lk="g${g.id}"${LK.has('g'+g.id)?' open':''}><summary>Sirve a los pilares y fines: <b>${c.length?esc(c.map(v=>v.name).join(', ')):'ninguno todavía'}</b></summary>${NIV.slice(0,2).map(([k,,p])=>grupo(k,p)).join('')}</details>
+  <details class="lk" data-lk="g${g.id}"${LK.has('g'+g.id)?' open':''}><summary>Pilares a los que sirve: <b>${c.length?esc(c.map(v=>v.name).join(', ')):'ninguno todavía'}</b></summary>${grupo('importante','Pilares')}</details>
   <button class="lnk" data-a="delmg">Eliminar</button></div>`};
- return `<h3>Metas generales (rubros permanentes)</h3><p class="note" style="max-width:62ch">No tienen plazo: son rubros que se persiguen siempre, de formas distintas. Cada una sirve a un pilar o a un fin, y de ellas salen las metas por rol con plazo.</p>
+ return `<h3>Metas generales (rubros permanentes)</h3><p class="note" style="max-width:62ch">No tienen plazo: son rubros que se persiguen siempre, de formas distintas. Cada una cuelga de uno o más pilares, y de ellas salen las metas por rol con plazo.</p>
+ ${esq}
  ${S.MG.length?`<div class="vgrid">${S.MG.map(card).join('')}</div>`:'<p class="empty">Aún no hay metas generales.</p>'}
  <form class="addmg"><input aria-label="Nueva meta general" placeholder="Nuevo rubro permanente…"><button class="btn">Agregar</button></form>`;
 }
