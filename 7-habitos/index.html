@@ -458,6 +458,7 @@ function vIde(){
   <div class="seg" role="group" aria-label="Estado">${ESTADOS.map(([k,l])=>`<button data-a="iest" data-e="${k}" class="${i.estado===k?'on':''}">${l}</button>`).join('')}</div>
   <textarea data-f="I.${i.id}.def" placeholder="¿Qué hago en la práctica? ¿Cómo se ve cuando la vivo bien?" aria-label="En la práctica">${esc(i.def)}</textarea>
   <div class="dts"><label>Desde<input type="date" data-f="I.${i.id}.desde" value="${esc(i.desde||'')}"></label><label>Revisar el<input type="date" data-f="I.${i.id}.revisar" value="${esc(i.revisar||'')}"></label></div>
+  ${typeof i.txt==='string'?`<details class="lk" data-lk="t${i.id}"${LK.has('t'+i.id)?' open':''}><summary>Texto completo (lo que dije tal cual)</summary><textarea class="big" data-f="I.${i.id}.txt" style="min-height:260px" aria-label="Texto completo de la idea">${esc(i.txt)}</textarea></details>`:''}
   ${toca(i)?'<p class="toca">Ya toca revisarla: ¿sigue siendo mía? ¿Responde a mis valores?</p>':''}
   <details class="lk" data-lk="i${i.id}"${LK.has('i'+i.id)?' open':''}><summary>Responde a los valores: <b>${cur.length?esc(cur.map(v=>v.name).join(', ')):'ninguno todavía'}</b></summary>${NIV.map(([k,,p])=>grupo(k,p)).join('')}</details>
   <button class="lnk" data-a="deli">Eliminar</button></div>`};
