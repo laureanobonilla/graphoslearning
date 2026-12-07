@@ -374,7 +374,8 @@ function vSis(){
  ${sec('Ideario','#ideario',(()=>{const a=(S.I||[]).filter(i=>i.estado!=='archivada');return a.length?`<ul class="pr">${a.map(i=>`<li><b>${esc(i.name)}</b> <small class="note">· ${i.estado==='prueba'?'en prueba':'en práctica'}${i.revisar?' · revisar el '+esc(i.revisar):''}</small>${i.def?`<br>${esc(i.def).replace(/\n/g,'<br>')}`:''}${(i.vals||[]).length?`<br><small class="note">Responde a: ${i.vals.map(id=>S.V.find(v=>v.id===id)).filter(Boolean).map(v=>esc(v.name)).join(', ')}</small>`:''}</li>`).join('')}</ul>`:'<p class="empty">Aún sin definir.</p>'})(),'Ideas que estoy poniendo en práctica, y los valores a los que responden.')}
  ${sec('Misión','#mision',fm(S.mision))}${sec('Visión','#mision',fm(S.vision))}
  ${sec('Roles y su meta clave','#mision',S.roles.length?`<ul class="pr">${S.roles.map(r=>`<li><b>${esc(r.name)}</b> — ${esc(r.goal||'sin meta clave todavía')}${r.how?`<br><small class="note">Mis valores en este rol: ${esc(r.how)}</small>`:''}</li>`).join('')}</ul>`:'<p class="empty">Aún sin definir.</p>')}
- ${sec('Metas por rol','#metas',roles.length?roles.map(r=>`<h4>${esc(r)}</h4><ul class="pr">${metas.filter(x=>(x.tag||'Sin rol')===r).map(x=>`<li>${esc(x.t)} <small class="note">· ${esc(x.h||'')}</small></li>`).join('')}</ul>`).join(''):'<p class="empty">Aún sin definir.</p>')}
+ ${sec('Metas generales (rubros permanentes)','#metas',(S.MG||[]).length?`<ul class="pr">${S.MG.map(g=>{const c=(g.vals||[]).map(id=>S.V.find(v=>v.id===id)).filter(v=>v&&v.tier!=='no');return `<li><b>${esc(g.name)}</b>${g.def?` — ${esc(g.def).replace(/\n/g,'<br>')}`:''}${g.now?`<br><small class="note">Ahora: ${esc(g.now).replace(/\n/g,'<br>')}</small>`:''}${c.length?`<br><small class="note">Sirve a: ${esc(c.map(v=>v.name).join(', '))}</small>`:''}</li>`}).join('')}</ul>`:'<p class="empty">Aún sin definir.</p>')}
+ ${sec('Metas por rol, con plazo','#metas',roles.length?roles.map(r=>`<h4>${esc(r)}</h4><ul class="pr">${metas.filter(x=>(x.tag||'Sin rol')===r).map(x=>`<li>${esc(x.t)} <small class="note">· ${esc(x.h||'')}</small></li>`).join('')}</ul>`).join(''):'<p class="empty">Aún sin definir.</p>')}
  ${cap(byId('h3'))}
  ${sec('Mi semana','#horarios',semana())}
  <h2 class="gt">Victoria pública</h2>${['h4','h5','h6'].map(id=>cap(byId(id))).join('')}
@@ -474,10 +475,25 @@ function vMis(){
  <h3>Roles y su meta clave</h3><div class="roles">${S.roles.map(r=>`<div class="rc" data-ro="${r.id}"><input data-f="O.${r.id}.name" value="${esc(r.name)}" aria-label="Rol"><textarea data-f="O.${r.id}.goal" placeholder="Meta clave de este rol…" aria-label="Meta del rol">${esc(r.goal)}</textarea><textarea data-f="O.${r.id}.how" placeholder="Cómo se aplican mis valores en este rol…" aria-label="Cómo aplico mis valores en este rol">${esc(r.how||'')}</textarea><button class="lnk" data-a="delr">Eliminar</button></div>`).join('')}</div>
  <button class="btn ghost" data-a="addr" style="margin-top:12px">Agregar rol</button></div></section>`;
 }
+function vMG(){
+ S.MG=S.MG||[];
+ const cur=g=>(g.vals||[]).map(id=>S.V.find(v=>v.id===id)).filter(v=>v&&v.tier!=='no');
+ const card=g=>{const c=cur(g),ids=c.map(v=>v.id);
+  const grupo=(t,l)=>{const L=S.V.filter(v=>v.tier===t);return L.length?`<h5>${l}</h5>${L.map(v=>`<label class="opt"><input type="checkbox" data-a="mgl" data-p="${v.id}"${ids.includes(v.id)?' checked':''}> <span>${esc(v.name)}</span></label>`).join('')}`:''};
+  return `<div class="vc" data-g="${g.id}"><input class="vn" data-f="MG.${g.id}.name" value="${esc(g.name)}" aria-label="Nombre de la meta general">
+  <textarea data-f="MG.${g.id}.def" placeholder="¿Qué busco aquí, de forma permanente?" aria-label="Qué busco">${esc(g.def||'')}</textarea>
+  <textarea data-f="MG.${g.id}.now" placeholder="¿De qué formas la persigo ahora? (lecturas, proyectos, charlas, hábitos…)" aria-label="Cómo la persigo ahora">${esc(g.now||'')}</textarea>
+  <details class="lk" data-lk="g${g.id}"${LK.has('g'+g.id)?' open':''}><summary>Sirve a los pilares y fines: <b>${c.length?esc(c.map(v=>v.name).join(', ')):'ninguno todavía'}</b></summary>${NIV.slice(0,2).map(([k,,p])=>grupo(k,p)).join('')}</details>
+  <button class="lnk" data-a="delmg">Eliminar</button></div>`};
+ return `<h3>Metas generales (rubros permanentes)</h3><p class="note" style="max-width:62ch">No tienen plazo: son rubros que se persiguen siempre, de formas distintas. Cada una sirve a un pilar o a un fin, y de ellas salen las metas por rol con plazo.</p>
+ ${S.MG.length?`<div class="vgrid">${S.MG.map(card).join('')}</div>`:'<p class="empty">Aún no hay metas generales.</p>'}
+ <form class="addmg"><input aria-label="Nueva meta general" placeholder="Nuevo rubro permanente…"><button class="btn">Agregar</button></form>`;
+}
 function vMet(){
  const rn=S.roles.map(r=>r.name);
  return `<section class="band"><div class="wrap"><h2>Metas y planes</h2>
- <h3>Metas por rol</h3>${list('goals',{ph:'Nueva meta…',sels:[{f:'tag',o:rn},{f:'h',o:HZ}]})}
+ ${vMG()}
+ <h3>Metas por rol, con plazo</h3>${list('goals',{ph:'Nueva meta…',sels:[{f:'tag',o:rn},{f:'h',o:HZ}]})}
  <div class="cols"><div><h3>Experiencias estéticas</h3><p class="note">Qué vale la pena vivir: lo que se puede ya, lo que espera presupuesto y lo que se comparte.</p>${list('exps',{ph:'Nueva experiencia…',sels:[{f:'tag',o:[...new Set(['gratis / ya','con presupuesto',...(S.L.exps||[]).map(x=>x.tag).filter(Boolean)])]}]})}</div>
  <div><h3>Plan de estudio de estética</h3>${list('reads',{ph:'Nuevo libro o autor…'})}<h3>Preguntas que quiero responder</h3><textarea data-f="preguntas" aria-label="Preguntas">${esc(S.preguntas)}</textarea></div></div>
  <h3>Fuentes para informarme</h3><p class="note">Para la lucidez política: líneas distintas y al menos una que trabaje con datos.</p>${list('info',{ph:'Nueva fuente…'})}</div></section>`;
@@ -496,7 +512,7 @@ function render(){
  trazar();
 }
 const fit=t=>{t.style.height='auto';t.style.height=t.scrollHeight+2+'px'};
-function ref(p){const [a,b,c]=p.split('.');if(!b)return[S,a];const coll={C:S.C,V:S.V,R:S.R,O:S.roles,H:S.H,I:S.I,LEG:S.LEG,B:S.B}[a];return[coll.find(x=>x.id===b),c]}
+function ref(p){const [a,b,c]=p.split('.');if(!b)return[S,a];const coll={C:S.C,V:S.V,R:S.R,O:S.roles,H:S.H,I:S.I,MG:S.MG,LEG:S.LEG,B:S.B}[a];return[coll.find(x=>x.id===b),c]}
 function item(el){const li=el.closest('.it');if(!li)return[];const arr=S.L[li.dataset.k];return[arr,arr.find(x=>x.id===li.dataset.id)]}
 
 function save(){status('Cambios sin guardar…');clearTimeout(tm);tm=setTimeout(flush,1500)}
@@ -527,6 +543,7 @@ root.addEventListener('change',e=>{const t=e.target,a=t.dataset.a;
  if(a==='wtp'){const w=semAct(),it=w&&w.items.find(x=>x.id===t.dataset.i);if(it){it.tp=t.value;render();save()}return}
  if(a==='tog'){const[,x]=item(t),k=t.closest('.it').dataset.k;if(x){if(rec(x,k)){x.last=t.checked?hoy():null}else x.done=t.checked;save();render()}return}
  if(a==='ans'){save();return}
+ if(a==='mgl'){const g=S.MG.find(x=>x.id===t.closest('.vc').dataset.g);g.vals=(g.vals||[]).filter(x=>x!==t.dataset.p);if(t.checked)g.vals.push(t.dataset.p);save();render();return}
  if(a==='ilig'){const i=S.I.find(x=>x.id===t.closest('.ic').dataset.i);i.vals=(i.vals||[]).filter(x=>x!==t.dataset.p);if(t.checked)i.vals.push(t.dataset.p);save();render();return}
  if(a==='lig'){const v=S.V.find(x=>x.id===t.closest('.vc').dataset.v);v.pars=(v.pars||[]).filter(i=>i!==t.dataset.p);if(t.checked)v.pars.push(t.dataset.p);save();render();return}
  if(a==='blig'){const b=S.B.find(x=>x.id===t.closest('.bk').dataset.b);b.vals=(b.vals||[]).filter(x=>x!==t.dataset.p);if(t.checked)b.vals.push(t.dataset.p);save();render();return}
@@ -545,15 +562,17 @@ root.addEventListener('submit',e=>{e.preventDefault();const f=e.target;
   ADDW=false;render();save();toast('Bloque agregado');return}
  const inp=f.querySelector('input'),v=inp.value.trim();if(!v)return;
  if(f.classList.contains('addv')){S.V.push({id:nid(),name:v,tier:'req',def:''})}
+ else if(f.classList.contains('addmg')){S.MG=S.MG||[];S.MG.push({id:nid(),name:v,def:'',now:'',vals:[]})}
  else if(f.classList.contains('addi')){S.I.push({id:nid(),name:v,def:'',estado:'prueba',desde:hoy(),revisar:masDias(90),vals:[]})}
  else{const k=f.dataset.k,o={};if(k==='goals'){o.tag=S.roles[0]?.name||'';o.h=HZ[0]}if(k==='exps')o.tag='gratis / ya';if(CAPS.test(k))o.f='Cada semana';S.L[k].push(T(v,o))}
- inp.value='';render();save();const n=root.querySelector(f.classList.contains('addv')?'.addv input':f.classList.contains('addi')?'.addi input':`form.add[data-k="${f.dataset.k}"] input`);if(n)n.focus();
+ inp.value='';render();save();const n=root.querySelector(f.classList.contains('addv')?'.addv input':f.classList.contains('addmg')?'.addmg input':f.classList.contains('addi')?'.addi input':`form.add[data-k="${f.dataset.k}"] input`);if(n)n.focus();
 });
 root.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b||b.tagName==='INPUT'||b.tagName==='TEXTAREA'||b.tagName==='SELECT')return;const a=b.dataset.a;
  if(a==='hl'){HL=HL===b.dataset.n?null:b.dataset.n;aplicaHL();return}
  if(a==='off'||a==='on'){const[,x]=item(b);x.off=a==='off';render();save()}
  else if(a==='del'){const[arr,x]=item(b);del(arr,x,'Elemento')}
  else if(a==='tier'){const v=S.V.find(x=>x.id===b.closest('.vc').dataset.v);v.tier=b.dataset.t;render();save()}
+ else if(a==='delmg'){del(S.MG,S.MG.find(x=>x.id===b.closest('.vc').dataset.g),'Meta general')}
  else if(a==='iest'){const i=S.I.find(x=>x.id===b.closest('.ic').dataset.i);i.estado=b.dataset.e;render();save()}
  else if(a==='deli'){del(S.I,S.I.find(x=>x.id===b.closest('.ic').dataset.i),'Idea')}
  else if(a==='delv'){del(S.V,S.V.find(x=>x.id===b.closest('.vc').dataset.v),'Valor')}
@@ -577,7 +596,7 @@ root.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b||b.
  else if(a==='pcap'){panelCap=b.dataset.c;try{sessionStorage.setItem('7h-pcap',panelCap)}catch(e){}render();const n=document.getElementById('now');if(n)n.scrollIntoView({block:'start'})}
  else if(a==='salir'){e.preventDefault();ID&&ID.logout()}
  else if(a==='copy'){const t=document.getElementById('bk');t.value=JSON.stringify(S,null,1);t.select();navigator.clipboard?.writeText(t.value).then(()=>toast('Respaldo copiado'),()=>toast('Seleccionado: cópialo con Ctrl+C'))}
- else if(a==='import'){try{const o=JSON.parse(document.getElementById('bk').value);if(!o||!o.C||!o.L)throw 0;S=o;if(!S.I)S.I=[];if(!S.B)S.B=[];if(!S.W)S.W=[];migraV();render();save();toast('Respaldo importado')}catch(err){toast('Ese texto no es un respaldo válido')}}
+ else if(a==='import'){try{const o=JSON.parse(document.getElementById('bk').value);if(!o||!o.C||!o.L)throw 0;S=o;if(!S.I)S.I=[];if(!S.MG)S.MG=[];if(!S.B)S.B=[];if(!S.W)S.W=[];migraV();render();save();toast('Respaldo importado')}catch(err){toast('Ese texto no es un respaldo válido')}}
 });
 document.getElementById('toast').addEventListener('click',e=>{if(e.target.dataset.a==='undo'&&lastDel){lastDel.arr.splice(lastDel.i,0,lastDel.obj);lastDel=null;e.currentTarget.classList.remove('show');render();save()}});
 const token=()=>{const u=ID&&ID.currentUser();return u?u.jwt():Promise.reject(new Error('sin sesión'))};
@@ -585,7 +604,7 @@ function api(opt){return token().then(t=>{opt=opt||{};opt.headers=Object.assign(
 function gate(msg,salir){root.innerHTML=`<header class="top"><div class="wrap"><div class="brand"><h1>Mi sistema · 7 hábitos</h1></div></div></header><section class="band"><div class="wrap" style="max-width:520px"><h2>Entrar</h2><p class="note">Esta página es privada. Inicia sesión con tu cuenta.</p>${msg?`<p style="color:var(--acc2);font-weight:700">${esc(msg)}</p>`:''}<button class="btn" id="gbtn" style="margin-top:14px">${salir?'Cerrar sesión':'Iniciar sesión'}</button></div></section>`;document.getElementById('gbtn').onclick=()=>salir?ID.logout():ID.open('login')}
 function cargar(){root.innerHTML='<section class="band"><div class="wrap"><p>Cargando…</p></div></section>';
  api().then(([st,j])=>{
-  if(st===200&&j.data){S=j.data;if(!S.H)S.H=[];if(!S.I)S.I=[];if(!S.B)S.B=[];if(!S.W)S.W=[];migraV();REV=j.rev||0;status('Listo · los cambios se guardan solos');render();
+  if(st===200&&j.data){S=j.data;if(!S.H)S.H=[];if(!S.I)S.I=[];if(!S.MG)S.MG=[];if(!S.B)S.B=[];if(!S.W)S.W=[];migraV();REV=j.rev||0;status('Listo · los cambios se guardan solos');render();
    try{const y=+sessionStorage.getItem('7h-scroll');if(y){sessionStorage.removeItem('7h-scroll');requestAnimationFrame(()=>scrollTo(0,y))}}catch(e){}
 }
   else if(st===200)gate('Aún no están cargados tus datos iniciales. Ejecuta el archivo SQL de arranque en Supabase y recarga.')
