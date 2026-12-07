@@ -118,6 +118,7 @@ summary{cursor:pointer;min-height:44px;display:flex;align-items:center}
 .addv{display:flex;gap:8px;margin-top:18px;max-width:520px}
 .roles{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:12px}
 .esq{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px;margin:12px 0 18px}.ep{background:var(--card);border:1px solid var(--line);border-top:4px solid var(--plum);border-radius:12px;padding:10px 14px}.ep h4{margin:0 0 6px;font-size:16px}.ep ul{margin:0;padding-left:0;list-style:none;border-left:2px solid var(--line)}.ep li{padding:4px 0 4px 12px}.ep .empty{margin:0;font-size:13px;padding:0}.ep.sp{border-top-color:var(--mute);border-style:dashed}
+.en{margin:4px 0 10px;padding-left:18px}.en li{margin:4px 0}.en li.q{color:var(--acc2)}.en li.ok{color:var(--ok)}.esqv h4{margin:14px 0 4px}.esqv p{margin:4px 0}
 .rc{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;display:flex;flex-direction:column;gap:6px}
 .rc input{font-weight:700;border:0;background:none;font-size:17px;padding:4px 0}
 .note{font-size:14px;color:var(--mute)}
@@ -237,7 +238,7 @@ const API='/.netlify/functions/habitos',ID=window.netlifyIdentity;
 
 let tm=null,stTxt='Cargando…',lastDel=null,toastT=null;
 const status=t=>{stTxt=t;const e=document.getElementById('st');if(e)e.textContent=t};
-const VIEWS=[['valores','Valores'],['ideario','Ideario'],['panel','Mi semana'],['horarios','Horarios'],['mision','Misión y visión'],['metas','Metas'],['sistema','Mi sistema'],['capitulos','Capítulos'],['revision','Revisión semanal']];
+const VIEWS=[['valores','Valores'],['ideario','Ideario'],['panel','Mi semana'],['horarios','Horarios'],['mision','Misión y visión'],['metas','Metas'],['mapa','Mapa de ideas'],['sistema','Mi sistema'],['capitulos','Capítulos'],['revision','Revisión semanal']];
 const DIAS=['Todos los días','Lunes a viernes','Lunes','Martes','Miércoles','Jueves','Viernes','Sábado','Domingo','Fin de semana'];
 const GUIA={
  p1:['Mis paradigmas vigentes','Los mapas con que hoy decido y cuáles quiero revisar.'],
@@ -476,6 +477,26 @@ function vMis(){
  <h3>Roles y su meta clave</h3><div class="roles">${S.roles.map(r=>`<div class="rc" data-ro="${r.id}"><input data-f="O.${r.id}.name" value="${esc(r.name)}" aria-label="Rol"><textarea data-f="O.${r.id}.goal" placeholder="Meta clave de este rol…" aria-label="Meta del rol">${esc(r.goal)}</textarea><textarea data-f="O.${r.id}.how" placeholder="Cómo se aplican mis valores en este rol…" aria-label="Cómo aplico mis valores en este rol">${esc(r.how||'')}</textarea><button class="lnk" data-a="delr">Eliminar</button></div>`).join('')}</div>
  <button class="btn ghost" data-a="addr" style="margin-top:12px">Agregar rol</button></div></section>`;
 }
+function esqHtml(t){
+ const L=String(t||'').split('\n');let h='',open=false;
+ const cl=()=>{if(open){h+='</ul>';open=false}};
+ for(const raw of L){const m=raw.match(/^(\s*)(#|-|\?|✓)\s+(.*)$/);
+  if(!m){if(raw.trim()){cl();h+=`<p>${esc(raw)}</p>`}continue}
+  const [,sp,k,x]=m;
+  if(k==='#'){cl();h+=`<h4>${esc(x)}</h4>`}
+  else{if(!open){h+='<ul class="en">';open=true}h+=`<li class="${k==='?'?'q':k==='✓'?'ok':''}" style="margin-left:${Math.min(sp.length,8)*8}px">${k==='?'?'<b>Cabo suelto:</b> ':k==='✓'?'<b>Decidido:</b> ':''}${esc(x)}</li>`}}
+ cl();return h||'<p class="empty">Sin esquema todavía.</p>'}
+function vMapa(){
+ S.NT=S.NT||[];
+ const card=n=>`<div class="vc nt" data-n="${n.id}"><input class="vn" data-f="NT.${n.id}.name" value="${esc(n.name)}" aria-label="Título"><div class="note">${esc(n.fecha||'')}</div>
+  <div class="esqv">${esqHtml(n.esq)}</div>
+  <details class="lk" data-lk="e${n.id}"${LK.has('e'+n.id)?' open':''}><summary>Editar el esquema (# título · - punto · ? cabo suelto · ✓ decidido)</summary><textarea class="big" data-f="NT.${n.id}.esq" style="min-height:240px" aria-label="Esquema">${esc(n.esq||'')}</textarea></details>
+  <details class="lk" data-lk="x${n.id}"${LK.has('x'+n.id)?' open':''}><summary>Texto completo (lo que dije tal cual)</summary><textarea class="big" data-f="NT.${n.id}.txt" style="min-height:320px" aria-label="Texto completo">${esc(n.txt||'')}</textarea></details>
+  <button class="lnk" data-a="delnt">Eliminar</button></div>`;
+ return `<section class="band"><div class="wrap"><h2>Mapa de ideas</h2><p class="note" style="max-width:62ch">Aquí guardo lo que pienso en voz alta: el esquema de lo que dije, qué quedó decidido, cuáles son los cabos sueltos y el texto completo tal cual. Sirve para volver, no para decidir de golpe.</p>
+ ${S.NT.length?`<div class="vgrid" style="grid-template-columns:1fr">${[...S.NT].reverse().map(card).join('')}</div>`:'<p class="empty">Aún no hay notas.</p>'}
+ <form class="addnt"><input aria-label="Nueva nota" placeholder="Nueva nota de ideas…"><button class="btn">Agregar</button></form></div></section>`;
+}
 function vMG(){
  S.MG=S.MG||[];
  const cur=g=>(g.vals||[]).map(id=>S.V.find(v=>v.id===id)).filter(v=>v&&(v.tier==='nucleo'||v.tier==='importante'));
@@ -509,14 +530,14 @@ function vRev(){
 }
 function render(){
  const [v,sel]=route();try{sessionStorage.setItem('7h-view',sel||v);if(sel)sessionStorage.setItem('7h-sel',sel)}catch(e){}
- const body={panel:vPanel,sistema:vSis,capitulos:()=>vCap(sel),valores:vVal,ideario:vIde,mision:vMis,metas:vMet,horarios:vHor,revision:vRev}[v]();
+ const body={panel:vPanel,sistema:vSis,capitulos:()=>vCap(sel),valores:vVal,ideario:vIde,mapa:vMapa,mision:vMis,metas:vMet,horarios:vHor,revision:vRev}[v]();
  root.innerHTML=`<header class="top"><div class="wrap"><div class="brand"><h1>Mi sistema · 7 hábitos</h1><span class="st" id="st" role="status">${esc(stTxt)} · <a href="#" data-a="salir" style="color:inherit">Salir</a></span></div><nav class="tabs scroll">${VIEWS.map(([k,l])=>`<a href="#${k}" class="${v===k?'on':''}">${l}</a>`).join('')}</nav></div></header>${body}
  <footer class="band foot"><div class="wrap"><details><summary>Respaldo e importación</summary><p>Copia el respaldo para guardarlo aparte, o pega uno y presiona Importar.</p><textarea id="bk" aria-label="Respaldo"></textarea><button class="btn ghost" data-a="copy">Copiar respaldo</button> <button class="btn ghost" data-a="import">Importar</button></details></div></footer>`;
  if(!CSS.supports('field-sizing','content'))root.querySelectorAll('textarea').forEach(fit);
  trazar();
 }
 const fit=t=>{t.style.height='auto';t.style.height=t.scrollHeight+2+'px'};
-function ref(p){const [a,b,c]=p.split('.');if(!b)return[S,a];const coll={C:S.C,V:S.V,R:S.R,O:S.roles,H:S.H,I:S.I,MG:S.MG,LEG:S.LEG,B:S.B}[a];return[coll.find(x=>x.id===b),c]}
+function ref(p){const [a,b,c]=p.split('.');if(!b)return[S,a];const coll={C:S.C,V:S.V,R:S.R,O:S.roles,H:S.H,I:S.I,MG:S.MG,NT:S.NT,LEG:S.LEG,B:S.B}[a];return[coll.find(x=>x.id===b),c]}
 function item(el){const li=el.closest('.it');if(!li)return[];const arr=S.L[li.dataset.k];return[arr,arr.find(x=>x.id===li.dataset.id)]}
 
 function save(){status('Cambios sin guardar…');clearTimeout(tm);tm=setTimeout(flush,1500)}
@@ -551,7 +572,7 @@ root.addEventListener('change',e=>{const t=e.target,a=t.dataset.a;
  if(a==='ilig'){const i=S.I.find(x=>x.id===t.closest('.ic').dataset.i);i.vals=(i.vals||[]).filter(x=>x!==t.dataset.p);if(t.checked)i.vals.push(t.dataset.p);save();render();return}
  if(a==='lig'){const v=S.V.find(x=>x.id===t.closest('.vc').dataset.v);v.pars=(v.pars||[]).filter(i=>i!==t.dataset.p);if(t.checked)v.pars.push(t.dataset.p);save();render();return}
  if(a==='blig'){const b=S.B.find(x=>x.id===t.closest('.bk').dataset.b);b.vals=(b.vals||[]).filter(x=>x!==t.dataset.p);if(t.checked)b.vals.push(t.dataset.p);save();render();return}
- if(t.dataset.f&&/^(H\.[^.]+\.(dia|de)|B\.[^.]+\.(tipo|dia|prio|cant|meta))$/.test(t.dataset.f)){save();render();return}
+ if(t.dataset.f&&/^(H\.[^.]+\.(dia|de)|B\.[^.]+\.(tipo|dia|prio|cant|meta)|NT\.[^.]+\.esq)$/.test(t.dataset.f)){save();render();return}
  if(a==='sel'){const[,x]=item(t);if(x){x[t.dataset.sf]=t.value;save();if(t.dataset.sf==='f')render()}return}
  if(a==='txt'||t.dataset.f||t.dataset.r)save();
 });
@@ -566,16 +587,18 @@ root.addEventListener('submit',e=>{e.preventDefault();const f=e.target;
   ADDW=false;render();save();toast('Bloque agregado');return}
  const inp=f.querySelector('input'),v=inp.value.trim();if(!v)return;
  if(f.classList.contains('addv')){S.V.push({id:nid(),name:v,tier:'req',def:''})}
+ else if(f.classList.contains('addnt')){S.NT=S.NT||[];S.NT.push({id:nid(),name:v,fecha:hoy(),esq:'',txt:''})}
  else if(f.classList.contains('addmg')){S.MG=S.MG||[];S.MG.push({id:nid(),name:v,def:'',now:'',vals:[]})}
  else if(f.classList.contains('addi')){S.I.push({id:nid(),name:v,def:'',estado:'prueba',desde:hoy(),revisar:masDias(90),vals:[]})}
  else{const k=f.dataset.k,o={};if(k==='goals'){o.tag=S.roles[0]?.name||'';o.h=HZ[0]}if(k==='exps')o.tag='gratis / ya';if(CAPS.test(k))o.f='Cada semana';S.L[k].push(T(v,o))}
- inp.value='';render();save();const n=root.querySelector(f.classList.contains('addv')?'.addv input':f.classList.contains('addmg')?'.addmg input':f.classList.contains('addi')?'.addi input':`form.add[data-k="${f.dataset.k}"] input`);if(n)n.focus();
+ inp.value='';render();save();const n=root.querySelector(f.classList.contains('addv')?'.addv input':f.classList.contains('addnt')?'.addnt input':f.classList.contains('addmg')?'.addmg input':f.classList.contains('addi')?'.addi input':`form.add[data-k="${f.dataset.k}"] input`);if(n)n.focus();
 });
 root.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b||b.tagName==='INPUT'||b.tagName==='TEXTAREA'||b.tagName==='SELECT')return;const a=b.dataset.a;
  if(a==='hl'){HL=HL===b.dataset.n?null:b.dataset.n;aplicaHL();return}
  if(a==='off'||a==='on'){const[,x]=item(b);x.off=a==='off';render();save()}
  else if(a==='del'){const[arr,x]=item(b);del(arr,x,'Elemento')}
  else if(a==='tier'){const v=S.V.find(x=>x.id===b.closest('.vc').dataset.v);v.tier=b.dataset.t;render();save()}
+ else if(a==='delnt'){del(S.NT,S.NT.find(x=>x.id===b.closest('.vc').dataset.n),'Nota')}
  else if(a==='delmg'){del(S.MG,S.MG.find(x=>x.id===b.closest('.vc').dataset.g),'Meta general')}
  else if(a==='iest'){const i=S.I.find(x=>x.id===b.closest('.ic').dataset.i);i.estado=b.dataset.e;render();save()}
  else if(a==='deli'){del(S.I,S.I.find(x=>x.id===b.closest('.ic').dataset.i),'Idea')}
@@ -600,7 +623,7 @@ root.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b||b.
  else if(a==='pcap'){panelCap=b.dataset.c;try{sessionStorage.setItem('7h-pcap',panelCap)}catch(e){}render();const n=document.getElementById('now');if(n)n.scrollIntoView({block:'start'})}
  else if(a==='salir'){e.preventDefault();ID&&ID.logout()}
  else if(a==='copy'){const t=document.getElementById('bk');t.value=JSON.stringify(S,null,1);t.select();navigator.clipboard?.writeText(t.value).then(()=>toast('Respaldo copiado'),()=>toast('Seleccionado: cópialo con Ctrl+C'))}
- else if(a==='import'){try{const o=JSON.parse(document.getElementById('bk').value);if(!o||!o.C||!o.L)throw 0;S=o;if(!S.I)S.I=[];if(!S.MG)S.MG=[];if(!S.B)S.B=[];if(!S.W)S.W=[];migraV();render();save();toast('Respaldo importado')}catch(err){toast('Ese texto no es un respaldo válido')}}
+ else if(a==='import'){try{const o=JSON.parse(document.getElementById('bk').value);if(!o||!o.C||!o.L)throw 0;S=o;if(!S.I)S.I=[];if(!S.MG)S.MG=[];if(!S.NT)S.NT=[];if(!S.B)S.B=[];if(!S.W)S.W=[];migraV();render();save();toast('Respaldo importado')}catch(err){toast('Ese texto no es un respaldo válido')}}
 });
 document.getElementById('toast').addEventListener('click',e=>{if(e.target.dataset.a==='undo'&&lastDel){lastDel.arr.splice(lastDel.i,0,lastDel.obj);lastDel=null;e.currentTarget.classList.remove('show');render();save()}});
 const token=()=>{const u=ID&&ID.currentUser();return u?u.jwt():Promise.reject(new Error('sin sesión'))};
@@ -608,7 +631,7 @@ function api(opt){return token().then(t=>{opt=opt||{};opt.headers=Object.assign(
 function gate(msg,salir){root.innerHTML=`<header class="top"><div class="wrap"><div class="brand"><h1>Mi sistema · 7 hábitos</h1></div></div></header><section class="band"><div class="wrap" style="max-width:520px"><h2>Entrar</h2><p class="note">Esta página es privada. Inicia sesión con tu cuenta.</p>${msg?`<p style="color:var(--acc2);font-weight:700">${esc(msg)}</p>`:''}<button class="btn" id="gbtn" style="margin-top:14px">${salir?'Cerrar sesión':'Iniciar sesión'}</button></div></section>`;document.getElementById('gbtn').onclick=()=>salir?ID.logout():ID.open('login')}
 function cargar(){root.innerHTML='<section class="band"><div class="wrap"><p>Cargando…</p></div></section>';
  api().then(([st,j])=>{
-  if(st===200&&j.data){S=j.data;if(!S.H)S.H=[];if(!S.I)S.I=[];if(!S.MG)S.MG=[];if(!S.B)S.B=[];if(!S.W)S.W=[];migraV();REV=j.rev||0;status('Listo · los cambios se guardan solos');render();
+  if(st===200&&j.data){S=j.data;if(!S.H)S.H=[];if(!S.I)S.I=[];if(!S.MG)S.MG=[];if(!S.NT)S.NT=[];if(!S.B)S.B=[];if(!S.W)S.W=[];migraV();REV=j.rev||0;status('Listo · los cambios se guardan solos');render();
    try{const y=+sessionStorage.getItem('7h-scroll');if(y){sessionStorage.removeItem('7h-scroll');requestAnimationFrame(()=>scrollTo(0,y))}}catch(e){}
 }
   else if(st===200)gate('Aún no están cargados tus datos iniciales. Ejecuta el archivo SQL de arranque en Supabase y recarga.')
