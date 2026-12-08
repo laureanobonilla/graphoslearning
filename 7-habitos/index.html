@@ -105,7 +105,7 @@ summary{cursor:pointer;min-height:44px;display:flex;align-items:center}
 .legw h3{margin:0 0 8px}.leg .tg{display:block;font-size:13px;font-weight:700;color:var(--mute);margin-bottom:2px}.leg h4{margin:0 0 4px;font-size:16px}.leg p{margin:0;font-size:14px;color:var(--mute);line-height:1.45}.leg input.tg{width:100%;border:0;border-bottom:1px dashed var(--line);background:transparent;padding:2px 0;font:inherit;font-size:13px;font-weight:700;color:var(--mute)}.leg textarea{width:100%;min-height:96px;border:1px solid var(--line);border-radius:8px;background:transparent;padding:6px 8px;font:inherit;font-size:14px;line-height:1.45;color:var(--ink);resize:vertical}.uso{background:var(--card);border:1px solid var(--line);border-left:4px solid var(--plum);border-radius:14px;padding:12px 16px;margin:0 0 14px}.uso h4{margin:0 0 4px;font-size:16px}.uso p{margin:0;font-size:15px;line-height:1.5}.uso input.tg{width:100%;border:0;border-bottom:1px dashed var(--line);background:transparent;font:inherit;font-size:16px;font-weight:700;color:var(--ink);padding:2px 0}.uso textarea{width:100%;min-height:90px;margin-top:6px;border:1px solid var(--line);border-radius:8px;background:transparent;padding:8px 10px;font:inherit;font-size:15px;line-height:1.5;color:var(--ink);resize:vertical}.leg .t0{border:2px solid var(--plum)}.leg .t2{background:var(--bg)}
 .dgw{overflow-x:auto;padding:4px 2px 10px}.dg{position:relative}.dgs{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible}
 .dgs path{fill:none;stroke:var(--edge);stroke-width:1.6;transition:opacity .15s}.dgs path.sk{stroke-dasharray:5 4}.dgs path.hi{stroke:var(--acc);stroke-width:2.6;opacity:1}.dg.hl .dgs path:not(.hi){opacity:.12}
-.lv+.lv{margin-top:54px}.lv.base{padding:14px 0 6px;border-top:5px solid var(--plum)}.dn.b.c{box-shadow:0 0 0 3px var(--acc);font-size:1.3em;min-height:96px}.dn.b{background:var(--plum);color:var(--on);border:0;min-height:84px;font-weight:700;font-size:1.2em}.lvl{margin:0 0 8px;font-size:13px;color:var(--mute);font-weight:700}
+.lv+.lv{margin-top:54px}.lv.base{padding:14px 0 6px;border-top:5px solid var(--plum)}.lgs{display:flex;flex-wrap:wrap;gap:16px}.lg{flex:var(--n) 1 270px;min-width:0;border-top:3px solid var(--mute);padding-top:6px}.lg.amor{border-top-color:var(--acc)}.lg.rec{border-top-color:var(--plum)}.lg.sin{border-top-style:dashed}.lg h5{margin:0 0 8px;font-size:13px;color:var(--mute)}.lg .empty{margin:0;font-size:13px}.lg .lvr.wr{grid-template-columns:repeat(auto-fit,minmax(104px,1fr))}.dn.b.c{box-shadow:0 0 0 3px var(--acc);font-size:1.3em;min-height:96px}.dn.b{background:var(--plum);color:var(--on);border:0;min-height:84px;font-weight:700;font-size:1.2em}.lvl{margin:0 0 8px;font-size:13px;color:var(--mute);font-weight:700}
 .lvr{display:grid;grid-template-columns:repeat(var(--c),minmax(0,1fr));gap:10px 8px;container-type:inline-size}
 .lvr.wr{grid-template-columns:repeat(auto-fill,minmax(104px,1fr))}.dn{font:inherit;font-size:1em;font-weight:700;line-height:1.2;min-height:46px;padding:8px 4px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer;overflow-wrap:break-word;position:relative;z-index:1}
 .dn.p{border:2px solid var(--plum);box-shadow:0 6px 18px #4a1a4422;min-height:56px}.dn.m,.dn.n{background:var(--bg);font-weight:600}.dn.sl0{border-style:dashed}.dn small{display:block;font-weight:500;font-size:.8em;color:var(--mute);margin-top:2px}
@@ -171,21 +171,20 @@ function leyenda(ed){const L=Object.fromEntries(legs().map(x=>[x.id,x]));
 <p class="note">Un valor se puede ligar a cualquier nivel de arriba, no solo al de justo encima: los pilares son el camino más corto hacia los fines, pero un importante o un necesario también puede servir directamente a un pilar o a un fin. Las líneas punteadas saltan de nivel.</p>
 <p class="note">En <b>reserva</b> quedan los valores que quiero tener a mano pero todavía no tomo en cuenta. No cuentan en el mapa.</p></div>`}
 let EDG=[];
+const LADOS=[['amor','Sostienen al Amor'],['com','Compartidos'],['rec','Sostienen al Reconocimiento']];
 function mapa(){
- /* Arriba los Fines; en medio los Importantes y Secundarios; abajo, grandes, los Pilares que sostienen todo. */
- const F=S.V.filter(v=>v.tier==='nucleo'&&!v.g);
- const P=S.V.filter(v=>v.tier==='importante'&&!v.g);
- const par=v=>v.g==='sec'?(v.pars||[]).map(id=>S.V.find(x=>x.id===id)).filter(p=>p&&!p.g&&RK[p.tier]!==undefined&&RK[p.tier]<3):padres(v);
- const idx=(L,p)=>{const i=L.indexOf(p);return i<0?-1:(i+.5)/L.length};
- const bar=v=>{const ix=par(v).map(p=>p.tier==='nucleo'?idx(F,p):idx(P,p)).filter(i=>i>=0);return ix.length?ix.reduce((a,b)=>a+b,0)/ix.length:1e9};
- const M=S.V.filter(v=>v.tier!=='no'&&((v.g==='sec')||(!v.g&&v.tier==='necesario'))).sort((a,b)=>bar(a)-bar(b));
+ /* Arriba los Fines; en medio los Valores importantes; abajo, grandes, los Pilares. Cada fila se divide: Amor | Compartidos | Reconocimiento. */
+ const F=S.V.filter(v=>v.tier==='nucleo');
+ const P=S.V.filter(v=>v.tier==='importante');
+ const M=S.V.filter(v=>v.tier==='necesario');
  EDG=[];
- M.forEach(v=>par(v).forEach(p=>EDG.push([v.id,p.id,false])));
- P.forEach(v=>{const ps=padres(v);if(ps.length&&ps.length<F.length)ps.forEach(f=>EDG.push([v.id,f.id,true]))});
  const chip=(v,c)=>`<button class="dn ${c}" data-a="hl" data-n="${v.id}" aria-pressed="false" title="Ver con qué se liga">${esc(v.name)}</button>`;
- const fila=(l,tit,vacio,modo,cl,extra,cols)=>`<div class="lv${extra||''}"><h4 class="lvl">${tit} · ${l.length}</h4>${l.length?`<div class="lvr ${modo}" style="--c:${modo==='fit'?(cols||l.length):6}">${l.map(v=>chip(v,typeof cl==='function'?cl(v):cl)).join('')}</div>`:`<p class="empty">${vacio}</p>`}</div>`;
- const mc=Math.max(F.length,1);
- return `<div class="dgw"><div class="dg" style="min-width:${Math.max(mc,4)*74}px"><svg class="dgs" aria-hidden="true"></svg>${fila(F,'Fines','Aún no hay fines.','fit','p')}${fila(M,'Valores importantes (revisión semanal o cuando sea necesario)','Aún no hay valores importantes.','wr',v=>v.g==='sec'?'n':'m')}${fila(P,'Pilares: lo que sostiene todo (revisión diaria)','Aún no hay pilares.','fit','b',' base',Math.ceil(P.length/Math.ceil(P.length/6)))}</div></div><p class="note">Toca un valor para ver solo sus ligues. Para ligar uno, usa «Editar y ligar» más abajo.</p>`;
+ const fila=(l,tit,vacio,cl,extra)=>{
+  const gr=LADOS.map(([k,t])=>[k,t,l.filter(v=>v.lado===k)]);const sin=l.filter(v=>!['amor','com','rec'].includes(v.lado));
+  if(sin.length)gr.push(['sin','Sin asignar',sin]);
+  return `<div class="lv${extra||''}"><h4 class="lvl">${tit} · ${l.length}</h4>${l.length?`<div class="lgs">${gr.map(([k,t,L])=>`<div class="lg ${k}" style="--n:${Math.max(L.length,1)}"><h5>${t} · ${L.length}</h5>${L.length?`<div class="lvr wr">${L.map(v=>chip(v,cl)).join('')}</div>`:'<p class="empty">Ninguno</p>'}</div>`).join('')}</div>`:`<p class="empty">${vacio}</p>`}</div>`};
+ const ff=`<div class="lv"><h4 class="lvl">Fines · ${F.length}</h4>${F.length?`<div class="lvr fit" style="--c:${F.length}">${F.map(v=>chip(v,'p')).join('')}</div>`:'<p class="empty">Aún no hay fines.</p>'}</div>`;
+ return `<div class="dgw"><div class="dg"><svg class="dgs" aria-hidden="true"></svg>${ff}${fila(M,'Valores importantes (revisión semanal o cuando sea necesario)','Aún no hay valores importantes.','m')}${fila(P,'Pilares: lo que sostiene todo (revisión diaria)','Aún no hay pilares.','b',' base')}</div></div><p class="note">Cada fila se divide en lo que sostiene al Amor, lo compartido y lo que sostiene al Reconocimiento. Para cambiar de lado un valor, usa «Editar y ligar» más abajo.</p>`;
 }
 function trazar(){
  const dg=root.querySelector('.dg');if(!dg)return;const sv=dg.querySelector('.dgs'),R=dg.getBoundingClientRect();
@@ -444,7 +443,7 @@ function vVal(){
   const chk=o=>`<label class="opt"><input type="checkbox" data-a="lig" data-p="${o.id}"${cur.includes(o)?' checked':''}> <span>${esc(o.name)}${o.tier!=='importante'&&o.tier!=='nucleo'&&sup(o)?` <small class="note">· ${esc(sup(o))}</small>`:''}</span></label>`;
   const gr=NIV.filter(([k])=>RK[k]<RK[v.tier]).map(([k,,p])=>{const L=S.V.filter(x=>x.tier===k);return L.length?`<h5>${p}</h5>${L.map(chk).join('')}`:''}).join('');
   return `<details class="lk" data-lk="${v.id}"${LK.has(v.id)?' open':''}><summary>Sirve a: <b>${cur.length?esc(cur.map(p=>p.name).join(', ')):'ninguno todavía'}</b></summary>${gr||'<p class="note">Aún no hay valores de niveles superiores para ligar.</p>'}</details>`;};
- const card=v=>`<div class="vc t-${v.tier}" data-v="${v.id}"><input class="vn" data-f="V.${v.id}.name" value="${esc(v.name)}" aria-label="Nombre del valor"><div class="seg" role="group" aria-label="Nivel">${TIERS.map(([k,l])=>`<button data-a="tier" data-t="${k}" class="${v.tier===k?'on':''}">${l}</button>`).join('')}</div>${lk(v)}<textarea data-f="V.${v.id}.def" placeholder="¿Qué significa para mí este valor?" aria-label="Definición">${esc(v.def)}</textarea><button class="lnk" data-a="delv">Eliminar</button></div>`;
+ const card=v=>`<div class="vc t-${v.tier}" data-v="${v.id}"><input class="vn" data-f="V.${v.id}.name" value="${esc(v.name)}" aria-label="Nombre del valor"><div class="seg" role="group" aria-label="Nivel">${TIERS.map(([k,l])=>`<button data-a="tier" data-t="${k}" class="${v.tier===k?'on':''}">${l}</button>`).join('')}</div>${v.tier==="importante"||v.tier==="necesario"?`<div class="seg" role="group" aria-label="Lado">${[["amor","Amor"],["com","Ambos"],["rec","Reconocimiento"]].map(([k,l])=>`<button data-a="lado" data-l="${k}" class="${v.lado===k?"on":""}">${l}</button>`).join("")}</div>`:""}${lk(v)}<textarea data-f="V.${v.id}.def" placeholder="¿Qué significa para mí este valor?" aria-label="Definición">${esc(v.def)}</textarea><button class="lnk" data-a="delv">Eliminar</button></div>`;
  const ord=v=>{const p=padres(v)[0];return p?S.V.indexOf(p):1e9};
  const grp=(k,l,nota)=>{const vs=S.V.filter(v=>!v.g&&v.tier===k).sort((a,b)=>ord(a)-ord(b));return vs.length?`<h3>${l} <span class="note">· ${vs.length}</span></h3>${nota?`<p class="note">${nota}</p>`:''}<div class="vgrid">${vs.map(card).join('')}</div>`:''};
  return `<section class="band"><div class="wrap"><h2>Mis valores</h2>${leyenda(true)}
@@ -601,6 +600,7 @@ root.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b||b.
  if(a==='hl'){HL=HL===b.dataset.n?null:b.dataset.n;aplicaHL();return}
  if(a==='off'||a==='on'){const[,x]=item(b);x.off=a==='off';render();save()}
  else if(a==='del'){const[arr,x]=item(b);del(arr,x,'Elemento')}
+ else if(a==='lado'){const v=S.V.find(x=>x.id===b.closest('.vc').dataset.v);v.lado=b.dataset.l;render();save()}
  else if(a==='grp'){const v=S.V.find(x=>x.id===b.closest('.vc').dataset.v);if(b.dataset.g)v.g=b.dataset.g;else delete v.g;render();save()}
  else if(a==='tier'){const v=S.V.find(x=>x.id===b.closest('.vc').dataset.v);v.tier=b.dataset.t;render();save()}
  else if(a==='delnt'){del(S.NT,S.NT.find(x=>x.id===b.closest('.vc').dataset.n),'Nota')}
