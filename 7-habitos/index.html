@@ -174,19 +174,18 @@ let EDG=[];
 function mapa(){
  /* Arriba los Fines; en medio los Importantes y Secundarios; abajo, grandes, los Pilares que sostienen todo. */
  const F=S.V.filter(v=>v.tier==='nucleo'&&!v.g);
- const cen=v=>/^(an[aá]lisis|investigaci[oó]n)/i.test(v.name);
- const P=S.V.filter(v=>v.tier==='importante'&&!v.g).sort((a,b)=>(cen(b)?1:0)-(cen(a)?1:0));
+ const P=S.V.filter(v=>v.tier==='importante'&&!v.g);
  const par=v=>v.g==='sec'?(v.pars||[]).map(id=>S.V.find(x=>x.id===id)).filter(p=>p&&!p.g&&RK[p.tier]!==undefined&&RK[p.tier]<3):padres(v);
  const idx=(L,p)=>{const i=L.indexOf(p);return i<0?-1:(i+.5)/L.length};
  const bar=v=>{const ix=par(v).map(p=>p.tier==='nucleo'?idx(F,p):idx(P,p)).filter(i=>i>=0);return ix.length?ix.reduce((a,b)=>a+b,0)/ix.length:1e9};
- const M=S.V.filter(v=>v.tier!=='no'&&((v.g==='sec')||(!v.g&&v.tier==='necesario'&&par(v).length>0))).sort((a,b)=>bar(a)-bar(b));
+ const M=S.V.filter(v=>v.tier!=='no'&&((v.g==='sec')||(!v.g&&v.tier==='necesario'))).sort((a,b)=>bar(a)-bar(b));
  EDG=[];
  M.forEach(v=>par(v).forEach(p=>EDG.push([v.id,p.id,false])));
  P.forEach(v=>{const ps=padres(v);if(ps.length&&ps.length<F.length)ps.forEach(f=>EDG.push([v.id,f.id,true]))});
  const chip=(v,c)=>`<button class="dn ${c}" data-a="hl" data-n="${v.id}" aria-pressed="false" title="Ver con qué se liga">${esc(v.name)}</button>`;
- const fila=(l,tit,vacio,modo,cl,extra)=>`<div class="lv${extra||''}"><h4 class="lvl">${tit} · ${l.length}</h4>${l.length?`<div class="lvr ${modo}" style="--c:${modo==='fit'?l.length:6}">${l.map(v=>chip(v,typeof cl==='function'?cl(v):cl)).join('')}</div>`:`<p class="empty">${vacio}</p>`}</div>`;
+ const fila=(l,tit,vacio,modo,cl,extra,cols)=>`<div class="lv${extra||''}"><h4 class="lvl">${tit} · ${l.length}</h4>${l.length?`<div class="lvr ${modo}" style="--c:${modo==='fit'?(cols||l.length):6}">${l.map(v=>chip(v,typeof cl==='function'?cl(v):cl)).join('')}</div>`:`<p class="empty">${vacio}</p>`}</div>`;
  const mc=Math.max(F.length,1);
- return `<div class="dgw"><div class="dg" style="min-width:${Math.max(mc,4)*74}px"><svg class="dgs" aria-hidden="true"></svg>${fila(F,'Fines','Aún no hay fines.','fit','p')}${fila(M,'Valores importantes','Aún no hay valores importantes ligados.','wr',v=>v.g==='sec'?'n':'m')}${fila(P,'Pilares: lo que sostiene todo','Aún no hay pilares.','wr',v=>cen(v)?'b c':'b',' base')}</div></div><p class="note">Toca un valor para ver solo sus ligues. Para ligar uno, usa «Editar y ligar» más abajo.</p>`;
+ return `<div class="dgw"><div class="dg" style="min-width:${Math.max(mc,4)*74}px"><svg class="dgs" aria-hidden="true"></svg>${fila(F,'Fines','Aún no hay fines.','fit','p')}${fila(M,'Valores importantes','Aún no hay valores importantes ligados.','wr',v=>v.g==='sec'?'n':'m')}${fila(P,'Pilares: lo que sostiene todo','Aún no hay pilares.','fit','b',' base',Math.ceil(P.length/Math.ceil(P.length/6)))}</div></div><p class="note">Toca un valor para ver solo sus ligues. Para ligar uno, usa «Editar y ligar» más abajo.</p>`;
 }
 function trazar(){
  const dg=root.querySelector('.dg');if(!dg)return;const sv=dg.querySelector('.dgs'),R=dg.getBoundingClientRect();
