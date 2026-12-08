@@ -185,7 +185,7 @@ function mapa(){
  const chip=(v,c)=>`<button class="dn ${c}" data-a="hl" data-n="${v.id}" aria-pressed="false" title="Ver con qué se liga">${esc(v.name)}</button>`;
  const fila=(l,tit,vacio,modo,cl,extra,cols)=>`<div class="lv${extra||''}"><h4 class="lvl">${tit} · ${l.length}</h4>${l.length?`<div class="lvr ${modo}" style="--c:${modo==='fit'?(cols||l.length):6}">${l.map(v=>chip(v,typeof cl==='function'?cl(v):cl)).join('')}</div>`:`<p class="empty">${vacio}</p>`}</div>`;
  const mc=Math.max(F.length,1);
- return `<div class="dgw"><div class="dg" style="min-width:${Math.max(mc,4)*74}px"><svg class="dgs" aria-hidden="true"></svg>${fila(F,'Fines','Aún no hay fines.','fit','p')}${fila(M,'Valores importantes','Aún no hay valores importantes ligados.','wr',v=>v.g==='sec'?'n':'m')}${fila(P,'Pilares: lo que sostiene todo','Aún no hay pilares.','fit','b',' base',Math.ceil(P.length/Math.ceil(P.length/6)))}</div></div><p class="note">Toca un valor para ver solo sus ligues. Para ligar uno, usa «Editar y ligar» más abajo.</p>`;
+ return `<div class="dgw"><div class="dg" style="min-width:${Math.max(mc,4)*74}px"><svg class="dgs" aria-hidden="true"></svg>${fila(F,'Fines','Aún no hay fines.','fit','p')}${fila(M,'Valores importantes (revisión semanal o cuando sea necesario)','Aún no hay valores importantes.','wr',v=>v.g==='sec'?'n':'m')}${fila(P,'Pilares: lo que sostiene todo (revisión diaria)','Aún no hay pilares.','fit','b',' base',Math.ceil(P.length/Math.ceil(P.length/6)))}</div></div><p class="note">Toca un valor para ver solo sus ligues. Para ligar uno, usa «Editar y ligar» más abajo.</p>`;
 }
 function trazar(){
  const dg=root.querySelector('.dg');if(!dg)return;const sv=dg.querySelector('.dgs'),R=dg.getBoundingClientRect();
@@ -450,7 +450,7 @@ function vVal(){
  return `<section class="band"><div class="wrap"><h2>Mis valores</h2>${leyenda(true)}
  <div class="sx"><h3 style="margin-top:0">Mi mapa de valores</h3>${mapa()}${grLista('her')}</div>
  <h3 style="margin-top:28px">Editar y ligar</h3>
- ${NIV.map(([k,,p])=>grp(k,p)).join('')}${grp('no','Reserva','Valores que quiero tener a mano pero todavía no tomo en cuenta. No cuentan en el mapa.')}
+ ${NIV.map(([k,,p])=>grp(k,p+(k==='importante'?' (revisión diaria)':k==='necesario'?' (revisión semanal o cuando sea necesario)':''))).join('')}${grp('no','Reserva','Valores que quiero tener a mano pero todavía no tomo en cuenta. No cuentan en el mapa.')}
  <form class="addv"><input aria-label="Nuevo valor" placeholder="Nuevo valor (empieza como necesario)…"><button class="btn">Agregar</button></form></div></section>`;
 }
 const ESTADOS=[['prueba','En prueba'],['practica','En práctica'],['archivada','Archivada']];
