@@ -446,7 +446,7 @@ function vVal(){
  const ord=v=>{const p=padres(v)[0];return p?S.V.indexOf(p):1e9};
  const grp=(k,l,nota)=>{const vs=S.V.filter(v=>!v.g&&v.tier===k).sort((a,b)=>ord(a)-ord(b));return vs.length?`<h3>${l} <span class="note">· ${vs.length}</span></h3>${nota?`<p class="note">${nota}</p>`:''}<div class="vgrid">${vs.map(card).join('')}</div>`:''};
  return `<section class="band"><div class="wrap"><h2>Mis valores</h2>${leyenda(true)}
- <div class="sx"><h3 style="margin-top:0">Mi mapa de valores</h3>${mapa()}</div>
+ <div class="sx"><h3 style="margin-top:0">Mi mapa de valores</h3>${mapa()}${grLista()}</div>
  <h3 style="margin-top:28px">Editar y ligar</h3>
  ${NIV.map(([k,,p])=>grp(k,p)).join('')}${GR.map(([g,l,n])=>{const vs=S.V.filter(v=>v.g===g&&v.tier!=='no');return vs.length?`<h3>${l} <span class="note">· ${vs.length}</span></h3><p class="note">${n}</p><div class="vgrid">${vs.map(card).join('')}</div>`:''}).join('')}${grp('no','Reserva','Valores que quiero tener a mano pero todavía no tomo en cuenta. No cuentan en el mapa.')}
  <form class="addv"><input aria-label="Nuevo valor" placeholder="Nuevo valor (empieza como necesario)…"><button class="btn">Agregar</button></form></div></section>`;
