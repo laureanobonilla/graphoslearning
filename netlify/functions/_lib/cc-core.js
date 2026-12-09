@@ -79,5 +79,6 @@ const normCode = (c) => String(c || '').toUpperCase().replace(/[^A-Z0-9]/g, '').
 
 // Nombre de usuario: lo da el dueño; se guarda en minúsculas (columna email, que ya es única).
 const normUser = (v) => { const n = String(v || '').trim().toLowerCase().replace(/\s+/g, ' '); return /^[\p{L}\p{N}._@ -]{2,40}$/u.test(n) ? n : ''; };
+const CC_PREVIEW_SECS = Number(process.env.CC_PREVIEW_SECS) > 0 ? Number(process.env.CC_PREVIEW_SECS) : 60;
 const publicUser = (u, used) => ({ id: u.id, email: u.email, quota: u.quota, used, unlocked: !!u.unlocked });
-module.exports = Object.assign({}, Q, { DEFAULT_QUOTA, DAILY_MAX, json, ins, sel, upd, count, hashPw, sha, safeEq, EMAIL_RE, normUser, newSession, userFrom, isAdmin, unlockCode, normCode, publicUser });
+module.exports = Object.assign({}, Q, { DEFAULT_QUOTA, DAILY_MAX, json, ins, sel, upd, count, hashPw, sha, safeEq, EMAIL_RE, normUser, CC_PREVIEW_SECS, newSession, userFrom, isAdmin, unlockCode, normCode, publicUser });

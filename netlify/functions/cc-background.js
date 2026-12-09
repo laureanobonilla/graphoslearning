@@ -52,7 +52,9 @@ exports.handler = async (event) => {
         if (!outs.length) for (const sid of (job.song_ids || []).slice(0, 2)) { try { const d = await C.mozart('POST', `/songs/${encodeURIComponent(sid)}/download`, { format: 'mp3' }); if (d.url) outs.push({ url: d.url, content_type: d.content_type }); } catch (_e) { /* siguiente */ } }
         for (let i = 0; i < outs.length; i++) {
             const r = await fetch(outs[i].url); if (!r.ok) continue;
-            await C.putAudio(`cc/${id}/v${i + 1}.mp3`, Buffer.from(await r.arrayBuffer()), outs[i].content_type || 'audio/mpeg'); saved++;
+            const audio = Buffer.from(await r.arrayBuffer()), ct = outs[i].content_type || 'audio/mpeg';
+            await C.putAudio(`cc/${id}/v${i + 1}.mp3`, audio, ct);
+            await C.putAudio(`cc/${id}/p${i + 1}.mp3`, C.previewCut(audio, C.CC_PREVIEW_SECS), ct); saved++;   // adelanto de 1 min hasta que tenga su clave
         }
         if (!saved) return await fail(id, 'sin audio guardado');
         await patch(id, { status: 'ready', versions: saved });
