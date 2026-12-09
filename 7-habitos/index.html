@@ -506,7 +506,7 @@ function vMG(){
  S.MG=S.MG||[];
  const cur=g=>(g.vals||[]).map(id=>S.V.find(v=>v.id===id)).filter(v=>v&&(v.tier==='nucleo'||v.tier==='importante'));
  const pil=S.V.filter(v=>v.tier==='nucleo'),sin=S.MG.filter(g=>!pil.some(f=>(g.vals||[]).includes(f.id)));
- const esq=`<div class="esq">${pil.map(p=>{const L=S.MG.filter(g=>(g.vals||[]).includes(p.id));return `<div class="ep"><h4>${esc(p.name)}</h4>${L.length?`<ul>${L.map(g=>`<li>${esc(g.name)}</li>`).join('')}</ul>`:'<p class="empty">Sin metas generales</p>'}</div>`}).join('')}${sin.length?`<div class="ep sp"><h4>Sin fin todavía (lígala a un fin en su tarjeta)</h4><ul>${sin.map(g=>`<li>${esc(g.name)}</li>`).join('')}</ul></div>`:''}</div>`;
+ const esq=`<div class="esq">${pil.map(p=>{const L=S.MG.filter(g=>(g.vals||[]).includes(p.id));return `<div class="ep"><h4>${esc(p.name)}</h4>${L.length?`<ul>${L.map(g=>`<li>${esc(g.name)}</li>`).join('')}</ul>`:'<p class="empty">Sin metas generales</p>'}</div>`}).join('')}</div>`;
  const card=g=>{const c=cur(g),ids=c.map(v=>v.id);
   const grupo=(t,l)=>{const L=S.V.filter(v=>v.tier===t);return L.length?`<h5>${l}</h5>${L.map(v=>`<label class="opt"><input type="checkbox" data-a="mgl" data-p="${v.id}"${ids.includes(v.id)?' checked':''}> <span>${esc(v.name)}</span></label>`).join('')}`:''};
   return `<div class="vc" data-g="${g.id}"><input class="vn" data-f="MG.${g.id}.name" value="${esc(g.name)}" aria-label="Nombre de la meta general">
