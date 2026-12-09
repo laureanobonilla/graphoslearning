@@ -108,7 +108,7 @@ summary{cursor:pointer;min-height:44px;display:flex;align-items:center}
 .lv+.lv{margin-top:54px}.lv.base{padding:14px 0 6px;border-top:5px solid var(--plum)}.lgs{display:flex;flex-wrap:wrap;gap:16px}.lg{flex:var(--n) 1 270px;min-width:0;border-top:3px solid var(--mute);padding-top:6px}.lg.amor{border-top-color:var(--acc)}.lg.rec{border-top-color:var(--plum)}.lg.sin{border-top-style:dashed}.lg h5{margin:0 0 8px;font-size:13px;color:var(--mute)}.lg .empty{margin:0;font-size:13px}.lg .lvr.wr{grid-template-columns:repeat(auto-fit,minmax(104px,1fr))}.dn.b.c{box-shadow:0 0 0 3px var(--acc);font-size:1.3em;min-height:96px}.dn.b{background:var(--plum);color:var(--on);border:0;min-height:84px;font-weight:700;font-size:1.2em}.lvl{margin:0 0 8px;font-size:13px;color:var(--mute);font-weight:700}
 .lvr{display:grid;grid-template-columns:repeat(var(--c),minmax(0,1fr));gap:10px 8px;container-type:inline-size}
 .lvr.wr{grid-template-columns:repeat(auto-fill,minmax(104px,1fr))}.dn{font:inherit;font-size:1em;font-weight:700;line-height:1.2;min-height:46px;padding:8px 4px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer;overflow-wrap:break-word;position:relative;z-index:1}
-.dn.p{border:2px solid var(--plum);box-shadow:0 6px 18px #4a1a4422;min-height:56px}.dn.m,.dn.n{background:var(--bg);font-weight:600}.dn.sl0{border-style:dashed}.dn.ua::after,.dn.ur::after{content:"";position:absolute;top:5px;right:5px;width:10px;height:10px;border-radius:50%;border:2px solid #fff}.dn.ua::after{background:#ff5a4e}.dn.ur::after{background:#e8b64c}.dn small{display:block;font-weight:500;font-size:.8em;color:var(--mute);margin-top:2px}
+.dn.p{border:2px solid var(--plum);box-shadow:0 6px 18px #4a1a4422;min-height:56px}.dn.m,.dn.n{background:var(--bg);font-weight:600}.dn.sl0{border-style:dashed}.dn.ua::after,.dn.ur::after{content:"";position:absolute;top:5px;right:5px;width:10px;height:10px;border-radius:50%;border:2px solid #fff}.dn.ua::after{background:#ff5a4e}.dn.ur::after{background:#e8b64c}.oe{display:flex;gap:8px;align-items:center;margin:4px 0;flex-wrap:wrap}.oe .q{flex:1;min-width:140px}.ob h5{margin:12px 0 4px}.dn small{display:block;font-weight:500;font-size:.8em;color:var(--mute);margin-top:2px}
 .dn.on{outline:3px solid var(--acc);outline-offset:1px}.dg.hl .dn:not(.on):not(.ne){opacity:.3}
 @media(max-width:1000px){.leg{grid-template-columns:repeat(2,1fr)}}@media(max-width:560px){.leg{grid-template-columns:1fr}}
 .dts{display:flex;gap:12px;flex-wrap:wrap}.dts label{display:grid;gap:4px;font-size:13px;font-weight:700;color:var(--mute)}.dts input{height:40px;border:1px solid var(--line);border-radius:8px;background:var(--bg);padding:0 8px;color:var(--ink)}
@@ -405,6 +405,7 @@ function bloques(){
   const mt=+b.meta||0;
   return `<div class="bk t-${b.tipo} p${prio(b)}" data-b="${b.id}"><div class="bt"><input class="bn" data-f="B.${b.id}.name" value="${esc(b.name)}" placeholder="Nombre del bloque" aria-label="Nombre del bloque"><label class="bcn">Cuántos<input type="number" min="0" max="20" inputmode="numeric" data-f="B.${b.id}.cant" value="${esc(b.cant??'')}" aria-label="Cantidad de bloques de 25 minutos"></label></div>
   <div class="bs"><label class="bch">Hora aprox. (opcional)<span class="hh"><input type="time" data-f="B.${b.id}.de" value="${esc(b.de||'')}" aria-label="Desde"><input type="time" data-f="B.${b.id}.a" value="${esc(b.a||'')}" aria-label="Hasta"></span></label><select data-f="B.${b.id}.tipo" aria-label="Tipo">${TB.map(([k,l])=>`<option value="${k}"${b.tipo===k?' selected':''}>${l}</option>`).join('')}</select><select data-f="B.${b.id}.dia" aria-label="Cuándo">${opt(DIAS,b.dia)}</select><select data-f="B.${b.id}.prio" aria-label="Prioridad">${PR.map(([k,l])=>`<option value="${k}"${prio(b)===k?' selected':''}>${l}</option>`).join('')}</select><select data-f="B.${b.id}.rol" aria-label="Rol"><option value="">Sin rol</option>${opt(rn,b.rol)}</select></div>
+  <label class="bch">Responde a<select data-f="B.${b.id}.ob" aria-label="Objetivo al que responde"><option value="">(ningún objetivo todavía)</option>${(S.OB||[]).filter(o=>o.estado!=='hecho').map(o=>`<optgroup label="${esc(o.name)}"><option value="${o.id}"${b.ob===o.id?' selected':''}>Todo el objetivo general</option>${(S.OE||[]).filter(e=>e.ob===o.id).map(e=>`<option value="${e.id}"${b.ob===e.id?' selected':''}>${esc(e.name)}</option>`).join('')}</optgroup>`).join('')}</select></label>
   <input class="q" data-f="B.${b.id}.nota" value="${esc(b.nota||'')}" placeholder="¿Cuándo y cómo? (ej.: después del último bloque de trabajo)" aria-label="Nota">
   <details class="lk" data-lk="${key}"${LK.has(key)?' open':''}><summary>Sirve a: <b>${cur.length?esc(cur.map(v=>v.name).join(', ')):'ningún valor todavía'}</b></summary>${gr||'<p class="note">Aún no hay valores.</p>'}</details>
   <div class="bm"><label>Meta (bloques)<input type="number" min="0" inputmode="numeric" data-f="B.${b.id}.meta" value="${esc(b.meta||'')}" placeholder="opcional" aria-label="Meta total de bloques"></label>${mt?`<span class="pg"><button class="ib" data-a="bh" data-d="-1" aria-label="Quitar uno">−</button><b>${+b.hechos||0} de ${mt}</b><button class="ib" data-a="bh" data-d="1" aria-label="Sumar uno">+</button></span>`:''}<button class="lnk" data-a="delb">Eliminar</button></div></div>`};
@@ -504,8 +505,8 @@ function vMapa(){
 function vMG(){
  S.MG=S.MG||[];
  const cur=g=>(g.vals||[]).map(id=>S.V.find(v=>v.id===id)).filter(v=>v&&(v.tier==='nucleo'||v.tier==='importante'));
- const pil=S.V.filter(v=>v.tier==='nucleo'||(v.tier==='importante'&&S.MG.some(g=>(g.vals||[]).includes(v.id)))),sin=S.MG.filter(g=>!cur(g).length);
- const esq=`<div class="esq">${pil.map(p=>{const L=S.MG.filter(g=>(g.vals||[]).includes(p.id));return `<div class="ep"><h4>${esc(p.name)}</h4>${L.length?`<ul>${L.map(g=>`<li>${esc(g.name)}</li>`).join('')}</ul>`:'<p class="empty">Sin metas generales</p>'}</div>`}).join('')}${sin.length?`<div class="ep sp"><h4>Sin fin ni pilar todavía</h4><ul>${sin.map(g=>`<li>${esc(g.name)}</li>`).join('')}</ul></div>`:''}</div>`;
+ const pil=S.V.filter(v=>v.tier==='nucleo'),sin=S.MG.filter(g=>!pil.some(f=>(g.vals||[]).includes(f.id)));
+ const esq=`<div class="esq">${pil.map(p=>{const L=S.MG.filter(g=>(g.vals||[]).includes(p.id));return `<div class="ep"><h4>${esc(p.name)}</h4>${L.length?`<ul>${L.map(g=>`<li>${esc(g.name)}</li>`).join('')}</ul>`:'<p class="empty">Sin metas generales</p>'}</div>`}).join('')}${sin.length?`<div class="ep sp"><h4>Sin fin todavía (lígala a un fin en su tarjeta)</h4><ul>${sin.map(g=>`<li>${esc(g.name)}</li>`).join('')}</ul></div>`:''}</div>`;
  const card=g=>{const c=cur(g),ids=c.map(v=>v.id);
   const grupo=(t,l)=>{const L=S.V.filter(v=>v.tier===t);return L.length?`<h5>${l}</h5>${L.map(v=>`<label class="opt"><input type="checkbox" data-a="mgl" data-p="${v.id}"${ids.includes(v.id)?' checked':''}> <span>${esc(v.name)}</span></label>`).join('')}`:''};
   return `<div class="vc" data-g="${g.id}"><input class="vn" data-f="MG.${g.id}.name" value="${esc(g.name)}" aria-label="Nombre de la meta general">
@@ -513,15 +514,33 @@ function vMG(){
   <textarea data-f="MG.${g.id}.now" placeholder="¿De qué formas la persigo ahora? (lecturas, proyectos, charlas, hábitos…)" aria-label="Cómo la persigo ahora">${esc(g.now||'')}</textarea>
   <details class="lk" data-lk="g${g.id}"${LK.has('g'+g.id)?' open':''}><summary>Fines y pilares a los que sirve: <b>${c.length?esc(c.map(v=>v.name).join(', ')):'ninguno todavía'}</b></summary>${grupo('nucleo','Fines')}${grupo('importante','Pilares')}</details>
   <button class="lnk" data-a="delmg">Eliminar</button></div>`};
- return `<h3>Metas generales (rubros permanentes)</h3><p class="note" style="max-width:62ch">No tienen plazo: son rubros que se persiguen siempre, de formas distintas. Cada una cuelga de uno o más fines o pilares, y de ellas salen las metas por rol con plazo.</p>
+ return `<h3>Metas generales (rubros permanentes)</h3><p class="note" style="max-width:62ch">No tienen plazo: son rubros que se persiguen siempre, de formas distintas. Cada una cuelga de uno o más fines (Amor, Reconocimiento). De ellas salen los objetivos con inicio y fin, que están más abajo.</p>
  ${esq}
  ${S.MG.length?`<div class="vgrid">${S.MG.map(card).join('')}</div>`:'<p class="empty">Aún no hay metas generales.</p>'}
  <form class="addmg"><input aria-label="Nueva meta general" placeholder="Nuevo rubro permanente…"><button class="btn">Agregar</button></form>`;
+}
+function vObj(){
+ S.OB=S.OB||[];S.OE=S.OE||[];S.MG=S.MG||[];
+ const est=[['activo','En curso'],['pausa','En pausa'],['hecho','Terminado']];
+ const card=o=>{const L=S.OE.filter(e=>e.ob===o.id),h=L.filter(e=>e.hecho).length,mg=S.MG.filter(g=>(o.mg||[]).includes(g.id)),key='o'+o.id;
+  return `<div class="vc ob" data-o="${o.id}"><input class="vn" data-f="OB.${o.id}.name" value="${esc(o.name)}" aria-label="Nombre del objetivo general">
+  <textarea data-f="OB.${o.id}.def" placeholder="¿Qué quiero lograr y para qué? ¿Cómo sabré que terminó?" aria-label="Qué quiero lograr">${esc(o.def||'')}</textarea>
+  <div class="bs"><label class="bch">Desde<input type="date" data-f="OB.${o.id}.ini" value="${esc(o.ini||'')}" aria-label="Desde"></label><label class="bch">Hasta<input type="date" data-f="OB.${o.id}.fin" value="${esc(o.fin||'')}" aria-label="Hasta"></label></div>
+  <div class="seg" role="group" aria-label="Estado">${est.map(([k,l])=>`<button data-a="obest" data-e="${k}" class="${(o.estado||'activo')===k?'on':''}">${l}</button>`).join('')}</div>
+  <details class="lk" data-lk="${key}"${LK.has(key)?' open':''}><summary>Meta general a la que responde: <b>${mg.length?esc(mg.map(g=>g.name).join(', ')):'ninguna todavía'}</b></summary>${S.MG.map(g=>`<label class="opt"><input type="checkbox" data-a="obmg" data-p="${g.id}"${(o.mg||[]).includes(g.id)?' checked':''}> <span>${esc(g.name)}</span></label>`).join('')||'<p class="note">Aún no hay metas generales.</p>'}</details>
+  <h5>Objetivos específicos · ${h} de ${L.length}</h5>
+  ${L.map(e=>`<div class="oe" data-e="${e.id}"><input type="checkbox" data-a="oeh"${e.hecho?' checked':''} aria-label="Hecho"><input class="q" data-f="OE.${e.id}.name" value="${esc(e.name)}" aria-label="Objetivo específico"><input type="date" data-f="OE.${e.id}.fecha" value="${esc(e.fecha||'')}" aria-label="Fecha límite"><button class="lnk" data-a="oedel">Quitar</button></div>`).join('')}
+  <form class="addoe" data-o="${o.id}"><input aria-label="Nuevo objetivo específico" placeholder="Nuevo objetivo específico (algo concreto que se pueda terminar)…"><button class="btn">Agregar</button></form>
+  <button class="lnk" data-a="delob">Eliminar objetivo general</button></div>`};
+ return `<h3>Objetivos con inicio y fin</h3><p class="note" style="max-width:62ch">Un objetivo general se puede terminar (por ejemplo, leer un libro). Se compone de objetivos específicos concretos. Cada objetivo general responde a una o más metas generales, y mis bloques de la semana deben responder a un objetivo específico.</p>
+ ${S.OB.length?`<div class="vgrid">${S.OB.map(card).join('')}</div>`:'<p class="empty">Aún no hay objetivos. Agrega el primero abajo.</p>'}
+ <form class="addob"><input aria-label="Nuevo objetivo general" placeholder="Nuevo objetivo general…"><button class="btn">Agregar</button></form>`;
 }
 function vMet(){
  const rn=S.roles.map(r=>r.name);
  return `<section class="band"><div class="wrap"><h2>Metas y planes</h2>
  ${vMG()}
+ ${vObj()}
  <h3>Metas por rol, con plazo</h3>${list('goals',{ph:'Nueva meta…',sels:[{f:'tag',o:rn},{f:'h',o:HZ}]})}
  <div class="cols"><div><h3>Experiencias estéticas</h3><p class="note">Qué vale la pena vivir: lo que se puede ya, lo que espera presupuesto y lo que se comparte.</p>${list('exps',{ph:'Nueva experiencia…',sels:[{f:'tag',o:[...new Set(['gratis / ya','con presupuesto',...(S.L.exps||[]).map(x=>x.tag).filter(Boolean)])]}]})}</div>
  <div><h3>Plan de estudio de estética</h3>${list('reads',{ph:'Nuevo libro o autor…'})}<h3>Preguntas que quiero responder</h3><textarea data-f="preguntas" aria-label="Preguntas">${esc(S.preguntas)}</textarea></div></div>
@@ -541,7 +560,7 @@ function render(){
  trazar();
 }
 const fit=t=>{t.style.height='auto';t.style.height=t.scrollHeight+2+'px'};
-function ref(p){const [a,b,c]=p.split('.');if(!b)return[S,a];const coll={C:S.C,V:S.V,R:S.R,O:S.roles,H:S.H,I:S.I,MG:S.MG,NT:S.NT,LEG:S.LEG,B:S.B}[a];return[coll.find(x=>x.id===b),c]}
+function ref(p){const [a,b,c]=p.split('.');if(!b)return[S,a];const coll={C:S.C,V:S.V,R:S.R,O:S.roles,H:S.H,I:S.I,MG:S.MG,OB:S.OB,OE:S.OE,NT:S.NT,LEG:S.LEG,B:S.B}[a];return[coll.find(x=>x.id===b),c]}
 function item(el){const li=el.closest('.it');if(!li)return[];const arr=S.L[li.dataset.k];return[arr,arr.find(x=>x.id===li.dataset.id)]}
 
 function save(){status('Cambios sin guardar…');clearTimeout(tm);tm=setTimeout(flush,1500)}
@@ -573,10 +592,12 @@ root.addEventListener('change',e=>{const t=e.target,a=t.dataset.a;
  if(a==='tog'){const[,x]=item(t),k=t.closest('.it').dataset.k;if(x){if(rec(x,k)){x.last=t.checked?hoy():null}else x.done=t.checked;save();render()}return}
  if(a==='ans'){save();return}
  if(a==='mgl'){const g=S.MG.find(x=>x.id===t.closest('.vc').dataset.g);g.vals=(g.vals||[]).filter(x=>x!==t.dataset.p);if(t.checked)g.vals.push(t.dataset.p);save();render();return}
+ if(a==='obmg'){const o=S.OB.find(x=>x.id===t.closest('.ob').dataset.o);o.mg=(o.mg||[]).filter(x=>x!==t.dataset.p);if(t.checked)o.mg.push(t.dataset.p);save();render();return}
+ if(a==='oeh'){const e=S.OE.find(x=>x.id===t.closest('.oe').dataset.e);e.hecho=t.checked;save();render();return}
  if(a==='ilig'){const i=S.I.find(x=>x.id===t.closest('.ic').dataset.i);i.vals=(i.vals||[]).filter(x=>x!==t.dataset.p);if(t.checked)i.vals.push(t.dataset.p);save();render();return}
  if(a==='lig'){const v=S.V.find(x=>x.id===t.closest('.vc').dataset.v);v.pars=(v.pars||[]).filter(i=>i!==t.dataset.p);if(t.checked)v.pars.push(t.dataset.p);save();render();return}
  if(a==='blig'){const b=S.B.find(x=>x.id===t.closest('.bk').dataset.b);b.vals=(b.vals||[]).filter(x=>x!==t.dataset.p);if(t.checked)b.vals.push(t.dataset.p);save();render();return}
- if(t.dataset.f&&/^(H\.[^.]+\.(dia|de)|B\.[^.]+\.(tipo|dia|prio|cant|meta)|NT\.[^.]+\.esq)$/.test(t.dataset.f)){save();render();return}
+ if(t.dataset.f&&/^(H\.[^.]+\.(dia|de)|B\.[^.]+\.(tipo|dia|prio|cant|meta|ob)|NT\.[^.]+\.esq)$/.test(t.dataset.f)){save();render();return}
  if(a==='sel'){const[,x]=item(t);if(x){x[t.dataset.sf]=t.value;save();if(t.dataset.sf==='f')render()}return}
  if(a==='txt'||t.dataset.f||t.dataset.r)save();
 });
@@ -590,6 +611,8 @@ root.addEventListener('submit',e=>{e.preventDefault();const f=e.target;
   (f.cu.value==='lv'?['L','M','K','J','V']:[DSEL||diaHoy()]).forEach(d=>w.items.push({id:nid(),bid:null,d,nm,tp:f.tp.value,pr:'2',x:'0'.repeat(n)}));
   ADDW=false;render();save();toast('Bloque agregado');return}
  const inp=f.querySelector('input'),v=inp.value.trim();if(!v)return;
+ if(f.classList.contains('addoe')){S.OE=S.OE||[];S.OE.push({id:nid(),ob:f.dataset.o,name:v,hecho:false,fecha:''});render();save();const n=root.querySelector('.addoe[data-o="'+f.dataset.o+'"] input');if(n)n.focus();return}
+ if(f.classList.contains('addob')){S.OB=S.OB||[];S.OB.push({id:nid(),name:v,def:'',ini:hoy(),fin:'',estado:'activo',mg:[]});render();save();const n=root.querySelector('.addob input');if(n)n.focus();return}
  if(f.classList.contains('addv')){S.V.push({id:nid(),name:v,tier:'req',def:''})}
  else if(f.classList.contains('addnt')){S.NT=S.NT||[];S.NT.push({id:nid(),name:v,fecha:hoy(),esq:'',txt:''})}
  else if(f.classList.contains('addmg')){S.MG=S.MG||[];S.MG.push({id:nid(),name:v,def:'',now:'',vals:[]})}
@@ -605,6 +628,9 @@ root.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b||b.
  else if(a==='grp'){const v=S.V.find(x=>x.id===b.closest('.vc').dataset.v);if(b.dataset.g)v.g=b.dataset.g;else delete v.g;render();save()}
  else if(a==='tier'){const v=S.V.find(x=>x.id===b.closest('.vc').dataset.v);v.tier=b.dataset.t;render();save()}
  else if(a==='delnt'){del(S.NT,S.NT.find(x=>x.id===b.closest('.vc').dataset.n),'Nota')}
+ else if(a==='obest'){const o=S.OB.find(x=>x.id===b.closest('.ob').dataset.o);o.estado=b.dataset.e;render();save()}
+ else if(a==='oedel'){del(S.OE,S.OE.find(x=>x.id===b.closest('.oe').dataset.e),'Objetivo específico')}
+ else if(a==='delob'){del(S.OB,S.OB.find(x=>x.id===b.closest('.ob').dataset.o),'Objetivo general')}
  else if(a==='delmg'){del(S.MG,S.MG.find(x=>x.id===b.closest('.vc').dataset.g),'Meta general')}
  else if(a==='iest'){const i=S.I.find(x=>x.id===b.closest('.ic').dataset.i);i.estado=b.dataset.e;render();save()}
  else if(a==='deli'){del(S.I,S.I.find(x=>x.id===b.closest('.ic').dataset.i),'Idea')}
@@ -629,7 +655,7 @@ root.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b||b.
  else if(a==='pcap'){panelCap=b.dataset.c;try{sessionStorage.setItem('7h-pcap',panelCap)}catch(e){}render();const n=document.getElementById('now');if(n)n.scrollIntoView({block:'start'})}
  else if(a==='salir'){e.preventDefault();ID&&ID.logout()}
  else if(a==='copy'){const t=document.getElementById('bk');t.value=JSON.stringify(S,null,1);t.select();navigator.clipboard?.writeText(t.value).then(()=>toast('Respaldo copiado'),()=>toast('Seleccionado: cópialo con Ctrl+C'))}
- else if(a==='import'){try{const o=JSON.parse(document.getElementById('bk').value);if(!o||!o.C||!o.L)throw 0;S=o;if(!S.I)S.I=[];if(!S.MG)S.MG=[];if(!S.NT)S.NT=[];if(!S.B)S.B=[];if(!S.W)S.W=[];migraV();render();save();toast('Respaldo importado')}catch(err){toast('Ese texto no es un respaldo válido')}}
+ else if(a==='import'){try{const o=JSON.parse(document.getElementById('bk').value);if(!o||!o.C||!o.L)throw 0;S=o;if(!S.I)S.I=[];if(!S.MG)S.MG=[];if(!S.NT)S.NT=[];if(!S.OB)S.OB=[];if(!S.OE)S.OE=[];if(!S.B)S.B=[];if(!S.W)S.W=[];migraV();render();save();toast('Respaldo importado')}catch(err){toast('Ese texto no es un respaldo válido')}}
 });
 document.getElementById('toast').addEventListener('click',e=>{if(e.target.dataset.a==='undo'&&lastDel){lastDel.arr.splice(lastDel.i,0,lastDel.obj);lastDel=null;e.currentTarget.classList.remove('show');render();save()}});
 const token=()=>{const u=ID&&ID.currentUser();return u?u.jwt():Promise.reject(new Error('sin sesión'))};
@@ -637,7 +663,7 @@ function api(opt){return token().then(t=>{opt=opt||{};opt.headers=Object.assign(
 function gate(msg,salir){root.innerHTML=`<header class="top"><div class="wrap"><div class="brand"><h1>Mi sistema · 7 hábitos</h1></div></div></header><section class="band"><div class="wrap" style="max-width:520px"><h2>Entrar</h2><p class="note">Esta página es privada. Inicia sesión con tu cuenta.</p>${msg?`<p style="color:var(--acc2);font-weight:700">${esc(msg)}</p>`:''}<button class="btn" id="gbtn" style="margin-top:14px">${salir?'Cerrar sesión':'Iniciar sesión'}</button></div></section>`;document.getElementById('gbtn').onclick=()=>salir?ID.logout():ID.open('login')}
 function cargar(){root.innerHTML='<section class="band"><div class="wrap"><p>Cargando…</p></div></section>';
  api().then(([st,j])=>{
-  if(st===200&&j.data){S=j.data;if(!S.H)S.H=[];if(!S.I)S.I=[];if(!S.MG)S.MG=[];if(!S.NT)S.NT=[];if(!S.B)S.B=[];if(!S.W)S.W=[];migraV();REV=j.rev||0;status('Listo · los cambios se guardan solos');render();
+  if(st===200&&j.data){S=j.data;if(!S.H)S.H=[];if(!S.I)S.I=[];if(!S.MG)S.MG=[];if(!S.NT)S.NT=[];if(!S.OB)S.OB=[];if(!S.OE)S.OE=[];if(!S.B)S.B=[];if(!S.W)S.W=[];migraV();REV=j.rev||0;status('Listo · los cambios se guardan solos');render();
    try{const y=+sessionStorage.getItem('7h-scroll');if(y){sessionStorage.removeItem('7h-scroll');requestAnimationFrame(()=>scrollTo(0,y))}}catch(e){}
 }
   else if(st===200)gate('Aún no están cargados tus datos iniciales. Ejecuta el archivo SQL de arranque en Supabase y recarga.')
