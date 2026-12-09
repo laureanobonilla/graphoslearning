@@ -118,7 +118,7 @@ Su lectura simbólica (resumen): arquetipo «${reading.archetypeName || reading.
 Estilo musical: ${style === 'Sorpréndeme' ? 'elige el que mejor le quede' : style}.
 
 Reglas:
-${name ? `- DEDICATORIA a «${name}»: nómbrala al inicio y 2 o 3 veces más (una en el estribillo), tal cual está escrito, y dirígele la canción en segunda persona ("tú", "te"). Usa el nombre solo como nombre: no deduzcas su género.` : '- Sin nombre: no inventes ninguno; dirígele la canción en segunda persona.'}
+${name ? `- DEDICATORIA a «${name}»: la PRIMERA línea de la letra (en el primer verso) debe decir su nombre, para que desde el primer segundo quede claro que es para ella; repítelo 2 o 3 veces más (una en el estribillo), tal cual está escrito, y dirígele la canción en segunda persona ("tú", "te"). Usa el nombre solo como nombre: no deduzcas su género.` : '- Sin nombre: no inventes ninguno; dirígele la canción en segunda persona.'}
 - MUY ESPECÍFICA: usa de 4 a 6 cosas concretas que dijo (una palabra suya, una imagen, un recuerdo, un miedo, un gusto), casi con sus mismas palabras, repartidas en versos y estribillo. Las dos primeras líneas ya deben ser solo suyas. Si las dos primeras líneas le servirían a cualquiera, reescríbelas.
 - No inventes nombres (salvo el dado), edades, lugares ni hechos que no estén arriba. Nada de diagnósticos.
 - No asumas el género: evita adjetivos y participios con marca de género dirigidos a ella.

@@ -43,7 +43,7 @@
     display: flex;
     flex-direction: column;
     padding: 0 28px;
-    overflow-x: hidden;
+    overflow-x: clip;
   }
 
   /* --- Barra de progreso: una línea delgada, sin números ni porcentaje escrito —
@@ -195,6 +195,32 @@
   .song-go:disabled{ background:#4a4436; color:#8a8575; cursor:default; }
   .song-form.is-hidden, .song-teaser.is-hidden, #songTeaser.is-hidden, .song-done.is-hidden, .song-error.is-hidden{ display:none; }
   .song-offer .song-title{ margin: 2px 0 8px; font-size: 1.3rem; line-height: 1.25; color:#f4e9c9; }
+  .cover-name{ margin: 0 0 14px; text-align:left; }
+  .cover-name.is-hidden{ display:none; }
+  .cover-name label{ display:block; margin: 0 0 6px; color:#e9e2d0; font-size:0.9rem; }
+  .cover-name input{ width:100%; box-sizing:border-box; border:1px solid var(--line); background: rgba(0,0,0,0.25); color:#f4e9c9; border-radius:12px; padding:13px 14px; font:inherit; }
+  .wait-wave{ display:flex; gap:5px; align-items:flex-end; justify-content:center; height:46px; margin:22px 0 4px; }
+  .wait-wave i{ display:block; width:6px; background: var(--brass); border-radius:3px; animation: qwave 1.1s ease-in-out infinite; }
+  .wait-wave i:nth-child(2){ animation-delay:.15s; } .wait-wave i:nth-child(3){ animation-delay:.3s; } .wait-wave i:nth-child(4){ animation-delay:.45s; } .wait-wave i:nth-child(5){ animation-delay:.6s; }
+  @keyframes qwave{ 0%,100%{ height:10px; } 50%{ height:44px; } }
+  @media (prefers-reduced-motion: reduce){ .wait-wave i{ animation:none; height:24px; } }
+  .song-card{ position: sticky; top: 0; z-index: 30; margin: 0 -6px 18px; padding: 14px 16px 14px; border-radius: 16px; border: 1px solid var(--line); background: #1b1626f2; backdrop-filter: blur(6px); }
+  .song-card.is-hidden, #songReady.is-hidden, .song-vers.is-hidden, .song-links.is-hidden{ display:none; }
+  .song-big{ margin: 0 0 8px; font-size: 1.7rem; line-height:1.15; color:#f4e9c9; text-align:center; }
+  .song-pending p{ margin:0; text-align:center; color: var(--muted); font-size:0.9rem; }
+  #songPlayer{ width:100%; margin: 2px 0 10px; }
+  .song-vers{ display:flex; gap:8px; margin: 0 0 10px; }
+  .song-vers button{ flex:1; appearance:none; cursor:pointer; border:1px solid var(--line); background:transparent; color:#e9e2d0; border-radius:999px; padding:8px 10px; font:inherit; font-size:0.85rem; }
+  .song-vers button[aria-pressed="true"]{ background: var(--brass); color:#211a0c; border-color: var(--brass); }
+  .song-links{ display:flex; flex-direction:column; gap:8px; }
+  .song-links a{ display:block; text-align:center; text-decoration:none; border-radius:999px; padding:13px 16px; background: var(--brass); color:#211a0c; font-weight:600; }
+  .song-note{ margin: 8px 0 0; text-align:center; font-size:0.76rem; color: var(--muted); }
+  .song-modal{ position:fixed; inset:0; z-index:60; display:flex; align-items:center; justify-content:center; padding:20px; background:rgba(8,6,14,.78); }
+  .song-modal.is-hidden{ display:none; }
+  .song-modal .box{ width:100%; max-width:420px; max-height:90vh; overflow:auto; background:#1b1626; border:1px solid var(--line); border-radius:16px; padding:20px; }
+  .song-modal h3{ margin:0 0 8px; color:#f4e9c9; } .song-modal p{ color: var(--muted); font-size:0.9rem; line-height:1.5; }
+  .song-modal .song-err{ color:#f2b3a6; }
+  .song-modal .song-close{ margin-top:14px; background:transparent; color:#e9e2d0; border:1px solid var(--line); }
   .classic-pay{ margin: 0 0 14px; text-align:center; }
   .classic-pay.is-hidden{ display:none; }
   .btn-classic-pay{ appearance:none; width:100%; border:none; cursor:pointer; border-radius:999px; padding:15px 20px; background:#ffc439; color:#1a1a1a; font-family:'Work Sans',sans-serif; font-size:1rem; font-weight:600; }
@@ -452,6 +478,7 @@
     <h1 class="display" data-t="cover_title"></h1>
     <p class="sub" data-t="cover_sub"></p>
     <p class="meta-line" data-t="cover_meta"></p>
+    <div id="coverName" class="cover-name is-hidden"><label for="userName">¿Cómo te llamas?</label><input id="userName" type="text" maxlength="30" autocomplete="given-name" placeholder="Tu nombre"></div>
     <button id="btnStart" class="btn btn-primary" data-t="btn_start"></button>
     <button id="btnResume" class="btn-ghost is-hidden" style="margin-top:14px;"></button>
   </section>
@@ -499,6 +526,7 @@
       <path d="M50 10 L46 34 L54 42 L44 58 L56 70 L48 92" stroke="#c6a358" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
     </svg>
     <p id="loadingLabel" class="display"></p>
+    <div class="wait-wave" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
   </section>
 
   <section id="screen-error" class="screen">
@@ -510,17 +538,24 @@
   </section>
 
   <section id="screen-reveal" class="screen">
+    <div id="songAuto" class="song-card is-hidden">
+      <h2 class="song-big">Escucha tu canción</h2>
+      <div id="songWait" class="song-pending"><div class="wait-wave" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div><p>Un momento, ya casi está…</p></div>
+      <div id="songReady" class="is-hidden">
+        <audio id="songPlayer" controls controlslist="nodownload noplaybackrate" preload="auto"></audio>
+        <div id="songVers" class="song-vers is-hidden"></div>
+        <button id="songDl" class="song-go" type="button">Descargar canción</button>
+        <div id="songLinks" class="song-links is-hidden"></div>
+        <p id="songNote" class="song-note"></p>
+      </div>
+    </div>
     <h2 id="archetypeName" class="archetype-name display"></h2>
     <div class="rule"></div>
     <p id="hookLine" class="hook-line" style="margin-bottom:20px;"></p>
 
     <div id="profileBox" class="profile-box is-hidden"></div>
 
-    <div id="songAuto" class="song-offer is-hidden">
-      <h3 class="song-title">Escucha una canción hecha con lo que dijiste</h3>
-      <p>La letra usa tus propias palabras y tu nombre. Escúchala completa gratis; si quieres llevártela, la descargas.</p>
-      <a id="songAutoGo" class="song-go" style="display:block;text-align:center;text-decoration:none" href="#">Crear mi canción</a>
-    </div>
+
 
     <div id="chapters" class="chapters"></div>
     <div id="lockedList" class="locked-list is-hidden"></div>
@@ -553,6 +588,13 @@
     <p class="cta-sub" data-t="n_cta_sub"></p>
   </div>
 
+  <div id="songModal" class="song-modal is-hidden" role="dialog" aria-modal="true" aria-labelledby="songMTitle"><div class="box">
+  <h3 id="songMTitle">Llévate tu canción</h3>
+  <p id="songMText"></p>
+  <div id="songPay"></div>
+  <p id="songPayErr" class="song-err is-hidden" role="alert"></p>
+  <button id="songMClose" class="song-go song-close" type="button">Ahora no, seguir escuchando</button>
+</div></div>
   <section id="screen-prepay" class="screen">
     <div class="prepay">
       <svg class="prepay-mask" viewBox="0 0 100 100" fill="none" aria-hidden="true"><path d="M50 8C27 8 14 26 14 48c0 19 11 33 17 40 4 4.5 9.5 1 11-2 1.5 3 4 6 8 6s6.5-3 8-6c1.5 3 7 6.5 11 2 6-7 17-21 17-40C86 26 73 8 50 8Z" stroke="#c6a358" stroke-width="1.4"/><path d="M50 10 L46 34 L54 42 L44 58 L56 70 L48 92" stroke="#c6a358" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
