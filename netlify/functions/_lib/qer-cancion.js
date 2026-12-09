@@ -2,7 +2,7 @@
 // - El audio vive en Supabase Storage (bucket privado): nunca se expone la URL temporal de Mozart ni la clave.
 // - El servidor decide el precio y comprueba con PayPal que se pagó antes de entregar la descarga.
 // Variables de entorno: MOZART_API_KEY (NUNCA en el repositorio), SUPABASE_URL, SUPABASE_SERVICE_KEY, PAYPAL_*,
-//   QER_SONG_PRICE_USD (opcional, 5.00 por defecto), QER_SONG_DAILY_MAX (opcional: máx. canciones nuevas por día).
+//   QER_SONG_PRICE_USD (opcional, 5.00 por defecto), QER_SONG_DAILY_MAX (opcional: sin tope si no se define).
 const BUCKET = 'qer-songs';
 const MOZART_BASE = () => String(process.env.MOZART_API_BASE || 'https://api.mozartai.com/v1').replace(/\/$/, '');
 const SONG_STYLES = {
@@ -16,7 +16,8 @@ const SONG_STYLES = {
 };
 const rawPrice = Number(String(process.env.QER_SONG_PRICE_USD || '5').trim());
 const SONG_PRICE_USD = Number.isFinite(rawPrice) && rawPrice >= 0.5 ? rawPrice.toFixed(2) : '5.00';
-const DAILY_MAX = () => { const n = parseInt(process.env.QER_SONG_DAILY_MAX || '6', 10); return Number.isFinite(n) && n >= 0 ? n : 6; };
+// Sin tope por defecto (el límite real lo pone el plan de Mozart). Si algún día quieres uno, define QER_SONG_DAILY_MAX.
+const DAILY_MAX = () => { const n = parseInt(process.env.QER_SONG_DAILY_MAX || '', 10); return Number.isFinite(n) && n >= 0 ? n : Infinity; };
 
 const json = (statusCode, obj, extra) => ({ statusCode, headers: Object.assign({ 'Content-Type': 'application/json', 'Cache-Control': 'no-store' }, extra || {}), body: JSON.stringify(obj) });
 const RID_RE = /^(ses_)?[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
