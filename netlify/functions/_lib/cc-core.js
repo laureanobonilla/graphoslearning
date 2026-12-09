@@ -2,11 +2,11 @@
 // El dueño cobra por fuera (SINPE o un link de PayPal), y entonces entrega la clave de descarga de esa cuenta.
 // Variables: MOZART_API_KEY, SUPABASE_URL, SUPABASE_SERVICE_KEY, GEMINI_API_KEY,
 //   CC_ADMIN_KEY (clave del panel del dueño), CC_UNLOCK_SECRET (secreto con el que se calculan las claves de descarga),
-//   CC_DEFAULT_QUOTA (canciones por cuenta, 15 por defecto), CC_DAILY_MAX (opcional: sin tope si no se define).
+//   CC_DEFAULT_QUOTA (canciones por cuenta, 2 por defecto), CC_DAILY_MAX (opcional: sin tope si no se define).
 const crypto = require('crypto');
 const Q = require('./qer-cancion');
 
-const DEFAULT_QUOTA = () => { const n = parseInt(process.env.CC_DEFAULT_QUOTA || '15', 10); return n > 0 ? n : 15; };
+const DEFAULT_QUOTA = () => { const n = parseInt(process.env.CC_DEFAULT_QUOTA || '2', 10); return n > 0 ? n : 2; };
 const DAILY_MAX = () => { const n = parseInt(process.env.CC_DAILY_MAX || '', 10); return Number.isFinite(n) && n >= 0 ? n : Infinity; }; // sin tope si no se define
 const json = Q.json;
 
