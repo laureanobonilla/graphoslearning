@@ -550,6 +550,16 @@ function drawChapters() {
     </div>`).join('');
   list.querySelectorAll('.read-more').forEach(b => b.addEventListener('click', () => goSeeAll('chapter_' + (Number(b.dataset.i) + 1))));
 }
+// «Tu canción» (solo ¿Quién eres?): enlaza a /quien-eres/cancion/, donde la persona pone su nombre, escucha gratis y paga solo para descargar.
+function setupSongAuto(id) {
+  const box = $('songAuto'); if (!box) return;
+  const on = APP === 'quien-eres' && !!id;
+  box.classList.toggle('is-hidden', !on);
+  if (!on) return;
+  const nm = TEST ? (TEST.name ? '&n=' + encodeURIComponent(TEST.name) : '') + '&prueba=1' : '';
+  $('songAutoGo').href = `/quien-eres/cancion/?r=${encodeURIComponent(id)}${nm}`;
+  $('songAutoGo').onclick = () => track('song_auto_cta_clicked', {});
+}
 function renderReveal(data, opts) {
   readingId = data.readingId; archetypeNameForShare = data.archetypeName || '';
   chapters = (data.nodes || []).map(n => ({ id: n.id, label: n.label, hook: n.hook, free: !!n.free, words: n.words || 0, teaser: n.teaser || '', text: n.text || null }));
@@ -559,6 +569,7 @@ function renderReveal(data, opts) {
   $('hookLine').textContent = data.hookLine || '';
   $('fullContainer').classList.add('is-hidden');
   drawChapters(); drawProfile();
+  setupSongAuto(data.readingId);
   // CFG.directPrepay (p. ej. /aptitud/): sin resultado cerrado a la vista; directo a «Esto es lo que recibes».
   if (!CFG.directPrepay || (opts && opts.skipPaywall)) showScreen('reveal');
   setupHelpLinks(data.readingId, data.archetypeName);

@@ -40,7 +40,7 @@ for a in APPS:
     for q in cfg['questions']:
         if q['type'] == 'choice': answers.append(q['options'][min(1, len(q['options']) - 1)])
         else: answers.append(opens[k % len(opens)]); k += 1
-    test = ('<script>window.QER_TEST = { ownerEmail: "bonillapretiz@gmail.com", key: (function(){try{var k=new URLSearchParams(location.search).get("k");if(k){localStorage.setItem("qer_test_key",k);return k;}return localStorage.getItem("qer_test_key")||"";}catch(e){return "";}})(), answers: '
+    test = ('<script>window.QER_TEST = { ownerEmail: "bonillapretiz@gmail.com", name: "Laureano", key: (function(){try{var k=new URLSearchParams(location.search).get("k");if(k){localStorage.setItem("qer_test_key",k);return k;}return localStorage.getItem("qer_test_key")||"";}catch(e){return "";}})(), answers: '
             + json.dumps(answers, ensure_ascii=False) + ' };</script>')
     out = fill(tpl, test).replace('<title>', '<meta name="robots" content="noindex, nofollow">\n<title>Prueba · ', 1)
     # ruta absoluta al config.js de la app: la misma página sirve en /<app>/prueba/ y en /prueba/

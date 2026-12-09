@@ -111,7 +111,7 @@ audio{width:100%;margin:6px 0 4px}
 const $=id=>document.getElementById(id),API='/.netlify/functions/';
 const p=new URLSearchParams(location.search),RID=(p.get('r')||'').trim();
 const RIDRE=/^(ses_)?[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i,UUID=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-const KEY='qer-song-'+RID;let SID='',STYLE='Sorpréndeme',cfg=null,poll=null,ver=0,S=null,sdk=null;
+const PRUEBA=p.get('prueba')==='1',KEY='qer-song-'+RID;let SID='',STYLE='Sorpréndeme',cfg=null,poll=null,ver=0,S=null,sdk=null;
 const show=n=>{['vNoR','vStart','vWait','vFail','vReady'].forEach(k=>$(k).classList.toggle('hidden',k!==n));$('bar').classList.toggle('hidden',n!=='vReady')};
 const post=async(fn,body)=>{const r=await fetch(API+fn,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});let d={};try{d=await r.json()}catch(e){}return{ok:r.ok,status:r.status,d}};
 const anon=()=>{try{let a=localStorage.getItem('qer-anon');if(!a){a=crypto.randomUUID();localStorage.setItem('qer-anon',a)}return a}catch(e){return''}};
@@ -173,7 +173,9 @@ function loadSdk(clientId){return sdk||(sdk=new Promise((res,rej)=>{const s=docu
 async function openPay(){
   const err=$('payErr');err.classList.add('hidden');$('modal').classList.remove('hidden');
   $('mText').textContent=`Tu canción «${S.title||''}» (${S.versions>1?'las dos versiones':'completa'}) por US$${S.priceUsd}. Pagas una sola vez y la descargas en mp3.`;
-  const box=$('paypalBox');box.innerHTML='<p class="muted">Cargando el pago…</p>';
+  const box=$('paypalBox');
+  if(PRUEBA){$('mText').textContent+=' (Modo prueba: aquí aparecen los botones de PayPal; no se cobra ni se descarga nada.)';box.innerHTML='<div class="btn ghost" style="opacity:.7;cursor:default" aria-disabled="true">[ botones de PayPal ]</div>';return}
+  box.innerHTML='<p class="muted">Cargando el pago…</p>';
   try{
     if(!cfg){const r=await fetch(API+'qer-cancion-config');cfg=await r.json();if(!r.ok)throw new Error(cfg.error||'config')}
     const pp=await loadSdk(cfg.clientId);box.innerHTML='';
@@ -196,6 +198,7 @@ $('retry').onclick=()=>{try{localStorage.removeItem(KEY)}catch(e){}SID='';show('
 (async()=>{
   if(!RIDRE.test(RID)){show('vNoR');return}
   try{const r=await fetch(API+'qer-cancion-config');if(r.ok){cfg=await r.json()}}catch(e){}
+  const pre=(p.get('n')||'').trim().slice(0,30);if(pre&&/^[\p{L}][\p{L} '’-]*$/u.test(pre))$('nm').value=pre;
   buildStyles((cfg&&cfg.styles)||['Balada suave','Pop','Acústica','Rock suave','Bolero','Urbano suave','Sorpréndeme']);
   let saved='';try{saved=localStorage.getItem(KEY)||''}catch(e){}
   if(UUID.test(saved)){SID=saved;show('vWait');tick()}else show('vStart');
