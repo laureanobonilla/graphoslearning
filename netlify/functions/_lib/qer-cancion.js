@@ -107,6 +107,26 @@ const LYRICS_SCHEMA = {
 };
 const validLyrics = d => d && d.title && d.lyrics && String(d.lyrics).length > 250 && String(d.lyrics).length < 2400 && String(d.title).length < 90;
 
+// Adelanto: recorta el mp3 a los primeros `secs` segundos (por bytes, según el bitrate del primer cuadro). Así el archivo
+// completo nunca sale del servidor hasta que se paga: no basta con abrir las herramientas del navegador.
+const PREVIEW_SECS = Number(process.env.QER_SONG_PREVIEW_SECS) > 0 ? Number(process.env.QER_SONG_PREVIEW_SECS) : 45;
+const BR_V1L3 = [0, 32, 40, 48, 56, 64, 80, 96, 112, 128, 160, 192, 224, 256, 320, 0];
+function previewCut(buf, secs) {
+    secs = secs || PREVIEW_SECS;
+    let off = 0;
+    if (buf.length > 10 && buf.toString('latin1', 0, 3) === 'ID3') off = 10 + ((buf[6] & 0x7f) << 21 | (buf[7] & 0x7f) << 14 | (buf[8] & 0x7f) << 7 | (buf[9] & 0x7f));
+    let kbps = 128;
+    for (let i = off; i < Math.min(buf.length - 4, off + 4096); i++) {
+        if (buf[i] === 0xff && (buf[i + 1] & 0xe0) === 0xe0) {
+            const ver = (buf[i + 1] >> 3) & 3, layer = (buf[i + 1] >> 1) & 3, br = BR_V1L3[buf[i + 2] >> 4];
+            if (ver === 3 && layer === 1 && br) { kbps = br; off = i; }
+            break;
+        }
+    }
+    const end = Math.floor(off + secs * kbps * 1000 / 8);
+    return end >= buf.length ? buf : buf.subarray(0, end);
+}
+
 function lyricsPrompt(reading, name, style) {
     const said = String(reading.transcript || '').replace(/\s+/g, ' ').slice(0, 5000);
     return `Eres letrista. Escribe en español la letra de una canción para una persona, hecha con lo que ELLA misma dijo de sí.
@@ -127,4 +147,4 @@ ${name ? `- DEDICATORIA a «${name}»: la PRIMERA línea de la letra (en el prim
 - Estructura con marcas en líneas propias: [Verse 1], [Chorus], [Verse 2], [Chorus], [Bridge], [Chorus].`;
 }
 
-module.exports = { BUCKET, SONG_STYLES, SONG_PRICE_USD, DAILY_MAX, json, UUID_RE, RID_RE, sleep, insertSong, getSong, patchSong, countSongs, ensureBucket, putAudio, signedUrl, mozart, slug, LYRICS_SCHEMA, validLyrics, lyricsPrompt };
+module.exports = { PREVIEW_SECS, previewCut, BUCKET, SONG_STYLES, SONG_PRICE_USD, DAILY_MAX, json, UUID_RE, RID_RE, sleep, insertSong, getSong, patchSong, countSongs, ensureBucket, putAudio, signedUrl, mozart, slug, LYRICS_SCHEMA, validLyrics, lyricsPrompt };

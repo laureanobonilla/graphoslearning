@@ -69,7 +69,9 @@ exports.handler = async (event) => {
         for (let i = 0; i < outs.length; i++) {
             const r = await fetch(outs[i].url);
             if (!r.ok) { console.error('[qer-cancion-bg] bajar audio', r.status); continue; }
-            await C.putAudio(`${id}/v${i + 1}.mp3`, Buffer.from(await r.arrayBuffer()), outs[i].content_type || 'audio/mpeg');
+            const audio = Buffer.from(await r.arrayBuffer()), ct = outs[i].content_type || 'audio/mpeg';
+            await C.putAudio(`${id}/v${i + 1}.mp3`, audio, ct);
+            await C.putAudio(`${id}/p${i + 1}.mp3`, C.previewCut(audio), ct);   // adelanto de 45 s: lo único que se escucha antes de pagar
             saved++;
         }
         if (!saved) return await fail(id, 'sin audio guardado'), { statusCode: 200, body: 'no audio' };

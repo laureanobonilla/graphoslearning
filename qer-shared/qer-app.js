@@ -611,6 +611,7 @@ function songRender() {
   const pl = $('songPlayer'); pl.oncontextmenu = (e) => e.preventDefault();
   if (!pl.getAttribute('src')) songPick(songVer);
   pl.onerror = () => { if (!S._re) { S._re = 1; songTick(0); } };
+  pl.onended = () => { if (!songState.paid) { $('songNote').textContent = 'Aquí termina el adelanto. Para escucharla completa y descargarla, toca el botón.'; track('song_preview_ended', {}); } };
   songBar();
   track('song_shown', {});
 }
@@ -620,7 +621,7 @@ function songBar() {
   $('songDl').textContent = `Descargar canción · US$${S.priceUsd}`;
   const L = $('songLinks'); L.classList.toggle('is-hidden', !paid); L.innerHTML = '';
   if (paid) for (let i = 1; i <= (S.versions || 1); i++) { const a = document.createElement('a'); a.href = `${SONG_API}qer-cancion-download?id=${songId}&v=${i}`; a.textContent = S.versions > 1 ? 'Descargar versión ' + i : 'Descargar canción'; L.appendChild(a); }
-  $('songNote').textContent = paid ? 'Gracias: es tuya.' : 'Escúchala cuantas veces quieras. Solo se paga para descargarla.';
+  $('songNote').textContent = paid ? 'Gracias: es tuya.' : `Este es un adelanto de ${S.previewSecs || 45} segundos. Para escucharla completa y descargarla, paga una sola vez.`;
 }
 function songSdkLoad(clientId) {
   return songSdk || (songSdk = new Promise((res, rej) => { const sc = document.createElement('script'); sc.src = 'https://www.paypal.com/sdk/js?client-id=' + encodeURIComponent(clientId) + '&currency=USD&intent=capture'; sc.onload = () => res(window.paypal); sc.onerror = () => { songSdk = null; rej(new Error('sdk')); }; document.head.appendChild(sc); }));
@@ -638,7 +639,10 @@ async function songOpenPay() {
     pp.Buttons({
       style: { layout: 'vertical', shape: 'pill' },
       createOrder: async () => { const r = await songPost('qer-cancion-pay-create', { id: songId }); if (!r.ok) throw new Error(r.d.error || 'No se pudo iniciar el pago.'); return r.d.orderID; },
-      onApprove: async (d) => { const r = await songPost('qer-cancion-pay-capture', { id: songId, orderID: d.orderID }); songState.paid = true; $('songModal').classList.add('is-hidden'); songBar(); track('song_paid', {}); },
+      onApprove: async (d) => { const r = await songPost('qer-cancion-pay-capture', { id: songId, orderID: d.orderID }); songState.paid = true; $('songModal').classList.add('is-hidden'); songBar(); track('song_paid', {});
+        // ahora sí: pide los enlaces a la canción completa y reemplaza el adelanto
+        try { const st = await fetch(SONG_API + 'qer-cancion-status?id=' + encodeURIComponent(songId)).then(x => x.json()); if (st.previews) { songState = st; const pl = $('songPlayer'); pl.removeAttribute('src'); songPick(Math.min(songVer, st.previews.length - 1)); songBar(); } } catch { /* ok */ }
+      },
       onError: () => { err.textContent = 'No se pudo completar el pago. Inténtalo de nuevo.'; err.classList.remove('is-hidden'); }
     }).render('#songPay');
   } catch { box.innerHTML = ''; err.textContent = 'No pudimos cargar el pago. Inténtalo de nuevo en un momento.'; err.classList.remove('is-hidden'); }
@@ -665,8 +669,15 @@ function renderReveal(data, opts) {
   if (opts && opts.skipPaywall) return;
   savePending({ readingId: data.readingId, format: CFG.format, archetypeName: data.archetypeName, hookLine: data.hookLine, nodes: chapters, preview: previewData, stats: statsData });
   track('reveal_shown', { archetypeName: data.archetypeName || '', paywallVersion: PAYWALL_VERSION, hasPreview: !!previewData, totalChapters: chapters.length });
+  if (SONG_ON) { openReadingFree(data.readingId); return; }   // ¿Quién eres?: la lectura es gratis; solo se cobra la descarga de la canción
   if (SEALED) showSealed();
   else if (CFG.directPrepay) showPrepay();
+}
+async function openReadingFree(id) {
+  try {
+    const view = await postWithOneRetry('qer-open-reading', { readingId: id, app: APP });
+    if (view && Array.isArray(view.nodes) && view.nodes.length) { unlockReading(view); track('reading_opened_free', {}); }
+  } catch { /* se queda con la vista previa; la canción sigue funcionando */ }
 }
 // Variante sellada: el resultado existe pero no se enseña nada; solo una frase y directo al pago (PayPal).
 function showSealed() {
@@ -843,7 +854,7 @@ async function mountPaypal(forReadingId) {
 const PAID_KEY = `qer_paid_${APP}`;
 function readingLink() { return `${location.origin}/${APP}/?r=${encodeURIComponent(readingId)}`; }
 function unlockReading(view) {
-  unlocking = false; clearPending(); readUnlocked = true; document.body.classList.remove('sealed');
+  unlocking = false; if (!SONG_ON) clearPending(); readUnlocked = true; document.body.classList.remove('sealed');
   if (view.readingId) readingId = view.readingId;
   const list = Array.isArray(view.nodes) ? view.nodes : null;
   if (!chapters.length && list) chapters = list.map(n => ({ id: n.id, label: n.label, hook: '', teaser: '', text: n.text }));
@@ -864,7 +875,7 @@ function unlockReading(view) {
   if (view.payerEmail && !$('emailInput').value) $('emailInput').value = view.payerEmail;
   $('emailMsg').classList.add('is-hidden');
   $('fullContainer').classList.remove('is-hidden');
-  if (!TEST) {
+  if (!TEST && !SONG_ON) {
     try { localStorage.setItem(PAID_KEY, JSON.stringify({ readingId, savedAt: Date.now() })); } catch { /* ok */ }
     try { history.replaceState(null, '', `${location.pathname}?r=${encodeURIComponent(readingId)}`); } catch { /* ok */ }
   }

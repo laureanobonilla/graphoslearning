@@ -15,7 +15,8 @@ exports.handler = async (event) => {
         if (s.status === 'ready') {
             out.versions = s.versions || 1;
             out.previews = [];
-            for (let i = 1; i <= out.versions; i++) out.previews.push(await C.signedUrl(`${id}/v${i}.mp3`, 2 * 3600));
+            for (let i = 1; i <= out.versions; i++) out.previews.push(await C.signedUrl(`${id}/${s.paid ? 'v' : 'p'}${i}.mp3`, 2 * 3600));
+            out.previewSecs = s.paid ? 0 : C.PREVIEW_SECS;
         }
         return C.json(200, out);
     } catch (e) {
