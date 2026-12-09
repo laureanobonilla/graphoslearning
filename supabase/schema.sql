@@ -366,3 +366,24 @@ create table if not exists public.qer_songs (
 );
 create index if not exists qer_songs_reading_idx on public.qer_songs (reading_id);
 alter table public.qer_songs enable row level security;
+
+-- «Crea tus canciones» (paquetes de canciones con clave de descarga). Seguro de repetir.
+create table if not exists public.cc_users (
+  id text primary key, email text not null unique, salt text not null, pass_hash text not null,
+  quota int not null default 15, unlocked boolean not null default false,
+  fails int not null default 0, locked_until timestamptz, key_fails int not null default 0, key_locked_until timestamptz,
+  created_at timestamptz not null default now()
+);
+create table if not exists public.cc_sessions (
+  token_hash text primary key, user_id text not null, expires_at timestamptz not null, created_at timestamptz not null default now()
+);
+create table if not exists public.cc_songs (
+  id text primary key, user_id text not null, title text, brief text, style text, lyrics_in text, lyrics text,
+  status text not null default 'queued',  -- queued | writing | composing | ready | failed
+  job_id text, versions int, error text, message text,
+  created_at timestamptz not null default now(), updated_at timestamptz not null default now()
+);
+create index if not exists cc_songs_user_idx on public.cc_songs (user_id);
+alter table public.cc_users enable row level security;
+alter table public.cc_sessions enable row level security;
+alter table public.cc_songs enable row level security;

@@ -1,0 +1,16 @@
+<!DOCTYPE html><html lang="es"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex"><title>Panel · Crea tus canciones</title>
+<style>body{font-family:system-ui,sans-serif;margin:0;padding:20px;background:#f6f1e7;color:#2a1f17}table{border-collapse:collapse;width:100%;background:#fff}th,td{border:1px solid #e3d8c6;padding:8px;text-align:left;vertical-align:middle}input,button{font:inherit;padding:8px;border-radius:8px;border:1px solid #cdbfa8}button{cursor:pointer;background:#b4452a;color:#fff;border:0}code{font-size:1.15em;font-weight:700;letter-spacing:.05em}.ok{color:#2f6b3f}.scroll{overflow-x:auto}</style></head><body>
+<h1>Cuentas y claves</h1>
+<form id="f"><label>Clave del panel <input type="password" id="k" autocomplete="off"></label> <button>Entrar</button></form>
+<p id="e" style="color:#b00020"></p>
+<div class="scroll"><table id="t" hidden><thead><tr><th>Correo</th><th>Canciones</th><th>Cupo</th><th>Descarga</th><th>Clave para dársela</th></tr></thead><tbody></tbody></table></div>
+<script>
+const $=i=>document.getElementById(i);let K='';
+async function api(o){const r=await fetch('/.netlify/functions/cc-admin',Object.assign({headers:Object.assign({'x-admin-key':K},o&&o.body?{'Content-Type':'application/json'}:{})},o,o&&o.body?{body:JSON.stringify(o.body)}:{}));return{ok:r.ok,d:await r.json().catch(()=>({}))}}
+async function load(){const r=await api();if(!r.ok){$('e').textContent=r.d.error||'No autorizado';$('t').hidden=true;return}$('e').textContent='';$('t').hidden=false;
+ const b=$('t').tBodies[0];b.innerHTML='';r.d.users.forEach(u=>{const tr=b.insertRow();tr.insertCell().textContent=u.email;tr.insertCell().textContent=u.used+' de '+u.quota;
+  const q=tr.insertCell(),i=document.createElement('input');i.type='number';i.min=0;i.max=200;i.value=u.quota;i.style.width='70px';const g=document.createElement('button');g.textContent='Guardar';g.onclick=async()=>{await api({method:'POST',body:{action:'quota',id:u.id,quota:i.value}});load()};q.append(i,' ',g);
+  const d=tr.insertCell();d.textContent=u.unlocked?'Habilitada':'Bloqueada';d.className=u.unlocked?'ok':'';
+  const c=tr.insertCell(),code=document.createElement('code');code.textContent=u.code;c.appendChild(code)})}
+$('f').onsubmit=e=>{e.preventDefault();K=$('k').value;load()};
+</script></body></html>

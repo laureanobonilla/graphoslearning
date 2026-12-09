@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Crea tus canciones</title>
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;1,9..144,500&family=Work+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f6f1e7;--card:#fffdf8;--ink:#2a1f17;--muted:#7a6a5c;--accent:#b4452a;--accent-d:#8f3320;--line:#e3d8c6;--ok:#2f6b3f}
+*{box-sizing:border-box}html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font-family:'Work Sans',-apple-system,sans-serif;line-height:1.55;-webkit-font-smoothing:antialiased}
+main{max-width:640px;margin:0 auto;padding:28px 20px 80px}
+h1,h2,h3{font-family:'Fraunces',serif;font-weight:600;line-height:1.15;margin:0 0 10px}
+h1{font-size:2rem}h2{font-size:1.4rem}h3{font-size:1.15rem}
+.muted{color:var(--muted)}.hidden{display:none!important}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px;margin:16px 0}
+label{display:block;font-weight:500;margin:16px 0 6px}
+input,textarea,select{width:100%;font:inherit;color:var(--ink);background:#fff;border:1px solid var(--line);border-radius:10px;padding:12px}
+textarea{min-height:110px;resize:vertical}
+input:focus-visible,textarea:focus-visible,select:focus-visible,button:focus-visible,a:focus-visible,summary:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.btn{font:inherit;font-weight:600;border:0;border-radius:10px;padding:13px 20px;background:var(--accent);color:#fff;cursor:pointer;display:inline-block;text-decoration:none;text-align:center}
+.btn:hover{background:var(--accent-d)}.btn:disabled{opacity:.55;cursor:default}
+.btn.full{width:100%;margin-top:18px}
+.btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
+.err{color:#b00020;margin:10px 0 0}
+.top{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.meter{height:8px;border-radius:8px;background:var(--line);overflow:hidden;margin:8px 0}
+.meter i{display:block;height:100%;background:var(--accent)}
+.song h3{margin-bottom:2px}
+.song audio{width:100%;margin:10px 0 4px}
+.song details summary{cursor:pointer;color:var(--muted)}
+.lyr{white-space:pre-wrap;font-family:'Fraunces',serif;margin-top:8px}
+.vers{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.vers button{font:inherit;border:1px solid var(--line);background:#fff;border-radius:999px;padding:6px 14px;cursor:pointer}
+.vers button.btn{background:var(--accent);color:#fff;border:0;border-radius:10px}.vers button.btn:hover{background:var(--accent-d)}
+.vers button[aria-pressed=true]{background:var(--ink);color:#fff;border-color:var(--ink)}
+.dots{display:inline-flex;gap:4px;vertical-align:middle;margin-right:6px}.dots i{width:7px;height:7px;border-radius:50%;background:var(--accent);animation:p 1s infinite}.dots i:nth-child(2){animation-delay:.2s}.dots i:nth-child(3){animation-delay:.4s}
+@keyframes p{0%,100%{opacity:.25}50%{opacity:1}}
+@media (prefers-reduced-motion:reduce){.dots i{animation:none}}
+.note{background:#fbeee4;border:1px solid #efd3bd;border-radius:12px;padding:14px;margin:14px 0}
+</style>
+</head>
+<body>
+<main>
+  <section id="vAuth" class="hidden">
+    <h1>Crea tus canciones</h1>
+    <p>Describe para quién es y qué quieres decir, y la canción se crea sola. Escucha todas las que quieras; cuando tengas las tuyas, me escribes y te doy tu clave para descargarlas.</p>
+    <div class="card">
+      <h2 id="authTitle">Crear mi cuenta</h2>
+      <form id="authForm">
+        <label for="em">Correo</label><input id="em" type="email" autocomplete="email" required>
+        <label for="pw">Contraseña <span class="muted">(mínimo 8 caracteres)</span></label><input id="pw" type="password" autocomplete="new-password" minlength="8" required>
+        <p class="err hidden" id="authErr" role="alert"></p>
+        <button class="btn full" id="authGo">Crear mi cuenta</button>
+      </form>
+      <p class="muted" style="margin:14px 0 0"><a href="#" id="authSwap">Ya tengo cuenta: ingresar</a></p>
+    </div>
+  </section>
+
+  <section id="vApp" class="hidden">
+    <div class="top"><h1>Tus canciones</h1><button class="btn ghost" id="out">Salir</button></div>
+    <div class="card">
+      <b id="cnt"></b>
+      <div class="meter" aria-hidden="true"><i id="meter"></i></div>
+      <p class="muted" style="margin:0" id="cntNote"></p>
+    </div>
+
+    <div class="card" id="newBox">
+      <h2>Una canción nueva</h2>
+      <form id="newForm">
+        <label for="brief">¿Para quién es y qué quieres decir?</label>
+        <textarea id="brief" maxlength="1500" placeholder="Ej.: Para mi mamá, que cumple 60. Le encanta cantar en la cocina y el café de la mañana. Quiero agradecerle que nunca se rindió."></textarea>
+        <label for="style">Estilo</label>
+        <select id="style"></select>
+        <label for="title">Título <span class="muted">(opcional)</span></label>
+        <input id="title" maxlength="80">
+        <details style="margin-top:14px"><summary class="muted">Ya tengo mi propia letra</summary>
+          <label for="lyr">Pega tu letra (se usa tal cual)</label><textarea id="lyr" maxlength="2400"></textarea>
+        </details>
+        <p class="err hidden" id="newErr" role="alert"></p>
+        <button class="btn full" id="newGo">Crear canción</button>
+      </form>
+    </div>
+    <div id="busy" class="card hidden" aria-live="polite"><span class="dots"><i></i><i></i><i></i></span><b>Estoy creando tu canción…</b><p class="muted" style="margin:6px 0 0">Tarda de uno a tres minutos. Puedes dejar esta página abierta.</p></div>
+
+    <div id="list"></div>
+
+    <div class="card" id="keyBox">
+      <h2>Descargar</h2>
+      <p id="keyTxt" class="muted"></p>
+      <form id="keyForm"><label for="key">Tu clave de descarga</label><input id="key" autocomplete="off" autocapitalize="characters" maxlength="12" placeholder="XXXX-XXXX"><p class="err hidden" id="keyErr" role="alert"></p><button class="btn full">Habilitar descarga</button></form>
+    </div>
+  </section>
+</main>
+<script>
+(()=>{
+const $=id=>document.getElementById(id),API='/.netlify/functions/',TK='cc-token';
+const UUID=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+let token=localStorage.getItem(TK)||'',mode='register',me=null,timer=null;
+const STYLES=['Balada suave','Pop','Acústica','Rock suave','Bolero','Urbano suave','Sorpréndeme'];
+const api=async(fn,opt)=>{const o=Object.assign({headers:{}},opt||{});if(token)o.headers.Authorization='Bearer '+token;if(o.body){o.headers['Content-Type']='application/json';o.body=JSON.stringify(o.body)}const r=await fetch(API+fn,o);let d={};try{d=await r.json()}catch(e){}return{ok:r.ok,status:r.status,d}};
+const show=n=>{$('vAuth').classList.toggle('hidden',n!=='auth');$('vApp').classList.toggle('hidden',n!=='app')};
+$('style').innerHTML=STYLES.map(s=>`<option>${s}</option>`).join('');$('style').value='Sorpréndeme';
+function authMode(m){mode=m;const reg=m==='register';$('authTitle').textContent=reg?'Crear mi cuenta':'Ingresar';$('authGo').textContent=reg?'Crear mi cuenta':'Ingresar';$('authSwap').textContent=reg?'Ya tengo cuenta: ingresar':'Quiero crear mi cuenta';$('pw').autocomplete=reg?'new-password':'current-password'}
+$('authSwap').onclick=e=>{e.preventDefault();authMode(mode==='register'?'login':'register')};
+$('authForm').onsubmit=async e=>{e.preventDefault();const er=$('authErr');er.classList.add('hidden');$('authGo').disabled=true;
+  const r=await api('cc-auth',{method:'POST',body:{action:mode,email:$('em').value,password:$('pw').value}});$('authGo').disabled=false;
+  if(!r.ok){er.textContent=r.d.error||'No pudimos continuar.';er.classList.remove('hidden');return}
+  token=r.d.token;localStorage.setItem(TK,token);load()};
+$('out').onclick=()=>{localStorage.removeItem(TK);token='';clearTimeout(timer);show('auth')};
+
+async function load(){
+  const r=await api('cc-me');
+  if(r.status===401){localStorage.removeItem(TK);token='';show('auth');return}
+  if(!r.ok){timer=setTimeout(load,6000);return}
+  me=r.d;draw();
+  if(me.songs.some(s=>['queued','writing','composing'].includes(s.status)))timer=setTimeout(load,4000);
+}
+function draw(){
+  show('app');const u=me.user,left=Math.max(0,u.quota-u.used);
+  $('cnt').textContent=`Llevas ${u.used} de ${u.quota} canciones`;$('meter').style.width=Math.min(100,Math.round(100*u.used/u.quota))+'%';
+  const busy=me.songs.some(s=>['queued','writing','composing'].includes(s.status));
+  $('cntNote').textContent=u.unlocked?'Tu descarga está habilitada.':left?`Te quedan ${left}. Escucha todas las que quieras; para descargarlas necesitas tu clave.`:'Ya hiciste todas. Escríbeme y te doy tu clave para descargarlas.';
+  $('newBox').classList.toggle('hidden',left===0||busy);$('busy').classList.toggle('hidden',!busy);
+  $('keyBox').classList.toggle('hidden',u.unlocked);
+  $('keyTxt').textContent='Cuando tengas listas tus canciones, escríbeme y te doy una clave. La escribes aquí y se habilita la descarga de todas.';
+  const L=$('list');L.innerHTML='';
+  me.songs.slice().reverse().forEach(s=>{
+    const c=document.createElement('div');c.className='card song';
+    const h=document.createElement('h3');h.textContent=s.title||'Tu canción';c.appendChild(h);
+    if(s.status==='failed'){const p=document.createElement('p');p.className='err';p.textContent=s.message||'No salió esta vez.';c.appendChild(p)}
+    else if(s.status!=='ready'){const p=document.createElement('p');p.className='muted';p.textContent='Se está creando…';c.appendChild(p)}
+    else{
+      const au=document.createElement('audio');au.controls=true;au.setAttribute('controlslist','nodownload noplaybackrate');au.preload='none';au.src=s.previews[0];au.oncontextmenu=e=>e.preventDefault();au.onerror=()=>load();c.appendChild(au);
+      if(s.versions>1){const v=document.createElement('div');v.className='vers';for(let i=0;i<s.versions;i++){const b=document.createElement('button');b.textContent='Versión '+(i+1);b.setAttribute('aria-pressed',i===0?'true':'false');b.onclick=()=>{const was=!au.paused;au.src=s.previews[i];[...v.children].forEach((x,k)=>x.setAttribute('aria-pressed',k===i?'true':'false'));if(was)au.play().catch(()=>{})};v.appendChild(b)}c.appendChild(v)}
+      if(s.lyrics){const d=document.createElement('details'),sm=document.createElement('summary');sm.textContent='Ver la letra';d.appendChild(sm);const l=document.createElement('div');l.className='lyr';l.textContent=s.lyrics;d.appendChild(l);c.appendChild(d)}
+      if(u.unlocked){const w=document.createElement('div');w.className='vers';for(let i=1;i<=s.versions;i++){const b=document.createElement('button');b.className='btn';b.style.padding='9px 16px';b.textContent=s.versions>1?'Descargar versión '+i:'Descargar';b.onclick=()=>dl(s.id,i,b);w.appendChild(b)}c.appendChild(w)}
+    }
+    L.appendChild(c)});
+}
+async function dl(id,v,btn){btn.disabled=true;const r=await api(`cc-download?id=${id}&v=${v}`);btn.disabled=false;if(r.ok&&r.d.url){location.href=r.d.url}else alert(r.d.error||'No pudimos preparar la descarga.')}
+$('newForm').onsubmit=async e=>{e.preventDefault();const er=$('newErr');er.classList.add('hidden');$('newGo').disabled=true;
+  const id=crypto.randomUUID();
+  const r=await api('cc-create',{method:'POST',body:{id,brief:$('brief').value,style:$('style').value,title:$('title').value,lyrics:$('lyr').value}});
+  $('newGo').disabled=false;
+  if(!r.ok){er.textContent=r.d.error||'No pudimos empezar.';er.classList.remove('hidden');return}
+  fetch(API+'cc-background',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id})}).catch(()=>{});
+  ['brief','title','lyr'].forEach(k=>$(k).value='');clearTimeout(timer);load()};
+$('keyForm').onsubmit=async e=>{e.preventDefault();const er=$('keyErr');er.classList.add('hidden');
+  const r=await api('cc-unlock',{method:'POST',body:{code:$('key').value}});
+  if(!r.ok){er.textContent=r.d.error||'No pudimos comprobar la clave.';er.classList.remove('hidden');return}
+  $('key').value='';load()};
+authMode('register');
+if(token)load();else show('auth');
+})();
+</script>
+</body>
+</html>
