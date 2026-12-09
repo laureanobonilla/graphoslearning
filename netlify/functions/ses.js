@@ -10,7 +10,7 @@ const json = (statusCode, obj) => ({ statusCode, headers: { 'Content-Type': 'app
 
 const WIN = 10 * 60 * 1000, hits = new Map();
 function limited(key, max) { const now = Date.now(), h = (hits.get(key) || []).filter((t) => now - t < WIN); h.push(now); hits.set(key, h); if (hits.size > 800) for (const [k, v] of hits) if (!v.length || now - v[v.length - 1] > WIN) hits.delete(k); return h.length > max; }
-const EVENTS = new Set(['ses_landing', 'ses_start', 'ses_answer', 'ses_card_shown', 'ses_wait', 'ses_mic_opened', 'ses_mic_used', 'ses_mic_unsupported', 'ses_crisis', 'ses_portrait_requested', 'ses_portrait_ready', 'ses_portrait_shown', 'ses_mic_error', 'ses_portrait_error', 'ses_paywall_seen', 'ses_continue_clicked', 'ses_paypal_ready', 'ses_paypal_error', 'ses_paid_client', 'ses_wa_clicked', 'ses_unlock_try', 'ses_resumed', 'ses_copied', 'ses_shared']);
+const EVENTS = new Set(['ses_landing', 'ses_start', 'ses_answer', 'ses_card_shown', 'ses_wait', 'ses_mic_opened', 'ses_mic_used', 'ses_mic_unsupported', 'ses_crisis', 'ses_portrait_requested', 'ses_portrait_ready', 'ses_portrait_shown', 'ses_mic_error', 'ses_portrait_error', 'ses_paywall_seen', 'ses_continue_clicked', 'ses_paypal_ready', 'ses_paypal_error', 'ses_paid_client', 'ses_wa_clicked', 'ses_unlock_try', 'ses_resumed', 'ses_copied', 'ses_shared', 'song_cta_clicked']);
 const cleanAnon = (a) => { const s = String(a || '').slice(0, 64); return /^[\w-]{8,64}$/.test(s) ? s : ''; };
 
 exports.handler = async (event) => {

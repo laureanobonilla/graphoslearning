@@ -232,6 +232,7 @@ function renderResult(r, first) {
   if (r.free || r.paid && crisisFlag) { var c = el('div', 'crisis'); c.appendChild(el('b', null, 'No estás sola ni solo. Si en algún momento lo necesitas, estas personas pueden escucharte:')); renderHelp(c, true); box.appendChild(c); }
   box.appendChild(el('p', 'muted', 'Tu retrato'));
   var f = el('div', 'finding'); f.appendChild(el('h2', null, r.patternName)); f.appendChild(el('p', 'para', r.finding)); box.appendChild(f);
+  if (!r.free && r.id) { var sg = el('div', 'songcta'); sg.style.cssText = 'margin:18px 0;padding:16px;border:1px solid var(--brass);border-radius:14px;background:var(--ink2)'; sg.appendChild(el('b', null, 'Escucha una canción hecha con lo que dijiste')); sg.appendChild(el('p', 'small', 'Con tus propias palabras y tu nombre. Escúchala gratis; si quieres llevártela, la descargas.')); var sa = el('a', 'btn', 'Crear mi canción'); sa.href = 'cancion/?r=' + encodeURIComponent(r.id); sa.style.textDecoration = 'none'; sa.onclick = function () { track('song_cta_clicked', { id: r.id }); }; sg.appendChild(sa); box.appendChild(sg); }
   if (r.paid || r.free) { renderFull(box, r); return; }
   var pv = r.preview || [];
   pv.forEach(function (t, i) { var p = el('p', 'para', t + (i === pv.length - 1 ? '' : '')); box.appendChild(p); });

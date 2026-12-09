@@ -339,3 +339,30 @@ begin
   return g;
 end $$;
 revoke all on function public.claim_guest_balance(text,text) from public, anon, authenticated;
+
+-- ¿Quién eres? «Tu canción»: una fila por canción generada (el audio vive en el bucket privado `qer-songs` de Storage,
+-- que la función lo crea sola). Seguro de repetir. Sin datos personales sensibles: solo el nombre que la persona quiso en la letra.
+create table if not exists public.qer_songs (
+  id          text primary key,
+  reading_id  text not null,
+  name        text,
+  style       text,
+  anon_id     text,
+  status      text not null default 'queued',  -- queued | writing | composing | ready | failed
+  title       text,
+  lyrics      text,
+  job_id      text,
+  versions    int,
+  credits     numeric,
+  error       text,
+  message     text,
+  order_id    text,
+  paid        boolean not null default false,
+  paid_at     timestamptz,
+  payer_email text,
+  pay_status  text,
+  created_at  timestamptz not null default now(),
+  updated_at  timestamptz not null default now()
+);
+create index if not exists qer_songs_reading_idx on public.qer_songs (reading_id);
+alter table public.qer_songs enable row level security;
