@@ -3,7 +3,8 @@
 <h1>Cuentas y claves</h1>
 <form id="f"><label>Clave del panel <input type="password" id="k" autocomplete="off"></label> <button>Entrar</button></form>
 <p id="e" style="color:#b00020"></p>
-<div class="scroll"><table id="t" hidden><thead><tr><th>Correo</th><th>Canciones</th><th>Cupo</th><th>Descarga</th><th>Clave para dársela</th></tr></thead><tbody></tbody></table></div>
+<div class="scroll"><form id="nf" style="margin:12px 0"><label>Nuevo usuario <input id="nu" autocomplete="off"></label> <label>Cupo <input id="nq" type="number" min="0" max="200" placeholder="15" style="width:70px"></label> <button>Crear</button> <span id="ne"></span></form>
+<table id="t" hidden><thead><tr><th>Usuario</th><th>Canciones</th><th>Cupo</th><th>Descarga</th><th>Clave para dársela</th></tr></thead><tbody></tbody></table></div>
 <script>
 const $=i=>document.getElementById(i);let K='';
 async function api(o){const r=await fetch('/.netlify/functions/cc-admin',Object.assign({headers:Object.assign({'x-admin-key':K},o&&o.body?{'Content-Type':'application/json'}:{})},o,o&&o.body?{body:JSON.stringify(o.body)}:{}));return{ok:r.ok,d:await r.json().catch(()=>({}))}}
@@ -12,5 +13,6 @@ async function load(){const r=await api();if(!r.ok){$('e').textContent=r.d.error
   const q=tr.insertCell(),i=document.createElement('input');i.type='number';i.min=0;i.max=200;i.value=u.quota;i.style.width='70px';const g=document.createElement('button');g.textContent='Guardar';g.onclick=async()=>{await api({method:'POST',body:{action:'quota',id:u.id,quota:i.value}});load()};q.append(i,' ',g);
   const d=tr.insertCell();d.textContent=u.unlocked?'Habilitada':'Bloqueada';d.className=u.unlocked?'ok':'';
   const c=tr.insertCell(),code=document.createElement('code');code.textContent=u.code;c.appendChild(code)})}
+$('nf').onsubmit=async e=>{e.preventDefault();const r=await api({method:'POST',body:{action:'create',username:$('nu').value,quota:$('nq').value}});$('ne').textContent=r.ok?'Creado: '+$('nu').value:(r.d.error||'Error');if(r.ok){$('nu').value='';load()}};
 $('f').onsubmit=e=>{e.preventDefault();K=$('k').value;load()};
 </script></body></html>

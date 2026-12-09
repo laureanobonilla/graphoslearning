@@ -77,5 +77,7 @@ function unlockCode(userId) {
 }
 const normCode = (c) => String(c || '').toUpperCase().replace(/[^A-Z0-9]/g, '').replace(/^(.{4})(.{4})$/, '$1-$2');
 
+// Nombre de usuario: lo da el dueño; se guarda en minúsculas (columna email, que ya es única).
+const normUser = (v) => { const n = String(v || '').trim().toLowerCase().replace(/\s+/g, ' '); return /^[\p{L}\p{N}._@ -]{2,40}$/u.test(n) ? n : ''; };
 const publicUser = (u, used) => ({ id: u.id, email: u.email, quota: u.quota, used, unlocked: !!u.unlocked });
-module.exports = Object.assign({}, Q, { DEFAULT_QUOTA, DAILY_MAX, json, ins, sel, upd, count, hashPw, sha, safeEq, EMAIL_RE, newSession, userFrom, isAdmin, unlockCode, normCode, publicUser });
+module.exports = Object.assign({}, Q, { DEFAULT_QUOTA, DAILY_MAX, json, ins, sel, upd, count, hashPw, sha, safeEq, EMAIL_RE, normUser, newSession, userFrom, isAdmin, unlockCode, normCode, publicUser });

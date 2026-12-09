@@ -11,6 +11,12 @@ exports.handler = async (event) => {
         }
         if (event.httpMethod === 'POST') {
             const b = JSON.parse(event.body || '{}');
+            if (b.action === 'create') {
+                const name = C.normUser(b.username); if (!name) return C.json(400, { error: 'Nombre inválido (2 a 40 letras, números o . _ - @).' });
+                if ((await C.sel('cc_users', { email: name })).length) return C.json(409, { error: 'Ese nombre ya existe.' });
+                const n = b.quota === undefined || b.quota === '' ? C.DEFAULT_QUOTA() : parseInt(b.quota, 10); if (!(n >= 0 && n <= 200)) return C.json(400, { error: 'Cupo inválido' });
+                const id = require('crypto').randomUUID(); await C.ins('cc_users', { id, email: name, salt: '-', pass_hash: '-', quota: n }); return C.json(200, { ok: true, id });
+            }
             if (b.action === 'quota') { const n = parseInt(b.quota, 10); if (!(n >= 0 && n <= 200)) return C.json(400, { error: 'Cupo inválido' }); await C.upd('cc_users', { id: String(b.id) }, { quota: n }); return C.json(200, { ok: true }); }
             if (b.action === 'lock') { await C.upd('cc_users', { id: String(b.id) }, { unlocked: false }); return C.json(200, { ok: true }); }
         }
