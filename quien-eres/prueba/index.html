@@ -207,6 +207,9 @@
   .song-card{ position: sticky; top: 0; z-index: 30; margin: 0 -6px 18px; padding: 14px 16px 14px; border-radius: 16px; border: 1px solid var(--line); background: #1b1626f2; backdrop-filter: blur(6px); }
   .song-card.is-hidden, #songReady.is-hidden, .song-vers.is-hidden, .song-links.is-hidden{ display:none; }
   .song-big{ margin: 0 0 8px; font-size: 1.7rem; line-height:1.15; color:#f4e9c9; text-align:center; }
+  #songCount.is-hidden, #songSoon.is-hidden{ display:none; }
+  .song-count-label{ margin:0; text-align:center; color: var(--muted); font-size:0.9rem; }
+  .song-timer{ margin: 2px 0 6px !important; font-size: 2.4rem !important; font-variant-numeric: tabular-nums; color:#f4e9c9 !important; }
   .song-pending p{ margin:0; text-align:center; color: var(--muted); font-size:0.9rem; }
   #songPlayer{ width:100%; margin: 2px 0 10px; }
   .song-vers{ display:flex; gap:8px; margin: 0 0 10px; }
@@ -478,7 +481,6 @@
     <h1 class="display" data-t="cover_title"></h1>
     <p class="sub" data-t="cover_sub"></p>
     <p class="meta-line" data-t="cover_meta"></p>
-    <div id="coverName" class="cover-name is-hidden"><label for="userName">¿Cómo te llamas?</label><input id="userName" type="text" maxlength="30" autocomplete="given-name" placeholder="Tu nombre"></div>
     <button id="btnStart" class="btn btn-primary" data-t="btn_start"></button>
     <button id="btnResume" class="btn-ghost is-hidden" style="margin-top:14px;"></button>
   </section>
@@ -540,7 +542,10 @@
   <section id="screen-reveal" class="screen">
     <div id="songAuto" class="song-card is-hidden">
       <h2 class="song-big">Escucha tu canción</h2>
-      <div id="songWait" class="song-pending"><div class="wait-wave" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div><p>Un momento, ya casi está…</p></div>
+      <div id="songWait" class="song-pending">
+        <div id="songCount"><p class="song-count-label">Tu canción estará lista en</p><p id="songTimer" class="song-timer" role="timer">3:00</p></div>
+        <div id="songSoon" class="is-hidden"><div class="wait-wave" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div><p>Un momento, ya casi está listo.</p></div>
+      </div>
       <div id="songReady" class="is-hidden">
         <audio id="songPlayer" controls controlslist="nodownload noplaybackrate" preload="auto"></audio>
         <div id="songVers" class="song-vers is-hidden"></div>
@@ -591,7 +596,7 @@
   <div id="songModal" class="song-modal is-hidden" role="dialog" aria-modal="true" aria-labelledby="songMTitle"><div class="box">
   <h3 id="songMTitle">Llévate tu canción</h3>
   <p id="songMText"></p>
-  <div id="songPay"></div>
+  <div id="songPay"><div id="songPayCard"></div><div id="songPayPal"></div></div>
   <p id="songPayErr" class="song-err is-hidden" role="alert"></p>
   <button id="songMClose" class="song-go song-close" type="button">Ahora no, seguir escuchando</button>
 </div></div>

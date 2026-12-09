@@ -140,9 +140,23 @@ $('btnFinishEarly').addEventListener('click', () => {
   if (v && v.length >= 2) answers[currentIndex] = v;
   track('quiz_finished_early', { answered: answers.filter(Boolean).length, atIndex: currentIndex + 1 });
   saveQuizProgress();
-  finishQuiz();
+  askNameOrFinish();
 });
 
+// Último paso (solo ¿Quién eres?, no en la prueba): se pide el nombre. No se dice para qué: es parte de la sorpresa.
+let nameStep = false;
+const cleanSongName = (v) => String(v || '').trim().replace(/[^\p{L}\p{M} '-]/gu, '').replace(/\s+/g, ' ').slice(0, 30);
+function askNameOrFinish() {
+  if (!(SONG_ON && !TEST)) { finishQuiz(); return; }
+  nameStep = true; showScreen('quiz');
+  $('finishEarly').classList.add('is-hidden'); btnBack.classList.remove('is-hidden');
+  qPromptEl.textContent = 'Para terminar: ¿cómo te llamas?'; $('qAct').textContent = '';
+  qBodyEl.innerHTML = '';
+  const w = document.createElement('div'); w.className = 'short-input-wrap';
+  const inp = document.createElement('input'); inp.id = 'nameInput'; inp.type = 'text'; inp.maxLength = 30; inp.autocomplete = 'given-name'; inp.className = 'short-input'; inp.placeholder = 'Tu nombre'; inp.value = songName || '';
+  inp.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); btnNext.click(); } });
+  w.appendChild(inp); qBodyEl.appendChild(w); btnNext.disabled = false; setTimeout(() => inp.focus(), 50);
+}
 let qShownAt = Date.now();
 function renderQuestion(index) {
   const q = QUESTIONS[index];
@@ -220,6 +234,7 @@ function collectAnswer(index) {
 }
 
 btnNext.addEventListener('click', () => {
+  if (nameStep) { songName = cleanSongName($('nameInput').value); nameStep = false; finishQuiz(); return; }
   const value = collectAnswer(currentIndex);
   if (!value) return;
   answers[currentIndex] = value;
@@ -231,9 +246,10 @@ btnNext.addEventListener('click', () => {
   });
   saveQuizProgress();
   if (currentIndex < TOTAL - 1) { currentIndex++; renderQuestion(currentIndex); }
-  else { progressFill.style.width = '100%'; finishQuiz(); }
+  else { progressFill.style.width = '100%'; askNameOrFinish(); }
 });
 btnBack.addEventListener('click', () => {
+  if (nameStep) { nameStep = false; renderQuestion(currentIndex); return; }
   if (currentIndex === 0) return;
   const v = collectAnswer(currentIndex); if (v) answers[currentIndex] = v;
   currentIndex--; renderQuestion(currentIndex);
@@ -346,7 +362,7 @@ async function postWithRetries(name, payload, tries) {
 }
 // --- correo antes del resultado (CFG.leadGate): el resultado se manda al correo y, además, el dueño recibe una propuesta de app ---
 // En la página de prueba solo se activa con «?lead=1» (las respuestas ya vienen cargadas).
-const LEAD_ON = !!CFG.leadGate && (!TEST || /[?&]lead=1/.test(location.search));
+const LEAD_ON = !!CFG.leadGate && !$('songAuto') && (!TEST || /[?&]lead=1/.test(location.search));
 let leadEmail = '', leadConsent = false;
 function finishQuiz() {
   if (!LEAD_ON || leadEmail) { submitQuiz(); return; }
@@ -556,9 +572,11 @@ function drawChapters() {
 // ---- Canción sorpresa (solo ¿Quién eres?) ----
 // Se empieza a crear en silencio apenas hay lectura (mientras la persona espera); al final aparece «Escucha tu canción»
 // fija arriba del resultado. Se escucha completa gratis; solo la descarga se paga (PayPal solo se abre al tocar el botón).
-const SONG_ON = APP === 'quien-eres' && !SEALED;
+const SONG_ON = APP === 'quien-eres' && !SEALED && !!$('songAuto');   // solo en las páginas que traen la tarjeta (hoy: la prueba)
 const SONG_API = '/.netlify/functions/';
 const SONG_KEY = (rid) => 'qer-song-' + rid;
+const SONG_WAIT_SECS = 180;
+let songT0 = 0, songClock = null;
 let songId = '', songName = '', songState = null, songPoll = null, songCfg = null, songSdk = null, songVer = 0, songRid = '';
 async function songPost(fn, body) {
   const r = await fetch(SONG_API + fn, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
@@ -568,8 +586,8 @@ async function songPost(fn, body) {
 function songBegin(rid) {
   if (!SONG_ON || !rid) return;
   const id = (crypto.randomUUID && crypto.randomUUID()) || ('xxxxxxxx-xxxx-4xxx-8xxx-xxxxxxxxxxxx'.replace(/[x]/g, () => (Math.random() * 16 | 0).toString(16)));
-  songId = id; songRid = rid;
-  try { localStorage.setItem(SONG_KEY(rid), id); } catch { /* ok */ }
+  songId = id; songRid = rid; songT0 = Date.now();
+  try { localStorage.setItem(SONG_KEY(rid), id); localStorage.setItem(SONG_KEY(rid) + '-t', String(songT0)); } catch { /* ok */ }
   songPost('qer-cancion-start', { id, readingId: rid, name: songName, style: 'Sorpréndeme', anonId: '' }).then(r => {
     if (!r.ok) { songId = ''; try { localStorage.removeItem(SONG_KEY(rid)); } catch { /* ok */ } return; }
     fetch(SONG_API + 'qer-cancion-background', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id }) }).catch(() => {});
@@ -582,8 +600,21 @@ function setupSongAuto(rid) {
   if (!songId || songRid !== rid) { try { songId = localStorage.getItem(SONG_KEY(rid)) || ''; songRid = rid; } catch { songId = ''; } }
   if (!songId) { box.classList.add('is-hidden'); return; }
   box.classList.remove('is-hidden');
+  if (!songT0) { try { songT0 = Number(localStorage.getItem(SONG_KEY(rid) + '-t')) || 0; } catch { songT0 = 0; } }
   $('songWait').classList.remove('is-hidden'); $('songReady').classList.add('is-hidden');
+  songCountdown();
   songTick(0);
+}
+// Cuenta regresiva de 3 minutos desde que se empezó a crear; al llegar a 0 pasa a «ya casi está listo» con las barritas.
+function songCountdown() {
+  clearInterval(songClock);
+  const step = () => {
+    const left = Math.max(0, SONG_WAIT_SECS - Math.floor((Date.now() - songT0) / 1000));
+    $('songTimer').textContent = Math.floor(left / 60) + ':' + String(left % 60).padStart(2, '0');
+    $('songCount').classList.toggle('is-hidden', left <= 0); $('songSoon').classList.toggle('is-hidden', left > 0);
+    if (left <= 0) clearInterval(songClock);
+  };
+  step(); songClock = setInterval(step, 1000);
 }
 async function songTick(n) {
   clearTimeout(songPoll);
@@ -603,7 +634,7 @@ function songPick(i) {
   if (was) pl.play().catch(() => {});
 }
 function songRender() {
-  const S = songState;
+  const S = songState; clearInterval(songClock);
   $('songWait').classList.add('is-hidden'); $('songReady').classList.remove('is-hidden');
   const vs = $('songVers'); vs.innerHTML = '';
   if (S.versions > 1) for (let i = 0; i < S.versions; i++) { const b = document.createElement('button'); b.type = 'button'; b.textContent = 'Versión ' + (i + 1); b.onclick = () => songPick(i); vs.appendChild(b); }
@@ -631,27 +662,32 @@ async function songOpenPay() {
   const err = $('songPayErr'); err.classList.add('is-hidden'); $('songModal').classList.remove('is-hidden');
   $('songMText').textContent = `Tu canción «${songState.title || ''}» (${songState.versions > 1 ? 'las dos versiones' : 'completa'}) por US$${songState.priceUsd}. Pagas una sola vez y la descargas en mp3.`;
   const box = $('songPay');
-  if (TEST) { $('songMText').textContent += ' (Modo prueba: aquí aparecen los botones de PayPal; no se cobra ni se descarga nada.)'; box.innerHTML = '<div class="song-go" style="opacity:.7;text-align:center;cursor:default" aria-disabled="true">[ botones de PayPal ]</div>'; return; }
-  box.innerHTML = '<p>Cargando el pago…</p>';
+  if (TEST) $('songMText').textContent += ' (Modo prueba: los botones son los reales, pero aquí el pago no se completa ni se habilita la descarga.)';
+  $('songPayCard').innerHTML = ''; $('songPayPal').innerHTML = '<p>Cargando el pago…</p>';
   try {
     if (!songCfg) { const r = await fetch(SONG_API + 'qer-cancion-config'); songCfg = await r.json(); if (!r.ok) throw new Error('config'); }
-    const pp = await songSdkLoad(songCfg.clientId); box.innerHTML = '';
-    pp.Buttons({
-      style: { layout: 'vertical', shape: 'pill' },
+    const pp = await songSdkLoad(songCfg.clientId); $('songPayPal').innerHTML = '';
+    const opts = (fs, card) => ({
+      fundingSource: fs,
+      style: card ? { layout: 'vertical', color: 'black', shape: 'pill', label: 'pay', height: 50 } : { layout: 'vertical', color: 'gold', shape: 'pill', label: 'paypal', height: 48 },
       createOrder: async () => { const r = await songPost('qer-cancion-pay-create', { id: songId }); if (!r.ok) throw new Error(r.d.error || 'No se pudo iniciar el pago.'); return r.d.orderID; },
-      onApprove: async (d) => { const r = await songPost('qer-cancion-pay-capture', { id: songId, orderID: d.orderID }); songState.paid = true; $('songModal').classList.add('is-hidden'); songBar(); track('song_paid', {});
+      onApprove: async (d) => {
+        if (TEST) { $('songModal').classList.add('is-hidden'); $('songNote').textContent = 'Prueba: PayPal aprobó el pago, pero no se cobró ni se habilitó la descarga.'; return; }
+        const r = await songPost('qer-cancion-pay-capture', { id: songId, orderID: d.orderID }); songState.paid = true; $('songModal').classList.add('is-hidden'); songBar(); track('song_paid', {});
         // ahora sí: pide los enlaces a la canción completa y reemplaza el adelanto
         try { const st = await fetch(SONG_API + 'qer-cancion-status?id=' + encodeURIComponent(songId)).then(x => x.json()); if (st.previews) { songState = st; const pl = $('songPlayer'); pl.removeAttribute('src'); songPick(Math.min(songVer, st.previews.length - 1)); songBar(); } } catch { /* ok */ }
       },
       onError: () => { err.textContent = 'No se pudo completar el pago. Inténtalo de nuevo.'; err.classList.remove('is-hidden'); }
-    }).render('#songPay');
-  } catch { box.innerHTML = ''; err.textContent = 'No pudimos cargar el pago. Inténtalo de nuevo en un momento.'; err.classList.remove('is-hidden'); }
+    });
+    const F = pp.FUNDING || {};
+    const card = pp.Buttons(opts(F.CARD, true)); if (card.isEligible()) card.render('#songPayCard');
+    const ppb = pp.Buttons(opts(F.PAYPAL, false)); if (ppb.isEligible()) ppb.render('#songPayPal');
+  } catch { $('songPayPal').innerHTML = ''; err.textContent = 'No pudimos cargar el pago. Inténtalo de nuevo en un momento.'; err.classList.remove('is-hidden'); }
 }
 if ($('songDl')) { $('songDl').addEventListener('click', songOpenPay); $('songMClose').addEventListener('click', () => $('songModal').classList.add('is-hidden')); }
 // Nombre (opcional) para dedicar algo especial: solo ¿Quién eres?; en la prueba viene cargado.
 if (SONG_ON) {
   songName = TEST && TEST.name ? String(TEST.name) : '';
-  if (!TEST && $('coverName')) { $('coverName').classList.remove('is-hidden'); $('userName').addEventListener('input', () => { songName = $('userName').value.trim().replace(/[^\p{L}\p{M} '-]/gu, '').slice(0, 30); }); }
 }
 function renderReveal(data, opts) {
   readingId = data.readingId; archetypeNameForShare = data.archetypeName || '';
