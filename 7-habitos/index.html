@@ -185,7 +185,7 @@ function mapa(){
   if(sin.length)gr.push(['sin','Sin asignar',sin])}
   return `<div class="lv${extra||''}"><h4 class="lvl">${tit} · ${l.length}</h4>${l.length?`<div class="lgs">${gr.map(([k,t,L])=>`<div class="lg ${k}" style="--n:${Math.max(L.length,1)}">${uno?'':`<h5>${t} · ${L.length}</h5>`}${L.length?`<div class="lvr wr">${L.map(v=>chip(v,cl)).join('')}</div>`:'<p class="empty">Ninguno</p>'}</div>`).join('')}</div>`:`<p class="empty">${vacio}</p>`}</div>`};
  const ff=`<div class="lv"><h4 class="lvl">Fines · ${F.length}</h4>${F.length?`<div class="lvr fit" style="--c:${F.length}">${F.map(v=>chip(v,'p')).join('')}</div>`:'<p class="empty">Aún no hay fines.</p>'}</div>`;
- return `<div class="dgw"><div class="dg"><svg class="dgs" aria-hidden="true"></svg>${ff}${fila(M,'Valores importantes: a los que acudo cuando los pilares no me alcanzan, siento que falta algo o busco una idea','Aún no hay valores importantes.','m','',1)}${fila(P,'Pilares: el centro, la razón de ser de mis acciones (no quiero dejar ninguno por fuera)','Aún no hay pilares.','b',' base',1)}</div></div><p class="note">Los pilares son el centro de mi diario vivir. Los valores importantes son a los que acudo cuando los pilares no me alcanzan o necesito una idea que no encuentro. Cualquiera se practica en el trabajo y en el amor.</p>`;
+ return `<div class="dgw"><div class="dg"><svg class="dgs" aria-hidden="true"></svg>${ff}${fila(M,'Valores importantes: complementan a los pilares (no necesariamente surgen de ellos); a ellos acudo cuando siento que falta algo o busco una idea','Aún no hay valores importantes.','m','',1)}${fila(P,'Pilares: el centro, la razón de ser de mis acciones (no quiero dejar ninguno por fuera)','Aún no hay pilares.','b',' base',1)}</div></div><p class="note">Los pilares son el centro de mi diario vivir. Los valores importantes son a los que acudo cuando los pilares no me alcanzan o necesito una idea que no encuentro. Cualquiera se practica en el trabajo y en el amor.</p>`;
 }
 function trazar(){
  const dg=root.querySelector('.dg');if(!dg)return;const sv=dg.querySelector('.dgs'),R=dg.getBoundingClientRect();
@@ -451,7 +451,7 @@ function vVal(){
  return `<section class="band"><div class="wrap"><h2>Mis valores</h2>${leyenda(true)}
  <div class="sx"><h3 style="margin-top:0">Mi mapa de valores</h3>${mapa()}${grLista('her')}</div>
  <h3 style="margin-top:28px">Editar y ligar</h3>
- ${NIV.map(([k,,p])=>grp(k,p+(k==='importante'?' (el centro, la razón de ser de mis acciones)':k==='necesario'?' (a los que acudo cuando los pilares no alcanzan)':''))).join('')}${grp('no','Reserva','Valores que quiero tener a mano pero todavía no tomo en cuenta. No cuentan en el mapa.')}
+ ${NIV.map(([k,,p])=>grp(k,p+(k==='importante'?' (el centro, la razón de ser de mis acciones)':k==='necesario'?' (complementan a los pilares; acudo a ellos cuando siento que falta algo o busco una idea)':''))).join('')}${grp('no','Reserva','Valores que quiero tener a mano pero todavía no tomo en cuenta. No cuentan en el mapa.')}
  <form class="addv"><input aria-label="Nuevo valor" placeholder="Nuevo valor (empieza como necesario)…"><button class="btn">Agregar</button></form></div></section>`;
 }
 const ESTADOS=[['prueba','En prueba'],['practica','En práctica'],['archivada','Archivada']];
