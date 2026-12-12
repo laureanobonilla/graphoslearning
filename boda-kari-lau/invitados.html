@@ -93,9 +93,15 @@ async function call(body,ok){
     if(!r.ok||!j.guests) throw new Error(j.error||'http'); G=j.guests; CUPO=j.cupo; pintar(); say(ok||'Guardado'); return true; }
   catch(e){ say('No se pudo guardar. Revisa tu conexión e intenta de nuevo.'); return false; }
 }
+// Cuántas personas hay en un mismo renglón: «Ana y Luis», «Andrés e Ingrid», «Ana, Luis», «Ana & Luis», «Ana + Luis» = 2; «Ana +1» = 2.
+function cuantos(g){ let s=String(g.nombre||'').trim(), extra=0;
+  s=s.replace(/\+\s*(\d{1,2})\b/g,(_,d)=>{ extra+=Number(d); return ' '; });
+  const partes=s.split(/\s*[,;&\/+]\s*|\s+(?:y|e)\s+/iu).filter(x=>/\p{L}/u.test(x));
+  return Math.max(1,partes.length)+extra; }
+const suma=(a)=>a.reduce((t,g)=>t+cuantos(g),0);
 function pintar(){
-  const vivos=G.filter(g=>g.estado!=='no_va'), n=(l,v)=>vivos.filter(g=>(!l||g.lado===l)&&(!v||g.nivel===v)).length;
-  const comp=vivos.filter(g=>g.nivel!=='opcional').length, conf=vivos.filter(g=>g.estado==='confirmado').length;
+  const vivos=G.filter(g=>g.estado!=='no_va'), n=(l,v)=>suma(vivos.filter(g=>(!l||g.lado===l)&&(!v||g.nivel===v)));
+  const comp=suma(vivos.filter(g=>g.nivel!=='opcional')), conf=suma(vivos.filter(g=>g.estado==='confirmado'));
   $('sTodos').textContent=CUPO-comp; $('sTodosD').textContent=comp+' fijos y muy importantes de '+CUPO;
   $('sReal').textContent=CUPO-conf; $('sRealD').textContent=conf+' confirmados de '+CUPO;
   if(document.activeElement!==$('cupo')) $('cupo').value=CUPO;
@@ -107,7 +113,7 @@ function pintar(){
     ? '<form class="add edit" id="f"><input type="text" name="nombre" value="'+esc(e.nombre)+'" maxlength="120" required aria-label="Nombre">'+sel('lado',[['Lau','Laureano'],['Kari','Karina']],e.lado)+sel('nivel',NIV.map(x=>[x[0],x[1]]),e.nivel)+sel('estado',EST,e.estado)+'<input type="text" name="notas" value="'+esc(e.notas)+'" maxlength="400" placeholder="Notas (opcional)" aria-label="Notas" style="grid-column:1/-1"><button class="btn" type="submit">Guardar cambios</button><button class="btn ghost" type="button" data-a="cancel">Cancelar</button></form>'
     : '<form class="add" id="f"><input type="text" name="nombre" maxlength="120" required placeholder="Nombre del invitado" aria-label="Nombre"><select name="nivel" aria-label="Tipo">'+NIV.map(x=>'<option value="'+x[0]+'">'+x[1]+'</option>').join('')+'</select><button class="btn" type="submit">Agregar</button></form>';
   const mios=G.filter(g=>g.lado===lado);
-  $('panel').innerHTML=form+NIV.map(([v,t,h])=>{ const l=mios.filter(g=>g.nivel===v); return '<div class="grp"><h2>'+t+'<span>'+l.filter(g=>g.estado!=='no_va').length+'</span></h2><p class="hint">'+h+'</p>'+(l.length?l.map(g=>'<div class="row st-'+g.estado+'"><div class="n">'+esc(g.nombre)+(g.notas?'<small>'+esc(g.notas)+'</small>':'')+'</div><select data-id="'+g.id+'" data-k="nivel" aria-label="Tipo de '+esc(g.nombre)+'">'+NIV.map(([nv,nt])=>'<option value="'+nv+'"'+(nv===g.nivel?' selected':'')+'>'+({fijo:'Fijo',muy_importante:'Muy importante',opcional:'Opcional'})[nv]+'</option>').join('')+'</select><select data-id="'+g.id+'" data-k="estado" aria-label="Estado de '+esc(g.nombre)+'">'+EST.map(([s,tt])=>'<option value="'+s+'"'+(s===g.estado?' selected':'')+'>'+tt+'</option>').join('')+'</select><button class="ib" data-a="edit" data-id="'+g.id+'" title="Editar" aria-label="Editar '+esc(g.nombre)+'">✎</button><button class="ib" data-a="del" data-id="'+g.id+'" title="Quitar" aria-label="Quitar '+esc(g.nombre)+'">✕</button></div>').join(''):'<div class="empty">Aún nadie aquí.</div>')+'</div>'; }).join('');
+  $('panel').innerHTML=form+NIV.map(([v,t,h])=>{ const l=mios.filter(g=>g.nivel===v); return '<div class="grp"><h2>'+t+'<span>'+suma(l.filter(g=>g.estado!=='no_va'))+'</span></h2><p class="hint">'+h+'</p>'+(l.length?l.map(g=>'<div class="row st-'+g.estado+'"><div class="n">'+esc(g.nombre)+(cuantos(g)>1?' <small class="cnt">'+cuantos(g)+' personas</small>':'')+(g.notas?'<small>'+esc(g.notas)+'</small>':'')+'</div><select data-id="'+g.id+'" data-k="nivel" aria-label="Tipo de '+esc(g.nombre)+'">'+NIV.map(([nv,nt])=>'<option value="'+nv+'"'+(nv===g.nivel?' selected':'')+'>'+({fijo:'Fijo',muy_importante:'Muy importante',opcional:'Opcional'})[nv]+'</option>').join('')+'</select><select data-id="'+g.id+'" data-k="estado" aria-label="Estado de '+esc(g.nombre)+'">'+EST.map(([s,tt])=>'<option value="'+s+'"'+(s===g.estado?' selected':'')+'>'+tt+'</option>').join('')+'</select><button class="ib" data-a="edit" data-id="'+g.id+'" title="Editar" aria-label="Editar '+esc(g.nombre)+'">✎</button><button class="ib" data-a="del" data-id="'+g.id+'" title="Quitar" aria-label="Quitar '+esc(g.nombre)+'">✕</button></div>').join(''):'<div class="empty">Aún nadie aquí.</div>')+'</div>'; }).join('');
 }
 document.addEventListener('click',(ev)=>{ const t=ev.target.closest('[data-l],[data-a]'); if(!t) return;
   if(t.dataset.l){ lado=t.dataset.l; editando=null; pintar(); return; }
