@@ -9,7 +9,7 @@
 <meta property="og:type" content="website">
 <meta property="og:title" content="Boda Kari y Lau">
 <meta property="og:description" content="15 de mayo de 2027. Abre tu invitación.">
-<meta property="og:image" content="https://graphoslearning.netlify.app/boda-kari-lau/invitacion-img/portada.jpg">
+<meta property="og:image" content="https://graphoslearning.netlify.app/boda-kari-lau/invitacion-img/og-portada.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@700&display=swap" rel="stylesheet">
 <style>
@@ -20,19 +20,21 @@
 }
 *{box-sizing:border-box;margin:0;padding:0}
 html,body{height:100%}
-body{background:linear-gradient(180deg,#aac5d8,#8bacc2);display:flex;justify-content:center;align-items:center;overflow:hidden;font-family:'Cinzel Decorative',Georgia,serif;-webkit-tap-highlight-color:transparent;transition:background .8s}
+body{background:#a9c6da;display:flex;justify-content:center;align-items:stretch;overflow:hidden;font-family:'Cinzel Decorative',Georgia,serif;-webkit-tap-highlight-color:transparent;transition:background .8s}
 body.abierta{background:var(--pergamino)}
-.escena{position:relative;background:linear-gradient(180deg,#aac5d8,#8bacc2);width:min(100vw,calc(100svh*9/16));aspect-ratio:9/16;overflow:hidden;container-type:inline-size}   /* siempre 9:16 exacto: en celulares muy altos sobra color arriba y abajo, nunca se recorta el video */
-#v{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block;display:block}
+.escena{position:relative;background:#a9c6da url(invitacion-img/arriba.jpg) center top/104% 100% no-repeat;width:min(100vw,calc(100svh*9/16));height:100svh;overflow:hidden;container-type:inline-size}   /* el video es 9:16 exacto y va pegado abajo; en celulares más altos sobra solo el cielo celeste de arriba (continuación de su primera fila), y la invitación final se reparte en toda la altura */
+#v{position:absolute;left:0;bottom:0;width:100%;aspect-ratio:9/16;height:auto;object-fit:cover;display:block}
 .toca{position:absolute;inset:0;border:0;background:transparent;cursor:pointer;z-index:2}
 .toca:focus-visible{outline:3px solid var(--cobre);outline-offset:-6px}
-.fin{position:absolute;inset:0;z-index:3;opacity:0;visibility:hidden;transition:opacity .9s ease,visibility 0s .9s;background:var(--pergamino) url(invitacion-img/papel.jpg) center/100% 100%;display:flex;flex-direction:column;padding:2cqw 0 0;-webkit-mask-image:linear-gradient(180deg,transparent,#000 3%,#000 97%,transparent);mask-image:linear-gradient(180deg,transparent,#000 3%,#000 97%,transparent)}
+.fin{position:absolute;inset:0;z-index:3;opacity:0;visibility:hidden;transition:opacity .9s ease,visibility 0s .9s;background:var(--pergamino) url(invitacion-img/papel.jpg) center/100% 100%;display:flex;flex-direction:column;padding:2cqw 0 0;}
 .fin.on{opacity:1;visibility:visible;transition:opacity .9s ease}
 /* La invitación (final.png, formato 5:7) se corta en franjas y se reparte en la pantalla vertical. Para cambiar la imagen:
-   ajusta --y (dónde empieza cada franja) y --h (su alto), ambos en píxeles de la imagen original de 480 de ancho. */
-.pz{flex:none;height:calc(var(--h)*100cqw/480);background:url(invitacion-img/final.png) no-repeat;background-size:100cqw auto;background-position:0 calc(var(--y)*-100cqw/480);
+   ajusta --y (dónde empieza cada franja) y --h (su alto), ambos en píxeles de la imagen original de 488 de ancho. Hay una imagen por idioma: final.png (español) y final-en.png (inglés), con el mismo diseño. */
+.fin{--img:url(invitacion-img/final.png)}
+.pz{flex:none;height:calc(var(--h)*100cqw/488);background:var(--img) no-repeat;background-size:100cqw auto;background-position:0 calc(var(--y)*-100cqw/488);
   -webkit-mask-image:linear-gradient(90deg,transparent,#000 4%,#000 96%,transparent),linear-gradient(180deg,transparent,#000 10%,#000 90%,transparent);-webkit-mask-composite:source-in;
   mask-image:linear-gradient(90deg,transparent,#000 4%,#000 96%,transparent),linear-gradient(180deg,transparent,#000 10%,#000 90%,transparent);mask-composite:intersect}
+.pz.pie{-webkit-mask-image:linear-gradient(180deg,transparent,#000 14%);mask-image:linear-gradient(180deg,transparent,#000 14%)}
 .sp{flex:1 1 0}
 .zona{flex:4.2 1 0;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:2cqw;padding:0 7cqw}
 .para{font-size:3.4cqw;color:var(--cobalto);letter-spacing:.06em;text-transform:uppercase}
@@ -59,13 +61,11 @@ body.abierta{background:var(--pergamino)}
   <section class="fin" id="fin" aria-live="polite" aria-label="Invitación">
     <div class="pz" style="--y:0;--h:76" role="img" aria-label="Boda de Kari y Lau: argollas de matrimonio"></div>
     <div class="sp" style="flex:.8"></div>
-    <div class="pz" style="--y:90;--h:80" role="img" aria-label="15 de mayo de 2027"></div>
+    <div class="pz" style="--y:92;--h:78" role="img" aria-label="15 de mayo de 2027"></div>
     <div class="sp" style="flex:.5"></div>
-    <div class="pz" style="--y:172;--h:166" role="img" aria-label="Ceremonia a las 2:30 p.m. en la Capilla del Colegio Calasanz. Recepción a las 5:00 p.m. en la Sala de Eventos La Sierra."></div>
+    <div class="pz" style="--y:176;--h:162" role="img" aria-label="Ceremonia a las 2:30 p.m. en la Capilla del Colegio Calasanz. Recepción a las 5:00 p.m. en la Sala de Eventos La Sierra."></div>
     <div class="zona" id="zona"></div>
-    <div class="pz" style="--y:474;--h:32" role="img" aria-label="Regalos: cuenta IBAN 0000-9834-9384-0000"></div>
-    <div class="sp" style="flex:.7"></div>
-    <div class="pz" style="--y:508;--h:164" role="img" aria-label="Flores"></div>
+    <div class="pz pie" style="--y:420;--h:271" role="img" aria-label="Muestras de cariño al SINPE: 8718-9538 o 8777-2993"></div>
   </section>
   <button class="son" id="son" type="button" aria-label="Silenciar la música" aria-pressed="false">🔊</button>
   <audio id="mus" src="invitacion-img/musica.mp3" preload="none" loop></audio>
@@ -76,20 +76,20 @@ body.abierta{background:var(--pergamino)}
   var mus=document.getElementById('mus'), son=document.getElementById('son'), muda=false, fade=null;
   var API='/.netlify/functions/boda-invitacion', T=new URLSearchParams(location.search).get('i')||'';
   var $=function(i){return document.getElementById(i)}, v=$('v'), fin=$('fin'), zona=$('zona'), msj=$('msj');
-  var A_LOS=3.2, /* segundos del video en que ya empieza a aparecer la invitación (el pergamino aún se está terminando de abrir) */ espacios=1, nombre='', estado='', abierta=false, listo=false, pasado=false, cargando=false;
+  var A_LOS=3.1, /* segundos del video en que ya empieza a aparecer la invitación (el pergamino aún se está terminando de abrir) */ espacios=1, nombre='', estado='', abierta=false, listo=false, pasado=false, cargando=false;
   function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
   // Textos por idioma. El idioma lo decide Kari o Lau por invitado (lista de invitados); sin dato, español.
   var TX={
     es:{para:'Con cariño para',res1:' espacio',resN:' espacios',res0:'Hemos reservado ',res2:' para ti',ok:'¡Gracias por confirmar!<br>Nos vemos el 15 de mayo',nov:'Ya no podré asistir',gr:'Gracias por avisarnos',cam:'Cambié de opinión: confirmar',conf:'Confirmar asistencia',no:'No podré asistir',
         errEnl:'Este enlace no es válido. Pídele a Kari o a Lau que te lo vuelvan a enviar.',errCar:'No pudimos cargar tu invitación. Recarga la página en un momento.',errGu:'No pudimos guardar tu respuesta. Revisa tu conexión e inténtalo de nuevo.',
         abrir:'Abrir la invitación',sr:'Presiona para abrir la invitación',inv:'Invitación',sil:'Silenciar la música',act:'Activar la música',
-        pz:['Boda de Kari y Lau: argollas de matrimonio','15 de mayo de 2027','Ceremonia a las 2:30 p.m. en la Capilla del Colegio Calasanz. Recepción a las 5:00 p.m. en la Sala de Eventos La Sierra.','Regalos: cuenta IBAN 0000-9834-9384-0000','Flores']},
+        pz:['Boda de Kari y Lau: argollas de matrimonio','15 de mayo de 2027','Ceremonia a las 2:30 p.m. en la Capilla del Colegio Calasanz. Recepción a las 5:00 p.m. en la Sala de Eventos La Sierra.','Muestras de cariño al SINPE: 8718-9538 o 8777-2993']},
     en:{para:'With love for',res1:' seat',resN:' seats',res0:'We have reserved ',res2:' for you',ok:'Thank you for confirming!<br>See you on May 15',nov:"I can no longer attend",gr:'Thank you for letting us know',cam:'I changed my mind: confirm',conf:'Confirm attendance',no:"I won't be able to attend",
         errEnl:'This link is not valid. Please ask Kari or Lau to send it to you again.',errCar:"We couldn't load your invitation. Please reload the page in a moment.",errGu:"We couldn't save your response. Check your connection and try again.",
         abrir:'Open the invitation',sr:'Tap to open the invitation',inv:'Invitation',sil:'Mute the music',act:'Turn the music on',
-        pz:["Kari and Lau's wedding: wedding rings",'May 15, 2027','Ceremony at 2:30 p.m. at the Colegio Calasanz Chapel. Reception at 5:00 p.m. at La Sierra Event Hall.','Gifts: IBAN account 0000-9834-9384-0000','Flowers']}
+        pz:["Kari and Lau's wedding: wedding rings",'May 15, 2027','Ceremony at 2:30 p.m. at the Colegio Calasanz Chapel. Reception at 5:00 p.m. at La Sierra Event Hall.','Tokens of love to our IBAN account: CR71 0102 0000 9429 1229 61']}
   }, L=/^en/i.test(navigator.language||'')?'en':'es';
-  function idioma(l){ L=(l==='en')?'en':'es'; var t=TX[L]; document.documentElement.lang=L;
+  function idioma(l){ L=(l==='en')?'en':'es'; var t=TX[L]; document.documentElement.lang=L; var im=(L==='en')?'invitacion-img/final-en.png':'invitacion-img/final.png'; fin.style.setProperty('--img','url('+im+')'); (new Image()).src=im;
     $('toca').setAttribute('aria-label',t.abrir); $('toca').firstElementChild.textContent=t.sr; fin.setAttribute('aria-label',t.inv);
     son.setAttribute('aria-label',muda?t.act:t.sil); var z=document.querySelectorAll('.pz'); for(var i=0;i<z.length&&i<t.pz.length;i++) z[i].setAttribute('aria-label',t.pz[i]); }
   function aviso(t){ msj.textContent=t; msj.classList.add('on'); }
@@ -115,7 +115,7 @@ body.abierta{background:var(--pergamino)}
     v.playbackRate=1.25;
     var p=v.play(); if(p&&p.catch) p.catch(function(){ v.muted=true; var q=v.play(); if(q&&q.catch) q.catch(mostrarFinal); });
     v.addEventListener('timeupdate',function f(){ if(v.currentTime>=A_LOS){ v.removeEventListener('timeupdate',f); mostrarFinal(); } });
-    v.addEventListener('ended',mostrarFinal); setTimeout(mostrarFinal,6000);
+    v.addEventListener('ended',mostrarFinal); setTimeout(mostrarFinal,5200);
   }
   $('toca').addEventListener('click',abrir);
   zona.addEventListener('click',function(e){
