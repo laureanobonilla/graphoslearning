@@ -24,8 +24,8 @@ body{background:linear-gradient(180deg,#a6c3d8,#9db9ce);display:flex;justify-con
 body.abierta{background:var(--pergamino)}
 /* Portada: invitacion-img/portada.png (completa, sin recortes). Al tocar, se disuelve en el video de apertura (abrir.mp4). */
 .escena{position:relative;background:linear-gradient(180deg,#a6c3d8,#9db9ce);width:min(100vw,calc(100svh*9/16));aspect-ratio:9/16;overflow:hidden;container-type:inline-size}   /* siempre 9:16 exacto: en celulares muy altos sobra color arriba y abajo, nunca se recorta el video */
-#v{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block;opacity:0;transition:opacity .5s}
-.portada{position:absolute;left:0;top:50%;width:100%;transform:translateY(-50%);display:block;transition:opacity .5s;-webkit-mask-image:linear-gradient(180deg,transparent,#000 12%,#000 88%,transparent);mask-image:linear-gradient(180deg,transparent,#000 12%,#000 88%,transparent)}
+#v{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block;opacity:0;transition:opacity .35s}
+.portada{position:absolute;left:0;top:50%;width:100%;transform:translateY(-50%);display:block;transition:opacity .35s;-webkit-mask-image:linear-gradient(180deg,transparent,#000 12%,#000 88%,transparent);mask-image:linear-gradient(180deg,transparent,#000 12%,#000 88%,transparent)}
 .abriendo #v{opacity:1}.abriendo .portada{opacity:0}
 .toca{position:absolute;inset:0;border:0;background:transparent;cursor:pointer;z-index:2}
 .toca:focus-visible{outline:3px solid var(--cobre);outline-offset:-6px}
@@ -79,7 +79,7 @@ body.abierta{background:var(--pergamino)}
 (function(){
   var API='/.netlify/functions/boda-invitacion', T=new URLSearchParams(location.search).get('i')||'';
   var $=function(i){return document.getElementById(i)}, v=$('v'), fin=$('fin'), zona=$('zona'), msj=$('msj');
-  var A_LOS=3.2, /* segundos del video en que ya empieza a aparecer la invitación (el pergamino aún se está terminando de abrir) */ espacios=1, nombre='', estado='', abierta=false, listo=false, pasado=false, cargando=false;
+  var T0=2.5, /* el video arranca aquí: el título recortado ya se desvaneció y el pergamino empieza a abrirse */ A_LOS=4.1, /* segundos del video en que ya empieza a aparecer la invitación (el pergamino aún se está terminando de abrir) */ espacios=1, nombre='', estado='', abierta=false, listo=false, pasado=false, cargando=false;
   function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
   function aviso(t){ msj.textContent=t; msj.classList.add('on'); }
   function pintar(){
@@ -101,10 +101,10 @@ body.abierta{background:var(--pergamino)}
     if(abierta) return; abierta=true; msj.classList.remove('on'); musica();
     var reducido=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
     if(reducido){ mostrarFinal(); return; }
-    v.playbackRate=1.25; v.addEventListener('playing',function(){ $('esc').classList.add('abriendo'); },{once:true}); setTimeout(function(){ $('esc').classList.add('abriendo'); },1500);
+    v.playbackRate=1.25; try{ v.currentTime=T0; }catch(e){} v.addEventListener('playing',function(){ $('esc').classList.add('abriendo'); },{once:true}); setTimeout(function(){ $('esc').classList.add('abriendo'); },1200);
     var p=v.play(); if(p&&p.catch) p.catch(function(){ v.muted=true; var q=v.play(); if(q&&q.catch) q.catch(mostrarFinal); });
     v.addEventListener('timeupdate',function f(){ if(v.currentTime>=A_LOS){ v.removeEventListener('timeupdate',f); mostrarFinal(); } });
-    v.addEventListener('ended',mostrarFinal); setTimeout(mostrarFinal,6000);
+    v.addEventListener('ended',mostrarFinal); setTimeout(mostrarFinal,4500);
   }
   $('toca').addEventListener('click',abrir);
   zona.addEventListener('click',function(e){
