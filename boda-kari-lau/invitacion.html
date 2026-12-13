@@ -9,7 +9,7 @@
 <meta property="og:type" content="website">
 <meta property="og:title" content="Boda Kari y Lau">
 <meta property="og:description" content="15 de mayo de 2027. Abre tu invitación.">
-<meta property="og:image" content="https://graphoslearning.netlify.app/boda-kari-lau/invitacion-img/portada.jpg">
+<meta property="og:image" content="https://graphoslearning.netlify.app/boda-kari-lau/invitacion-img/portada.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@700&display=swap" rel="stylesheet">
 <style>
@@ -20,10 +20,13 @@
 }
 *{box-sizing:border-box;margin:0;padding:0}
 html,body{height:100%}
-body{background:var(--azul);display:flex;justify-content:center;align-items:center;overflow:hidden;font-family:'Cinzel Decorative',Georgia,serif;-webkit-tap-highlight-color:transparent;transition:background .8s}
+body{background:linear-gradient(180deg,#a6c3d8,#9db9ce);display:flex;justify-content:center;align-items:center;overflow:hidden;font-family:'Cinzel Decorative',Georgia,serif;-webkit-tap-highlight-color:transparent;transition:background .8s}
 body.abierta{background:var(--pergamino)}
-.escena{position:relative;width:min(100vw,calc(100svh*9/16));aspect-ratio:9/16;overflow:hidden;container-type:inline-size}   /* siempre 9:16 exacto: en celulares muy altos sobra color arriba y abajo, nunca se recorta el video */
-#v{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block;cursor:pointer}
+/* Portada: invitacion-img/portada.png (completa, sin recortes). Al tocar, se disuelve en el video de apertura (abrir.mp4). */
+.escena{position:relative;background:linear-gradient(180deg,#a6c3d8,#9db9ce);width:min(100vw,calc(100svh*9/16));aspect-ratio:9/16;overflow:hidden;container-type:inline-size}   /* siempre 9:16 exacto: en celulares muy altos sobra color arriba y abajo, nunca se recorta el video */
+#v{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block;opacity:0;transition:opacity .5s}
+.portada{position:absolute;left:0;top:50%;width:100%;transform:translateY(-50%);display:block;transition:opacity .5s;-webkit-mask-image:linear-gradient(180deg,transparent,#000 12%,#000 88%,transparent);mask-image:linear-gradient(180deg,transparent,#000 12%,#000 88%,transparent)}
+.abriendo #v{opacity:1}.abriendo .portada{opacity:0}
 .toca{position:absolute;inset:0;border:0;background:transparent;cursor:pointer;z-index:2}
 .toca:focus-visible{outline:3px solid var(--cobre);outline-offset:-6px}
 .fin{position:absolute;inset:0;z-index:3;opacity:0;visibility:hidden;transition:opacity .9s ease,visibility 0s .9s;background:var(--pergamino) url(invitacion-img/papel.jpg) center/100% 100%;display:flex;flex-direction:column;padding:2cqw 0 0;-webkit-mask-image:linear-gradient(180deg,transparent,#000 3%,#000 97%,transparent);mask-image:linear-gradient(180deg,transparent,#000 3%,#000 97%,transparent)}
@@ -54,7 +57,8 @@ body.abierta{background:var(--pergamino)}
 </head>
 <body>
 <main class="escena" id="esc">
-  <video id="v" poster="invitacion-img/portada.jpg" playsinline preload="auto" aria-hidden="true"><source src="invitacion-img/abrir.mp4" type="video/mp4"></video>
+  <img class="portada" src="invitacion-img/portada.png" alt="">
+  <video id="v" playsinline preload="auto" aria-hidden="true"><source src="invitacion-img/abrir.mp4" type="video/mp4"></video>
   <button class="toca" id="toca" type="button" aria-label="Abrir la invitación"><span class="sr">Presiona para abrir la invitación</span></button>
   <section class="fin" id="fin" aria-live="polite" aria-label="Invitación">
     <div class="pz" style="--y:0;--h:76" role="img" aria-label="Boda de Kari y Lau: argollas de matrimonio"></div>
@@ -97,7 +101,8 @@ body.abierta{background:var(--pergamino)}
     if(abierta) return; abierta=true; msj.classList.remove('on'); musica();
     var reducido=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
     if(reducido){ mostrarFinal(); return; }
-    v.playbackRate=1.25; var p=v.play(); if(p&&p.catch) p.catch(function(){ v.muted=true; var q=v.play(); if(q&&q.catch) q.catch(mostrarFinal); });
+    v.playbackRate=1.25; v.addEventListener('playing',function(){ $('esc').classList.add('abriendo'); },{once:true}); setTimeout(function(){ $('esc').classList.add('abriendo'); },1500);
+    var p=v.play(); if(p&&p.catch) p.catch(function(){ v.muted=true; var q=v.play(); if(q&&q.catch) q.catch(mostrarFinal); });
     v.addEventListener('timeupdate',function f(){ if(v.currentTime>=A_LOS){ v.removeEventListener('timeupdate',f); mostrarFinal(); } });
     v.addEventListener('ended',mostrarFinal); setTimeout(mostrarFinal,6000);
   }
