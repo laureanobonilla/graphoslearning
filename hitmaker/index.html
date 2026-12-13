@@ -89,42 +89,22 @@ audio{width:100%;margin:14px 0 4px}
   </section>
 
   <section id="vGenre" class="hidden">
-    <div class="steps"><i class="on"></i><i></i><i></i></div>
+    <div class="steps" id="gSteps"></div>
     <h2>Elegí un género</h2>
     <p class="mu">Girá la ruleta o tocá el que prefieras.</p>
     <div class="wheelBox"><div class="ptr"></div><canvas id="wheel" width="640" height="640" aria-hidden="true"></canvas></div>
     <div class="pick" id="pickTx" aria-live="polite">&nbsp;</div>
     <button class="btn" id="spin" style="margin:6px 0 14px">Girar la ruleta</button>
     <div class="chips" id="genreChips" role="group" aria-label="Géneros"></div>
-    <button class="btn sec" id="g2" disabled>Seguir</button>
   </section>
 
-  <section id="vLyrics" class="hidden">
-    <div class="steps"><i class="on"></i><i class="on"></i><i></i></div>
-    <button class="back" data-back="vGenre">← Género</button>
-    <h2>Armá tu canción</h2>
-    <span class="lab" id="thL">Temática</span><div class="chips" id="themeChips" role="group" aria-labelledby="thL"></div>
-    <span class="lab" id="heL">Protagonista</span><div class="chips" id="heroChips" role="group" aria-labelledby="heL"></div>
-    <span class="lab" id="feL">Sentimiento</span><div class="chips" id="feelChips" role="group" aria-labelledby="feL"></div>
-    <span class="lab" id="deL">¿Para quién es la canción?</span>
-    <div class="chips" id="dedChips" role="group" aria-labelledby="deL"></div>
-    <div id="nmBox" class="hidden">
-      <label class="lab" for="nm" id="nmL" style="margin-top:4px">Tu nombre</label>
-      <input type="text" id="nm" maxlength="30" autocomplete="off">
-      <p class="mu" style="font-size:.9rem;margin:6px 0 0">Tu nombre aparece en la letra, desde el primer verso.</p>
-    </div>
-    <p class="err hidden" id="lErr" role="alert"></p>
-    <button class="btn" id="l2" style="margin-top:20px">Seguir</button>
-  </section>
-
-  <section id="vPhr" class="hidden">
-    <div class="steps"><i class="on"></i><i class="on"></i><i class="on"></i></div>
-    <button class="back" data-back="vLyrics">← Letra</button>
-    <h2>Completá las frases</h2>
-    <p class="mu" id="phSub">Lo que elijas va casi tal cual en tu canción.</p>
-    <div id="phrases"></div>
-    <p class="err hidden" id="pErr" role="alert"></p>
-    <button class="btn" id="make" style="margin-top:20px">¡Crear mi éxito!</button>
+  <section id="vStep" class="hidden">
+    <div class="steps" id="stSteps"></div>
+    <button class="back" id="stBack">← Atrás</button>
+    <h2 id="stH"></h2>
+    <p class="mu" id="stSub"></p>
+    <div id="stBody"></div>
+    <p class="err hidden" id="stErr" role="alert"></p>
   </section>
 
   <section id="vWait" class="hidden" aria-live="polite">
@@ -152,6 +132,8 @@ audio{width:100%;margin:14px 0 4px}
   </section>
 </main>
 
+<div class="bar hidden" id="nav"><div class="in"><button class="btn" id="next">Seguir</button></div></div>
+
 <div class="bar hidden" id="bar"><div class="in">
   <button class="btn" id="dlBtn">Descargar canción</button>
   <div class="dl hidden" id="dlLinks"></div>
@@ -171,12 +153,12 @@ audio{width:100%;margin:14px 0 4px}
 const $=id=>document.getElementById(id),API='/.netlify/functions/',KEY='hm-song';
 const UUID=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const REDUCE=matchMedia('(prefers-reduced-motion:reduce)').matches;
-const VIEWS=['vHome','vGenre','vLyrics','vPhr','vWait','vFail','vReady'];
-const show=n=>{VIEWS.forEach(k=>$(k).classList.toggle('hidden',k!==n));$('bar').classList.toggle('hidden',n!=='vReady');scrollTo(0,0);if(n==='vWait')game.start();else game.stop()};
+const VIEWS=['vHome','vGenre','vStep','vWait','vFail','vReady'];
+const show=n=>{VIEWS.forEach(k=>$(k).classList.toggle('hidden',k!==n));$('bar').classList.toggle('hidden',n!=='vReady');$('nav').classList.toggle('hidden',n!=='vGenre'&&n!=='vStep');scrollTo(0,0);if(n==='vWait')game.start();else game.stop()};
 const post=async(fn,body)=>{const r=await fetch(API+fn,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});let d={};try{d=await r.json()}catch(e){}return{ok:r.ok,status:r.status,d}};
 const anon=()=>{try{let a=localStorage.getItem('hm-anon');if(!a){a=crypto.randomUUID();localStorage.setItem('hm-anon',a)}return a}catch(e){return''}};
 let cfg=null,SID='',poll=null,S=null,sdk=null,ver=0,t0=0,direct=false;
-const sel={genre:'',theme:'',hero:'',feeling:'',phrases:[],dedic:''};
+const sel={genre:'',theme:'',hero:'',feeling:'',phrases:[],dedic:'',name:''};
 const DED=[['mi','Para mí'],['otra','Para otra persona'],['ninguna','Sin dedicatoria']];
 const COL=['#ff3da6','#27e1ff','#ffd23f','#3dffb0','#b06cff','#ff7a3d','#4d7cff','#ff5f5f','#7be04a','#00c2a8'];
 const COVER={'Pop':['#ff3da6','#7a2cff'],'Rock':['#ff3d3d','#2b0a4a'],'Reguetón':['#ffd23f','#ff3da6'],'Salsa':['#ff7a3d','#d6195c'],'Rap':['#27e1ff','#1a0a47'],'Bachata':['#ff5fa2','#5a1a8c'],'Balada':['#6fa8ff','#4a1a8c'],'Cumbia':['#3dffb0','#0e5a8f'],'Ranchera':['#ff9f3d','#7a1a2c'],'Electrónica':['#27e1ff','#b06cff']};
@@ -196,7 +178,7 @@ function drawWheel(){
 }
 function genreAtPointer(){const n=cfg.genres.length,a0=Math.PI*2/n;const rel=((-Math.PI/2-ang)%(Math.PI*2)+Math.PI*2)%(Math.PI*2);return cfg.genres[Math.floor(rel/a0)%n]}
 function chooseGenre(g,fromWheel){
-  sel.genre=g;$('pickTx').textContent=g;$('g2').disabled=false;$('g2').classList.remove('sec');
+  sel.genre=g;$('pickTx').textContent=g;refresh();
   [...$('genreChips').children].forEach(c=>c.setAttribute('aria-pressed',c.textContent===g?'true':'false'));
   if(!fromWheel){const n=cfg.genres.length,a0=Math.PI*2/n,i=cfg.genres.indexOf(g);ang=-Math.PI/2-(i*a0+a0/2);drawWheel()}
 }
@@ -208,35 +190,65 @@ $('spin').onclick=()=>{
   requestAnimationFrame(step);
 };
 
-/* ---------- selección ---------- */
-function chipGroup(id,list,key){const box=$(id);box.innerHTML='';list.forEach(v=>{const b=document.createElement('button');b.type='button';b.className='chip';b.textContent=v;b.setAttribute('aria-pressed','false');b.onclick=()=>{sel[key]=v;[...box.children].forEach(c=>c.setAttribute('aria-pressed',c===b?'true':'false'))};box.appendChild(b)})}
-function buildPhrases(){
-  const box=$('phrases');box.innerHTML='';sel.phrases=cfg.phrases.map(()=>-1);
-  cfg.phrases.forEach((P,qi)=>{const d=document.createElement('div');d.className='q';const b=document.createElement('b');b.textContent=P.q;d.appendChild(b);const o=document.createElement('div');o.className='opts';
-    P.a.forEach((t,ai)=>{const x=document.createElement('button');x.type='button';x.className='opt';x.textContent=t;x.setAttribute('aria-pressed','false');x.onclick=()=>{sel.phrases[qi]=ai;[...o.children].forEach(c=>c.setAttribute('aria-pressed',c===x?'true':'false'))};o.appendChild(x)});
-    d.appendChild(o);box.appendChild(d)});
+/* ---------- pasos: uno por pantalla, con el botón siempre visible abajo ---------- */
+const NAMERE=/^[\p{L}][\p{L} '’-]*$/u;
+let STEPS=[],idx=0;
+function buildSteps(){STEPS=[{k:'genre'},{k:'theme'},{k:'hero'},{k:'feeling'},{k:'dedic'}].concat(cfg.phrases.map((_,i)=>({k:'ph',i})));sel.phrases=cfg.phrases.map(()=>-1)}
+const MINP=()=>cfg.minPhrases||3;
+function valid(){
+  const st=STEPS[idx];
+  if(st.k==='genre')return !!sel.genre;
+  if(st.k==='theme')return !!sel.theme;if(st.k==='hero')return !!sel.hero;if(st.k==='feeling')return !!sel.feeling;
+  if(st.k==='dedic'){if(!sel.dedic)return false;if(sel.dedic==='ninguna')return true;return NAMERE.test($('nm')?$('nm').value.trim():'')}
+  if(st.k==='ph')return st.i>=MINP()?true:sel.phrases[st.i]>=0;
+  return false;
 }
-function buildDed(){const box=$('dedChips');box.innerHTML='';DED.forEach(([k,t])=>{const b=document.createElement('button');b.type='button';b.className='chip';b.textContent=t;b.setAttribute('aria-pressed','false');b.onclick=()=>{sel.dedic=k;[...box.children].forEach(c=>c.setAttribute('aria-pressed',c===b?'true':'false'));$('nmBox').classList.toggle('hidden',k==='ninguna');$('nmL').textContent=k==='mi'?'Tu nombre':'Nombre de la persona';$('nm').placeholder=k==='mi'?'Escribí tu nombre':'Escribí su nombre'};box.appendChild(b)})}
-document.querySelectorAll('[data-back]').forEach(b=>b.onclick=()=>show(b.dataset.back));
-$('g2').onclick=()=>{if(sel.genre)show('vLyrics')};
-$('l2').onclick=()=>{const e=$('lErr');if(!sel.theme||!sel.hero||!sel.feeling){e.textContent='Elegí una temática, un protagonista y un sentimiento.';e.classList.remove('hidden');return}
-  if(!sel.dedic){e.textContent='Contanos para quién es la canción.';e.classList.remove('hidden');return}
-  if(sel.dedic!=='ninguna'){const v=$('nm').value.trim();if(!v||!/^[\p{L}][\p{L} '’-]*$/u.test(v)){e.textContent=sel.dedic==='mi'?'Escribí tu nombre (solo letras).':'Escribí el nombre de la persona (solo letras).';e.classList.remove('hidden');$('nm').focus();return}}e.classList.add('hidden');show('vPhr')};
+function refresh(){
+  const st=STEPS[idx],last=idx===STEPS.length-1,n=$('next');
+  n.disabled=!valid();
+  n.textContent=last?'¡Crear mi éxito!':(st.k==='ph'&&st.i>=MINP()&&sel.phrases[st.i]<0?'Saltar':'Seguir');
+}
+function dots(box){box.innerHTML='';STEPS.forEach((_,i)=>{const e=document.createElement('i');if(i<=idx)e.className='on';box.appendChild(e)})}
+function list(kind,items,key){
+  const box=document.createElement('div');box.className='chips';
+  items.forEach(v=>{const b=document.createElement('button');b.type='button';b.className='chip';b.textContent=v;b.setAttribute('aria-pressed',sel[key]===v?'true':'false');b.onclick=()=>{sel[key]=v;[...box.children].forEach(c=>c.setAttribute('aria-pressed',c===b?'true':'false'));refresh()};box.appendChild(b)});return box}
+const TITLES={theme:['¿De qué trata tu canción?','Elegí la temática.'],hero:['¿Quién es el protagonista?','Es el personaje de quien habla la canción.'],feeling:['¿Qué sentimiento tiene?','Marca el tono de toda la letra.'],dedic:['¿Para quién es la canción?','Podés dedicarla a vos o a otra persona.']};
+function go(i){
+  idx=i;const st=STEPS[i];$('stErr').classList.add('hidden');
+  if(st.k==='genre'){show('vGenre');dots($('gSteps'));refresh();return}
+  show('vStep');dots($('stSteps'));const body=$('stBody');body.innerHTML='';
+  if(st.k==='ph'){const P=cfg.phrases[st.i];$('stH').textContent=P.q;$('stSub').textContent=st.i<MINP()?'Elegí la que más te guste. Va casi tal cual en tu canción.':'Esta es opcional: podés saltarla.';
+    const o=document.createElement('div');o.className='opts';
+    P.a.forEach((t,ai)=>{const x=document.createElement('button');x.type='button';x.className='opt';x.textContent=t;x.setAttribute('aria-pressed',sel.phrases[st.i]===ai?'true':'false');x.onclick=()=>{sel.phrases[st.i]=ai;[...o.children].forEach(c=>c.setAttribute('aria-pressed',c===x?'true':'false'));refresh()};o.appendChild(x)});body.appendChild(o)}
+  else{$('stH').textContent=TITLES[st.k][0];$('stSub').textContent=TITLES[st.k][1];
+    if(st.k==='theme')body.appendChild(list('t',cfg.themes,'theme'));
+    if(st.k==='hero')body.appendChild(list('h',cfg.heroes,'hero'));
+    if(st.k==='feeling')body.appendChild(list('f',cfg.feelings,'feeling'));
+    if(st.k==='dedic'){
+      const box=document.createElement('div');box.className='chips';
+      const nb=document.createElement('div');nb.className='hidden';nb.innerHTML='<label class="lab" for="nm" id="nmL" style="margin-top:4px"></label><input type="text" id="nm" maxlength="30" autocomplete="off"><p class="mu" style="font-size:.9rem;margin:6px 0 0" id="nmH"></p>';
+      const nm=()=>nb.querySelector('#nm');
+      const upd=()=>{nb.classList.toggle('hidden',sel.dedic==='ninguna'||!sel.dedic);nb.querySelector('#nmL').textContent=sel.dedic==='mi'?'Tu nombre':'Nombre de la persona';nm().placeholder=sel.dedic==='mi'?'Escribí tu nombre':'Escribí su nombre';nb.querySelector('#nmH').textContent=sel.dedic==='mi'?'Tu nombre aparece en la letra, desde el primer verso.':'Su nombre aparece en la letra, desde el primer verso.'};
+      DED.forEach(([k,t])=>{const b=document.createElement('button');b.type='button';b.className='chip';b.textContent=t;b.setAttribute('aria-pressed',sel.dedic===k?'true':'false');b.onclick=()=>{sel.dedic=k;[...box.children].forEach(c=>c.setAttribute('aria-pressed',c===b?'true':'false'));upd();refresh();if(k!=='ninguna')nm().focus()};box.appendChild(b)});
+      body.appendChild(box);body.appendChild(nb);nm().value=sel.name||'';nm().oninput=()=>{sel.name=nm().value.trim();refresh()};upd()}}
+  refresh();
+}
+$('stBack').onclick=()=>go(idx-1);
+$('next').onclick=()=>{if(!valid())return;if(idx<STEPS.length-1)go(idx+1);else make()};
 
 /* ---------- crear ---------- */
 async function make(){
-  const e=$('pErr');e.classList.add('hidden');
-  const MINP=cfg.minPhrases||3,picked=sel.phrases.map((a,q)=>({q,a})).filter(x=>x.a>=0);
-  if(picked.length<MINP){e.textContent='Completá al menos '+MINP+' frases.';e.classList.remove('hidden');return}
-  $('make').disabled=true;SID=crypto.randomUUID();
-  const r=await post('hm-start',{id:SID,genre:sel.genre,theme:sel.theme,hero:sel.hero,feeling:sel.feeling,dedic:sel.dedic,name:sel.dedic==='ninguna'?'':$('nm').value.trim(),phrases:picked,anonId:anon()});
-  $('make').disabled=false;
+  const e=$('stErr');e.classList.add('hidden');
+  const picked=sel.phrases.map((a,q)=>({q,a})).filter(x=>x.a>=0);
+  if(picked.length<MINP()){e.textContent='Completá al menos '+MINP()+' frases.';e.classList.remove('hidden');return}
+  $('next').disabled=true;SID=crypto.randomUUID();
+  const r=await post('hm-start',{id:SID,genre:sel.genre,theme:sel.theme,hero:sel.hero,feeling:sel.feeling,dedic:sel.dedic,name:sel.dedic==='ninguna'?'':sel.name,phrases:picked,anonId:anon()});
+  $('next').disabled=false;
   if(!r.ok){e.textContent=r.d.error||'No pudimos empezar. Inténtalo de nuevo.';e.classList.remove('hidden');SID='';return}
   try{localStorage.setItem(KEY,SID)}catch(x){}
   fetch(API+'hm-background',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id:SID})}).catch(()=>{});
   t0=Date.now();$('readyBn').classList.add('hidden');show('vWait');tick();
 }
-$('make').onclick=make;
 const MSGS=['Escribiendo la letra…','Buscando la melodía…','Grabando las voces…','Mezclando y dando los últimos retoques…'];
 async function tick(){
   clearTimeout(poll);let r;
@@ -298,24 +310,24 @@ async function openPay(){
 $('dlBtn').onclick=openPay;$('mClose').onclick=()=>$('modal').classList.add('hidden');
 $('modal').addEventListener('click',e=>{if(e.target===$('modal'))$('modal').classList.add('hidden')});
 document.addEventListener('keydown',e=>{if(e.key==='Escape')$('modal').classList.add('hidden')});
-$('retry').onclick=()=>{try{localStorage.removeItem(KEY)}catch(e){}SID='';show('vPhr')};
-$('again').onclick=()=>{try{localStorage.removeItem(KEY)}catch(e){}SID='';S=null;$('player').removeAttribute('src');Object.assign(sel,{genre:'',theme:'',hero:'',feeling:'',dedic:''});$('nm').value='';$('nmBox').classList.add('hidden');initChoices();show('vGenre')};
+$('retry').onclick=()=>{try{localStorage.removeItem(KEY)}catch(e){}SID='';go(STEPS.length-1)};
+$('again').onclick=()=>{try{localStorage.removeItem(KEY)}catch(e){}SID='';S=null;$('player').removeAttribute('src');Object.assign(sel,{genre:'',theme:'',hero:'',feeling:'',dedic:'',name:''});initChoices();go(0)};
 
 const game={start(){},stop(){}};
 
 /* ---------- arranque ---------- */
 function initChoices(){
-  chipGroup('genreChips',cfg.genres,'genre');
+  buildSteps();chipGroup('genreChips',cfg.genres,'genre');
   [...$('genreChips').children].forEach(b=>b.onclick=()=>chooseGenre(b.textContent,false));
-  chipGroup('themeChips',cfg.themes,'theme');chipGroup('heroChips',cfg.heroes,'hero');chipGroup('feelChips',cfg.feelings,'feeling');
-  buildPhrases();buildDed();$('phSub').textContent='Elegí al menos '+(cfg.minPhrases||3)+'. Lo que elijas va casi tal cual en tu canción.';$('pickTx').innerHTML='&nbsp;';$('g2').disabled=true;$('g2').classList.add('sec');$('spin').textContent='Girar la ruleta';drawWheel();
+  $('pickTx').innerHTML='&nbsp;';$('spin').textContent='Girar la ruleta';drawWheel();
 }
+function chipGroup(id,list,key){const box=$(id);box.innerHTML='';list.forEach(v=>{const b=document.createElement('button');b.type='button';b.className='chip';b.textContent=v;b.setAttribute('aria-pressed','false');box.appendChild(b)})}
 (async()=>{
   try{const r=await fetch(API+'hm-config');cfg=await r.json();if(!r.ok)throw 0}catch(e){$('goStart').disabled=true;$('goStart').textContent='No disponible por ahora';return}
   initChoices();
   let saved='';try{saved=localStorage.getItem(KEY)||''}catch(e){}
   if(UUID.test(saved)){SID=saved;$('resume').classList.remove('hidden');$('resume').onclick=()=>{t0=Date.now();direct=true;show('vWait');tick()}}
-  $('goStart').onclick=()=>show('vGenre');
+  $('goStart').onclick=()=>go(0);
 })();
 })();
 </script>
