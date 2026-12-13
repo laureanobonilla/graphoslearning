@@ -83,7 +83,7 @@ audio{width:100%;margin:14px 0 4px}
     <p style="font-weight:800;font-size:1.25rem;margin:10px 0 0">El juego donde creás éxitos</p>
     <span class="tag">Elegí, jugá con las frases y escuchá tu canción hecha con IA</span>
     <p style="margin-top:24px">Girá la ruleta y armá la letra eligiendo frases. Después se graba tu canción: tarda unos 3 minutos.</p>
-    <p class="mu">Escuchás un adelanto gratis. Si te encanta, te llevás la canción completa en mp3.</p>
+    <p class="mu">Escuchás tu canción completa gratis. Si te encanta, pagás solo por descargarla en mp3.</p>
     <button class="btn" id="goStart" style="margin-top:26px">¡Empezar!</button>
     <button class="btn sec hidden" id="resume" style="margin-top:14px">Ver mi última canción</button>
   </section>
@@ -264,8 +264,8 @@ function bar(){
   const paid=S.paid;
   $('dlBtn').classList.toggle('hidden',paid);$('dlLinks').classList.toggle('hidden',!paid);
   $('dlBtn').textContent=`Descargar canción · US$${S.priceUsd}`;
-  $('barNote').textContent=paid?'Pagada. Gracias: es tuya.':'Escuchás un adelanto de '+(S.previewSecs||45)+' s gratis. Pago seguro con PayPal o tarjeta.';
-  $('hint').textContent=paid?'Es tuya para siempre: descargala cuando quieras.':'Este es el adelanto. La canción completa llega al pagar.';
+  $('barNote').textContent=paid?'Pagada. Gracias: es tuya.':'Escuchala completa gratis. Solo pagás si querés descargarla. Pago seguro con PayPal o tarjeta.';
+  $('hint').textContent=paid?'Es tuya para siempre: descargala cuando quieras.':'Escuchala completa cuantas veces quieras. Para llevártela en mp3, descargala.';
   if(paid){const L=$('dlLinks');L.innerHTML='';for(let i=1;i<=(S.versions||1);i++){const a=document.createElement('a');a.className='btn';a.href=`${API}hm-download?id=${SID}&v=${i}`;a.textContent=S.versions>1?'Descargar versión '+i:'Descargar canción';L.appendChild(a)}}
 }
 function loadSdk(id){return sdk||(sdk=new Promise((res,rej)=>{const s=document.createElement('script');s.src='https://www.paypal.com/sdk/js?client-id='+encodeURIComponent(id)+'&currency=USD&intent=capture';s.onload=()=>res(window.paypal);s.onerror=()=>{sdk=null;rej(new Error('sdk'))};document.head.appendChild(s)}))}

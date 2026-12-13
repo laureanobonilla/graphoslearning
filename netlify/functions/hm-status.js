@@ -1,4 +1,4 @@
-// HitMaker: estado para el navegador. Lista → enlaces de escucha firmados (adelanto de 45 s si no se pagó).
+// HitMaker: estado para el navegador. Lista → enlaces de escucha firmados de la canción COMPLETA (escuchar es gratis; solo la descarga se cobra en hm-download).
 const H = require('./_lib/hm');
 exports.handler = async (event) => {
     if (event.httpMethod !== 'GET') return { statusCode: 405, body: 'Method Not Allowed' };
@@ -13,7 +13,6 @@ exports.handler = async (event) => {
         if (s.status === 'ready') {
             out.versions = s.versions || 1; out.previews = [];
             for (let i = 1; i <= out.versions; i++) out.previews.push(await H.signedUrl(H.audioPath(id, `${s.paid ? 'v' : 'p'}${i}.mp3`), 2 * 3600));
-            out.previewSecs = s.paid ? 0 : H.PREVIEW_SECS;
         }
         return H.json(200, out);
     } catch (e) {

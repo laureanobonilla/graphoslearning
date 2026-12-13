@@ -1,4 +1,4 @@
-// HitMaker (función en segundo plano): letra con IA → Mozart → espera → guarda audio completo y adelanto en el bucket privado.
+// HitMaker (función en segundo plano): letra con IA → Mozart → espera → guarda el audio completo en el bucket privado.
 const { generateWithRetries } = require('./_lib/qer-gemini');
 const H = require('./_lib/hm');
 const MAX_WAIT_MS = 11 * 60 * 1000;
@@ -59,7 +59,6 @@ exports.handler = async (event) => {
             if (!r.ok) { console.error('[hm-bg] bajar audio', r.status); continue; }
             const audio = Buffer.from(await r.arrayBuffer()), ct = outs[i].content_type || 'audio/mpeg';
             await H.putAudio(H.audioPath(id, `v${i + 1}.mp3`), audio, ct);
-            await H.putAudio(H.audioPath(id, `p${i + 1}.mp3`), H.previewCut(audio), ct); // adelanto: lo único que se oye antes de pagar
             saved++;
         }
         if (!saved) return await fail(id, 'sin audio guardado'), { statusCode: 200, body: 'no audio' };
