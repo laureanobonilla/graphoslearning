@@ -1,0 +1,355 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>HitMaker · El juego donde creás éxitos</title>
+<meta name="description" content="Elegí un género, armá la letra jugando y, mientras se graba tu canción con IA, divertite con un juego de ritmo. Al final, tu canción lista para descargar.">
+<meta name="theme-color" content="#14062b">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#14062b;--bg2:#1f0b45;--card:#2a1259;--line:rgba(255,255,255,.14);--tx:#f6f0ff;--mu:#b8a6e0;--pk:#ff3da6;--cy:#27e1ff;--yl:#ffd23f;--gr:#3dffb0}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0}
+body{background:radial-gradient(900px 500px at 15% -10%,#5b1b9c 0%,transparent 60%),radial-gradient(700px 500px at 100% 0,#0e5a8f 0%,transparent 55%),var(--bg);color:var(--tx);font-family:'Nunito',system-ui,sans-serif;font-weight:500;min-height:100vh;min-height:100svh;-webkit-font-smoothing:antialiased}
+.shell{max-width:520px;margin:0 auto;padding:22px 20px 150px}
+h1,h2,.logo{font-family:'Lilita One','Nunito',sans-serif;font-weight:400;letter-spacing:.01em;margin:0;line-height:1.05}
+.logo{font-size:3.1rem;font-style:italic;background:linear-gradient(100deg,#fff 10%,var(--cy) 45%,var(--pk) 90%);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 4px 18px rgba(255,61,166,.45));transform:rotate(-3deg);transform-origin:left}
+h2{font-size:1.7rem;margin-bottom:6px}
+p{line-height:1.5;margin:8px 0}.mu{color:var(--mu)}
+.hidden{display:none!important}
+.tag{display:inline-block;margin-top:14px;padding:7px 14px;border-radius:999px;border:1px solid var(--pk);background:rgba(255,61,166,.12);font-weight:800;font-size:.86rem}
+.steps{display:flex;gap:6px;margin:0 0 18px}
+.steps i{flex:1;height:5px;border-radius:3px;background:var(--line)}
+.steps i.on{background:linear-gradient(90deg,var(--pk),var(--cy));box-shadow:0 0 10px rgba(39,225,255,.6)}
+.btn{display:block;width:100%;font:inherit;font-weight:800;font-size:1.15rem;color:#1a0a33;background:linear-gradient(95deg,var(--yl),#ff9f3d);border:0;border-radius:16px;padding:16px;cursor:pointer;text-align:center;text-decoration:none;box-shadow:0 6px 0 #b86a14,0 10px 24px rgba(255,159,61,.35);transition:transform .08s,box-shadow .08s}
+.btn:active{transform:translateY(4px);box-shadow:0 2px 0 #b86a14}
+.btn:disabled{opacity:.5;cursor:default}
+.btn.sec{background:rgba(255,255,255,.07);color:var(--tx);box-shadow:none;border:1px solid var(--line)}
+.btn.sec:active{transform:none}
+button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid var(--cy);outline-offset:2px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 18px}
+.chip{font:inherit;font-weight:700;color:var(--tx);background:var(--card);border:1px solid var(--line);border-radius:999px;padding:11px 16px;cursor:pointer}
+.chip[aria-pressed=true]{background:var(--cy);color:#06223a;border-color:var(--cy);box-shadow:0 0 16px rgba(39,225,255,.55)}
+.lab{display:block;font-weight:800;margin:18px 0 4px}
+input[type=text]{width:100%;font:inherit;font-size:1.1rem;color:var(--tx);background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px}
+.err{color:#ffb4c8;margin:12px 0 0;font-weight:700}
+/* ruleta */
+.wheelBox{position:relative;width:min(80vw,320px);aspect-ratio:1;margin:12px auto 18px}
+.wheelBox canvas{width:100%;height:100%;display:block;filter:drop-shadow(0 8px 24px rgba(0,0,0,.5))}
+.ptr{position:absolute;left:50%;top:-8px;transform:translateX(-50%);width:0;height:0;border-left:13px solid transparent;border-right:13px solid transparent;border-top:26px solid var(--yl);filter:drop-shadow(0 2px 4px rgba(0,0,0,.6));z-index:2}
+.pick{text-align:center;font-family:'Lilita One';font-size:1.7rem;min-height:2.2rem;color:var(--yl);text-shadow:0 0 18px rgba(255,210,63,.5)}
+/* frases */
+.q{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;margin:12px 0}
+.q b{display:block;font-size:1.05rem;margin-bottom:8px}
+.opts{display:grid;gap:8px}
+.opt{font:inherit;font-weight:700;color:var(--tx);text-align:left;background:rgba(255,255,255,.06);border:1px solid var(--line);border-radius:12px;padding:12px 14px;cursor:pointer}
+.opt[aria-pressed=true]{background:rgba(61,255,176,.16);border-color:var(--gr);box-shadow:0 0 14px rgba(61,255,176,.35)}
+/* espera + juego */
+.prog{height:12px;border-radius:8px;background:var(--line);overflow:hidden;margin:10px 0}
+.prog i{display:block;height:100%;width:3%;background:linear-gradient(90deg,var(--pk),var(--cy));transition:width .8s linear;box-shadow:0 0 12px var(--cy)}
+.hud{display:flex;justify-content:space-between;align-items:center;font-weight:800;margin:6px 2px}
+.hud .combo{font-family:'Lilita One';font-size:1.5rem;color:var(--yl)}
+.game{position:relative;width:100%;aspect-ratio:3/4;max-height:56vh;border-radius:18px;overflow:hidden;background:#0a0320;border:1px solid var(--line);touch-action:none;user-select:none}
+.game canvas{position:absolute;inset:0;width:100%;height:100%}
+.pop{position:absolute;left:0;right:0;top:36%;text-align:center;font-family:'Lilita One';font-size:1.8rem;pointer-events:none;text-shadow:0 0 16px currentColor;opacity:0}
+.pop.go{animation:pop .5s ease-out}
+@keyframes pop{0%{opacity:1;transform:scale(.7)}60%{opacity:1;transform:scale(1.1)}100%{opacity:0;transform:translateY(-14px)}}
+.ready-banner{position:sticky;bottom:14px;margin-top:14px}
+/* resultado */
+.cover{border-radius:20px;padding:26px 20px;min-height:230px;display:flex;flex-direction:column;justify-content:flex-end;position:relative;overflow:hidden;box-shadow:0 14px 40px rgba(0,0,0,.5)}
+.cover:before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(115deg,rgba(255,255,255,.06) 0 2px,transparent 2px 18px)}
+.cover h1{position:relative;font-size:2.1rem;text-shadow:0 3px 14px rgba(0,0,0,.5)}
+.cover small{position:relative;font-weight:800;opacity:.9}
+audio{width:100%;margin:14px 0 4px}
+.lyrics{white-space:pre-wrap;line-height:1.7;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin-top:14px}
+.tabs{display:flex;gap:8px;margin-top:14px}.tabs .chip{flex:1}
+.bar{position:fixed;left:0;right:0;bottom:0;padding:12px 20px calc(12px + env(safe-area-inset-bottom));background:linear-gradient(0deg,var(--bg) 70%,rgba(20,6,43,0));z-index:5}
+.bar .in{max-width:520px;margin:0 auto}
+.bar small{display:block;text-align:center;color:var(--mu);margin-top:6px;font-weight:700}
+.dl{display:flex;gap:10px}.dl .btn{flex:1}
+.modal{position:fixed;inset:0;background:rgba(8,2,20,.85);display:flex;align-items:flex-end;justify-content:center;z-index:10}
+.modal .card{background:var(--bg2);border:1px solid var(--line);border-radius:20px 20px 0 0;padding:22px;width:100%;max-width:520px;max-height:92vh;overflow:auto}
+@media(min-width:600px){.modal{align-items:center}.modal .card{border-radius:20px}}
+#paypalBox{margin-top:14px;min-height:60px}
+.back{background:none;border:0;color:var(--mu);font:inherit;font-weight:700;padding:6px 0;cursor:pointer;margin-bottom:6px}
+@media (prefers-reduced-motion:reduce){.pop.go{animation:none;opacity:1}.btn{transition:none}}
+</style>
+</head>
+<body>
+<main class="shell" id="app">
+
+  <section id="vHome">
+    <div class="logo">HITMAKER</div>
+    <p style="font-weight:800;font-size:1.25rem;margin:10px 0 0">El juego donde creás éxitos</p>
+    <span class="tag">Juego casual + canción hecha con IA</span>
+    <p style="margin-top:24px">Girá la ruleta, armá la letra eligiendo frases y, mientras se graba tu canción (unos 3 minutos), jugá un minijuego de ritmo.</p>
+    <p class="mu">Escuchás un adelanto gratis. Si te encanta, te llevás la canción completa en mp3.</p>
+    <button class="btn" id="goStart" style="margin-top:26px">¡Empezar!</button>
+    <button class="btn sec hidden" id="resume" style="margin-top:14px">Ver mi última canción</button>
+  </section>
+
+  <section id="vGenre" class="hidden">
+    <div class="steps"><i class="on"></i><i></i><i></i></div>
+    <h2>Elegí un género</h2>
+    <p class="mu">Girá la ruleta o tocá el que prefieras.</p>
+    <div class="wheelBox"><div class="ptr"></div><canvas id="wheel" width="640" height="640" aria-hidden="true"></canvas></div>
+    <div class="pick" id="pickTx" aria-live="polite">&nbsp;</div>
+    <button class="btn" id="spin" style="margin:6px 0 14px">Girar la ruleta</button>
+    <div class="chips" id="genreChips" role="group" aria-label="Géneros"></div>
+    <button class="btn sec" id="g2" disabled>Seguir</button>
+  </section>
+
+  <section id="vLyrics" class="hidden">
+    <div class="steps"><i class="on"></i><i class="on"></i><i></i></div>
+    <button class="back" data-back="vGenre">← Género</button>
+    <h2>Armá tu canción</h2>
+    <span class="lab" id="thL">Temática</span><div class="chips" id="themeChips" role="group" aria-labelledby="thL"></div>
+    <span class="lab" id="heL">Protagonista</span><div class="chips" id="heroChips" role="group" aria-labelledby="heL"></div>
+    <span class="lab" id="feL">Sentimiento</span><div class="chips" id="feelChips" role="group" aria-labelledby="feL"></div>
+    <label class="lab" for="nm">¿Querés dedicarla a alguien? (opcional)</label>
+    <input type="text" id="nm" maxlength="30" autocomplete="off" placeholder="Un nombre">
+    <p class="err hidden" id="lErr" role="alert"></p>
+    <button class="btn" id="l2" style="margin-top:20px">Seguir</button>
+  </section>
+
+  <section id="vPhr" class="hidden">
+    <div class="steps"><i class="on"></i><i class="on"></i><i class="on"></i></div>
+    <button class="back" data-back="vLyrics">← Letra</button>
+    <h2>Completá las frases</h2>
+    <p class="mu">Lo que elijas va casi tal cual en tu canción.</p>
+    <div id="phrases"></div>
+    <p class="err hidden" id="pErr" role="alert"></p>
+    <button class="btn" id="make" style="margin-top:20px">¡Crear mi éxito!</button>
+  </section>
+
+  <section id="vWait" class="hidden" aria-live="polite">
+    <h2 id="waitH">Tu canción se está creando…</h2>
+    <div class="prog" role="progressbar" aria-label="Progreso estimado"><i id="progBar"></i></div>
+    <p class="mu" id="waitMsg" style="margin-top:0">Escribiendo la letra…</p>
+    <div class="hud"><span>Puntaje <b id="score">0</b></span><span class="combo" id="combo"></span></div>
+    <div class="game" id="game"><canvas id="cv"></canvas><div class="pop" id="pop"></div></div>
+    <p class="mu" style="text-align:center;margin:8px 0 0;font-size:.9rem">Tocá cada carril cuando la nota llegue a la línea.</p>
+    <div class="ready-banner hidden" id="readyBn"><button class="btn" id="seeIt">¡Tu canción está lista! Escucharla</button></div>
+  </section>
+
+  <section id="vFail" class="hidden">
+    <h2>No salió esta vez</h2>
+    <p id="failMsg"></p>
+    <button class="btn" id="retry">Intentar de nuevo</button>
+  </section>
+
+  <section id="vReady" class="hidden">
+    <div class="cover" id="cover"><small id="songFor"></small><h1 id="songTitle"></h1></div>
+    <div class="tabs hidden" id="tabs"></div>
+    <audio id="player" controls controlslist="nodownload noplaybackrate" preload="auto"></audio>
+    <p class="mu" id="hint"></p>
+    <div class="lyrics" id="lyrics"></div>
+    <button class="btn sec" id="again" style="margin-top:18px">Crear otra canción</button>
+  </section>
+</main>
+
+<div class="bar hidden" id="bar"><div class="in">
+  <button class="btn" id="dlBtn">Descargar canción</button>
+  <div class="dl hidden" id="dlLinks"></div>
+  <small id="barNote"></small>
+</div></div>
+
+<div class="modal hidden" id="modal" role="dialog" aria-modal="true" aria-labelledby="mTitle"><div class="card">
+  <h2 id="mTitle">Llevate tu canción</h2>
+  <p class="mu" id="mText"></p>
+  <div id="paypalBox"></div>
+  <p class="err hidden" id="payErr" role="alert"></p>
+  <button class="btn sec" id="mClose" style="margin-top:14px">Ahora no, seguir escuchando</button>
+</div></div>
+
+<script>
+(()=>{
+const $=id=>document.getElementById(id),API='/.netlify/functions/',KEY='hm-song';
+const UUID=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+const REDUCE=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const VIEWS=['vHome','vGenre','vLyrics','vPhr','vWait','vFail','vReady'];
+const show=n=>{VIEWS.forEach(k=>$(k).classList.toggle('hidden',k!==n));$('bar').classList.toggle('hidden',n!=='vReady');scrollTo(0,0);if(n==='vWait')game.start();else game.stop()};
+const post=async(fn,body)=>{const r=await fetch(API+fn,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});let d={};try{d=await r.json()}catch(e){}return{ok:r.ok,status:r.status,d}};
+const anon=()=>{try{let a=localStorage.getItem('hm-anon');if(!a){a=crypto.randomUUID();localStorage.setItem('hm-anon',a)}return a}catch(e){return''}};
+let cfg=null,SID='',poll=null,S=null,sdk=null,ver=0,t0=0,direct=false;
+const sel={genre:'',theme:'',hero:'',feeling:'',phrases:[]};
+const COL=['#ff3da6','#27e1ff','#ffd23f','#3dffb0','#b06cff','#ff7a3d','#4d7cff'];
+const COVER={'Pop':['#ff3da6','#7a2cff'],'Rock':['#ff3d3d','#2b0a4a'],'Reguetón':['#ffd23f','#ff3da6'],'Salsa':['#ff7a3d','#d6195c'],'Rap':['#27e1ff','#1a0a47'],'Bachata':['#ff5fa2','#5a1a8c'],'Balada':['#6fa8ff','#4a1a8c']};
+
+/* ---------- ruleta ---------- */
+let ang=0,spinning=false;
+function drawWheel(){
+  const c=$('wheel'),x=c.getContext('2d'),R=c.width/2,n=cfg.genres.length,a0=Math.PI*2/n;
+  x.clearRect(0,0,c.width,c.height);x.save();x.translate(R,R);x.rotate(ang);
+  cfg.genres.forEach((g,i)=>{
+    x.beginPath();x.moveTo(0,0);x.arc(0,0,R-8,i*a0,(i+1)*a0);x.closePath();x.fillStyle=COL[i%COL.length];x.fill();x.strokeStyle='#14062b';x.lineWidth=5;x.stroke();
+    x.save();x.rotate(i*a0+a0/2);x.fillStyle='#14062b';x.font='800 38px Nunito, sans-serif';x.textAlign='right';x.textBaseline='middle';x.fillText(g,R-44,0);x.restore();
+  });
+  x.restore();
+  x.beginPath();x.arc(R,R,46,0,7);x.fillStyle='#14062b';x.fill();x.lineWidth=6;x.strokeStyle='#ffd23f';x.stroke();
+  x.fillStyle='#ffd23f';x.font='800 44px Nunito';x.textAlign='center';x.textBaseline='middle';x.fillText('♪',R,R+2);
+}
+function genreAtPointer(){const n=cfg.genres.length,a0=Math.PI*2/n;const rel=((-Math.PI/2-ang)%(Math.PI*2)+Math.PI*2)%(Math.PI*2);return cfg.genres[Math.floor(rel/a0)%n]}
+function chooseGenre(g,fromWheel){
+  sel.genre=g;$('pickTx').textContent=g;$('g2').disabled=false;$('g2').classList.remove('sec');
+  [...$('genreChips').children].forEach(c=>c.setAttribute('aria-pressed',c.textContent===g?'true':'false'));
+  if(!fromWheel){const n=cfg.genres.length,a0=Math.PI*2/n,i=cfg.genres.indexOf(g);ang=-Math.PI/2-(i*a0+a0/2);drawWheel()}
+}
+$('spin').onclick=()=>{
+  if(spinning)return;spinning=true;$('spin').disabled=true;$('pickTx').innerHTML='&nbsp;';
+  const target=ang+Math.PI*2*(4+Math.random()*3)+Math.random()*Math.PI*2,start=ang,dur=REDUCE?1:3600,t1=performance.now();
+  const step=t=>{const k=Math.min(1,(t-t1)/dur),e=1-Math.pow(1-k,4);ang=start+(target-start)*e;drawWheel();
+    if(k<1)requestAnimationFrame(step);else{spinning=false;$('spin').disabled=false;$('spin').textContent='Girar otra vez';chooseGenre(genreAtPointer(),true)}};
+  requestAnimationFrame(step);
+};
+
+/* ---------- selección ---------- */
+function chipGroup(id,list,key){const box=$(id);box.innerHTML='';list.forEach(v=>{const b=document.createElement('button');b.type='button';b.className='chip';b.textContent=v;b.setAttribute('aria-pressed','false');b.onclick=()=>{sel[key]=v;[...box.children].forEach(c=>c.setAttribute('aria-pressed',c===b?'true':'false'))};box.appendChild(b)})}
+function buildPhrases(){
+  const box=$('phrases');box.innerHTML='';sel.phrases=cfg.phrases.map(()=>-1);
+  cfg.phrases.forEach((P,qi)=>{const d=document.createElement('div');d.className='q';const b=document.createElement('b');b.textContent=P.q;d.appendChild(b);const o=document.createElement('div');o.className='opts';
+    P.a.forEach((t,ai)=>{const x=document.createElement('button');x.type='button';x.className='opt';x.textContent=t;x.setAttribute('aria-pressed','false');x.onclick=()=>{sel.phrases[qi]=ai;[...o.children].forEach(c=>c.setAttribute('aria-pressed',c===x?'true':'false'))};o.appendChild(x)});
+    d.appendChild(o);box.appendChild(d)});
+}
+document.querySelectorAll('[data-back]').forEach(b=>b.onclick=()=>show(b.dataset.back));
+$('g2').onclick=()=>{if(sel.genre)show('vLyrics')};
+$('l2').onclick=()=>{const e=$('lErr');if(!sel.theme||!sel.hero||!sel.feeling){e.textContent='Elegí una temática, un protagonista y un sentimiento.';e.classList.remove('hidden');return}e.classList.add('hidden');show('vPhr')};
+
+/* ---------- crear ---------- */
+async function make(){
+  const e=$('pErr');e.classList.add('hidden');
+  if(sel.phrases.some(v=>v<0)){e.textContent='Completá las tres frases.';e.classList.remove('hidden');return}
+  $('make').disabled=true;SID=crypto.randomUUID();
+  const r=await post('hm-start',{id:SID,genre:sel.genre,theme:sel.theme,hero:sel.hero,feeling:sel.feeling,name:$('nm').value.trim(),phrases:sel.phrases.map((a,q)=>({q,a})),anonId:anon()});
+  $('make').disabled=false;
+  if(!r.ok){e.textContent=r.d.error||'No pudimos empezar. Inténtalo de nuevo.';e.classList.remove('hidden');SID='';return}
+  try{localStorage.setItem(KEY,SID)}catch(x){}
+  fetch(API+'hm-background',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id:SID})}).catch(()=>{});
+  t0=Date.now();$('readyBn').classList.add('hidden');show('vWait');tick();
+}
+$('make').onclick=make;
+const MSGS=['Escribiendo la letra…','Buscando la melodía…','Grabando las voces…','Mezclando y dando los últimos retoques…'];
+async function tick(){
+  clearTimeout(poll);let r;
+  try{r=await fetch(API+'hm-status?id='+SID)}catch(e){poll=setTimeout(tick,5000);return}
+  if(r.status===404){try{localStorage.removeItem(KEY)}catch(e){}show('vHome');return}
+  const d=await r.json().catch(()=>({}));if(!r.ok){poll=setTimeout(tick,6000);return}
+  S=d;
+  if(d.status==='failed'){$('failMsg').textContent=d.message||'No pudimos grabar tu canción.';show('vFail');return}
+  const secs=(Date.now()-(t0||Date.now()))/1000;
+  if(d.status==='ready'){$('progBar').style.width='100%';$('waitH').textContent='¡Tu canción está lista!';$('waitMsg').textContent='Terminá tu ronda y escuchala cuando quieras.';
+    if(direct||$('vWait').classList.contains('hidden')){direct=false;render();return}
+    $('readyBn').classList.remove('hidden');return}
+  $('progBar').style.width=Math.min(94,4+90*(1-Math.exp(-secs/110)))+'%';
+  $('waitMsg').textContent=MSGS[d.status==='writing'?0:Math.min(3,1+Math.floor(secs/50))];
+  poll=setTimeout(tick,4000);
+}
+$('seeIt').onclick=()=>render();
+
+/* ---------- resultado y pago ---------- */
+function render(){
+  show('vReady');const g=COVER[S.genre]||COVER.Pop;
+  $('cover').style.background=`linear-gradient(150deg,${g[0]},${g[1]})`;
+  $('songTitle').textContent=S.title||'Tu éxito';
+  $('songFor').textContent=(S.name?'Para '+S.name+' · ':'')+S.genre+' · HitMaker';
+  $('lyrics').textContent=S.lyrics||'';
+  const tabs=$('tabs');tabs.innerHTML='';
+  if(S.versions>1){for(let i=0;i<S.versions;i++){const b=document.createElement('button');b.className='chip';b.textContent='Versión '+(i+1);b.onclick=()=>pick(i);tabs.appendChild(b)}}
+  tabs.classList.toggle('hidden',!(S.versions>1));
+  const pl=$('player');pl.oncontextmenu=e=>e.preventDefault();pl.onerror=()=>{if(!S._re){S._re=1;fetchState()}};
+  pick(ver);bar();
+}
+async function fetchState(){try{const r=await fetch(API+'hm-status?id='+SID);if(r.ok){S=await r.json();pick(ver);bar()}}catch(e){}}
+function pick(i){ver=i;const pl=$('player'),was=!pl.paused;pl.src=S.previews[i];[...$('tabs').children].forEach((c,k)=>c.setAttribute('aria-pressed',k===i?'true':'false'));if(was)pl.play().catch(()=>{})}
+function bar(){
+  const paid=S.paid;
+  $('dlBtn').classList.toggle('hidden',paid);$('dlLinks').classList.toggle('hidden',!paid);
+  $('dlBtn').textContent=`Descargar canción · US$${S.priceUsd}`;
+  $('barNote').textContent=paid?'Pagada. Gracias: es tuya.':'Escuchás un adelanto de '+(S.previewSecs||45)+' s gratis. Pago seguro con PayPal o tarjeta.';
+  $('hint').textContent=paid?'Es tuya para siempre: descargala cuando quieras.':'Este es el adelanto. La canción completa llega al pagar.';
+  if(paid){const L=$('dlLinks');L.innerHTML='';for(let i=1;i<=(S.versions||1);i++){const a=document.createElement('a');a.className='btn';a.href=`${API}hm-download?id=${SID}&v=${i}`;a.textContent=S.versions>1?'Descargar versión '+i:'Descargar canción';L.appendChild(a)}}
+}
+function loadSdk(id){return sdk||(sdk=new Promise((res,rej)=>{const s=document.createElement('script');s.src='https://www.paypal.com/sdk/js?client-id='+encodeURIComponent(id)+'&currency=USD&intent=capture';s.onload=()=>res(window.paypal);s.onerror=()=>{sdk=null;rej(new Error('sdk'))};document.head.appendChild(s)}))}
+async function openPay(){
+  const err=$('payErr');err.classList.add('hidden');$('modal').classList.remove('hidden');
+  $('mText').textContent=`«${S.title||'Tu canción'}» (${S.versions>1?'las dos versiones':'completa'}) por US$${S.priceUsd}. Pagás una sola vez y la descargás en mp3.`;
+  const box=$('paypalBox');box.innerHTML='<p class="mu">Cargando el pago…</p>';
+  try{
+    if(!cfg||!cfg.clientId)throw new Error('config');
+    const pp=await loadSdk(cfg.clientId);box.innerHTML='';
+    pp.Buttons({style:{layout:'vertical',shape:'rect',label:'pay'},
+      createOrder:async()=>{const r=await post('hm-pay-create',{id:SID});if(!r.ok)throw new Error(r.d.error||'No se pudo iniciar el pago.');return r.d.orderID},
+      onApprove:async d=>{const r=await post('hm-pay-capture',{id:SID,orderID:d.orderID});
+        if(!r.ok){err.textContent=r.d.error||'No pudimos confirmar el pago.';err.classList.remove('hidden');return}
+        S.paid=true;await fetchState();S.paid=true;$('modal').classList.add('hidden');bar()},
+      onError:e=>{err.textContent=(e&&e.message)||'Hubo un problema con el pago. Inténtalo de nuevo.';err.classList.remove('hidden')}
+    }).render('#paypalBox');
+  }catch(e){box.innerHTML='';err.textContent='No pudimos abrir el pago. Revisá tu conexión e inténtalo de nuevo.';err.classList.remove('hidden')}
+}
+$('dlBtn').onclick=openPay;$('mClose').onclick=()=>$('modal').classList.add('hidden');
+$('modal').addEventListener('click',e=>{if(e.target===$('modal'))$('modal').classList.add('hidden')});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')$('modal').classList.add('hidden')});
+$('retry').onclick=()=>{try{localStorage.removeItem(KEY)}catch(e){}SID='';show('vPhr')};
+$('again').onclick=()=>{try{localStorage.removeItem(KEY)}catch(e){}SID='';S=null;$('player').removeAttribute('src');Object.assign(sel,{genre:'',theme:'',hero:'',feeling:''});$('nm').value='';initChoices();show('vGenre')};
+
+/* ---------- minijuego: Rhythm Master ---------- */
+const game=(()=>{
+  const LANES=4,FALL=1.7,WIN=.16;let cv,cx,W=0,H=0,raf=0,run=false,notes=[],t=0,last=0,score=0,combo=0,next=0,beat=.55,ac=null,flash=[0,0,0,0];
+  const NOTE=['#ff3da6','#27e1ff','#ffd23f','#3dffb0'],FREQ=[262,330,392,523];
+  function size(){cv=$('cv');const r=cv.getBoundingClientRect(),d=Math.min(2,devicePixelRatio||1);W=cv.width=Math.max(1,r.width*d);H=cv.height=Math.max(1,r.height*d);cx=cv.getContext('2d')}
+  function spawn(){const l=Math.floor(Math.random()*LANES);notes.push({l,t:next+FALL,hit:false,miss:false});if(Math.random()<.25){let l2=(l+1+Math.floor(Math.random()*(LANES-1)))%LANES;notes.push({l:l2,t:next+FALL,hit:false,miss:false})}next+=beat*(Math.random()<.2?.5:1)}
+  function blip(l){try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();const o=ac.createOscillator(),g=ac.createGain();o.type='triangle';o.frequency.value=FREQ[l];g.gain.setValueAtTime(.12,ac.currentTime);g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+.22);o.connect(g).connect(ac.destination);o.start();o.stop(ac.currentTime+.24)}catch(e){}}
+  function say(txt,col){const p=$('pop');p.textContent=txt;p.style.color=col;p.classList.remove('go');void p.offsetWidth;p.classList.add('go')}
+  function hud(){$('score').textContent=score;$('combo').textContent=combo>=3?'Combo x'+combo:''}
+  function tap(l){
+    flash[l]=1;let best=null;
+    for(const n of notes)if(n.l===l&&!n.hit&&!n.miss&&Math.abs(n.t-t)<WIN&&(!best||Math.abs(n.t-t)<Math.abs(best.t-t)))best=n;
+    if(best){best.hit=true;combo++;const d=Math.abs(best.t-t);const perfect=d<WIN/2;score+=(perfect?100:50)*(1+Math.floor(combo/5));say(perfect?'¡Perfecto!':'¡Bien!',perfect?'#ffd23f':'#27e1ff');blip(l)}
+    else{combo=0;}
+    hud();
+  }
+  function frame(now){
+    if(!run)return;const dt=Math.min(.05,(now-last)/1000);last=now;t+=dt;
+    while(next<t+FALL)spawn();
+    const lw=W/LANES,hy=H*.84;
+    cx.clearRect(0,0,W,H);
+    for(let l=0;l<LANES;l++){const g=cx.createLinearGradient(0,0,0,H);g.addColorStop(0,'rgba(255,255,255,0)');g.addColorStop(1,NOTE[l]+(flash[l]>0?'55':'22'));cx.fillStyle=g;cx.fillRect(l*lw+3,0,lw-6,H);flash[l]=Math.max(0,flash[l]-dt*5)}
+    cx.fillStyle='rgba(255,255,255,.85)';cx.fillRect(0,hy-2,W,4);
+    for(let l=0;l<LANES;l++){cx.beginPath();cx.arc(l*lw+lw/2,hy,lw*.33,0,7);cx.strokeStyle=NOTE[l];cx.lineWidth=5;cx.stroke()}
+    for(const n of notes){
+      if(n.hit)continue;const y=hy-(n.t-t)/FALL*hy;
+      if(!n.miss&&t-n.t>WIN){n.miss=true;if(combo){combo=0;hud()}}
+      if(y>H+60)continue;
+      cx.globalAlpha=n.miss?.25:1;cx.beginPath();cx.arc(n.l*lw+lw/2,y,lw*.28,0,7);cx.fillStyle=NOTE[n.l];cx.shadowColor=NOTE[n.l];cx.shadowBlur=18;cx.fill();cx.shadowBlur=0;cx.globalAlpha=1;
+    }
+    notes=notes.filter(n=>!n.hit&&t-n.t<1);
+    raf=requestAnimationFrame(frame);
+  }
+  function down(e){e.preventDefault();const r=cv.getBoundingClientRect();tap(Math.max(0,Math.min(LANES-1,Math.floor((e.clientX-r.left)/r.width*LANES))))}
+  return{
+    start(){if(run)return;size();notes=[];t=0;next=1.2;score=0;combo=0;hud();run=true;last=performance.now();cv.onpointerdown=down;addEventListener('resize',size);raf=requestAnimationFrame(frame)},
+    stop(){run=false;cancelAnimationFrame(raf);removeEventListener('resize',size)}
+  };
+})();
+
+/* ---------- arranque ---------- */
+function initChoices(){
+  chipGroup('genreChips',cfg.genres,'genre');
+  [...$('genreChips').children].forEach(b=>b.onclick=()=>chooseGenre(b.textContent,false));
+  chipGroup('themeChips',cfg.themes,'theme');chipGroup('heroChips',cfg.heroes,'hero');chipGroup('feelChips',cfg.feelings,'feeling');
+  buildPhrases();$('pickTx').innerHTML='&nbsp;';$('g2').disabled=true;$('g2').classList.add('sec');$('spin').textContent='Girar la ruleta';drawWheel();
+}
+(async()=>{
+  try{const r=await fetch(API+'hm-config');cfg=await r.json();if(!r.ok)throw 0}catch(e){$('goStart').disabled=true;$('goStart').textContent='No disponible por ahora';return}
+  initChoices();
+  let saved='';try{saved=localStorage.getItem(KEY)||''}catch(e){}
+  if(UUID.test(saved)){SID=saved;$('resume').classList.remove('hidden');$('resume').onclick=()=>{t0=Date.now();direct=true;show('vWait');tick()}}
+  $('goStart').onclick=()=>show('vGenre');
+})();
+})();
+</script>
+</body>
+</html>
