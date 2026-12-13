@@ -106,8 +106,13 @@ audio{width:100%;margin:14px 0 4px}
     <span class="lab" id="thL">Temática</span><div class="chips" id="themeChips" role="group" aria-labelledby="thL"></div>
     <span class="lab" id="heL">Protagonista</span><div class="chips" id="heroChips" role="group" aria-labelledby="heL"></div>
     <span class="lab" id="feL">Sentimiento</span><div class="chips" id="feelChips" role="group" aria-labelledby="feL"></div>
-    <label class="lab" for="nm">¿Querés dedicarla a alguien? (opcional)</label>
-    <input type="text" id="nm" maxlength="30" autocomplete="off" placeholder="Un nombre">
+    <span class="lab" id="deL">¿Para quién es la canción?</span>
+    <div class="chips" id="dedChips" role="group" aria-labelledby="deL"></div>
+    <div id="nmBox" class="hidden">
+      <label class="lab" for="nm" id="nmL" style="margin-top:4px">Tu nombre</label>
+      <input type="text" id="nm" maxlength="30" autocomplete="off">
+      <p class="mu" style="font-size:.9rem;margin:6px 0 0">Tu nombre aparece en la letra, desde el primer verso.</p>
+    </div>
     <p class="err hidden" id="lErr" role="alert"></p>
     <button class="btn" id="l2" style="margin-top:20px">Seguir</button>
   </section>
@@ -116,7 +121,7 @@ audio{width:100%;margin:14px 0 4px}
     <div class="steps"><i class="on"></i><i class="on"></i><i class="on"></i></div>
     <button class="back" data-back="vLyrics">← Letra</button>
     <h2>Completá las frases</h2>
-    <p class="mu">Lo que elijas va casi tal cual en tu canción.</p>
+    <p class="mu" id="phSub">Lo que elijas va casi tal cual en tu canción.</p>
     <div id="phrases"></div>
     <p class="err hidden" id="pErr" role="alert"></p>
     <button class="btn" id="make" style="margin-top:20px">¡Crear mi éxito!</button>
@@ -171,9 +176,10 @@ const show=n=>{VIEWS.forEach(k=>$(k).classList.toggle('hidden',k!==n));$('bar').
 const post=async(fn,body)=>{const r=await fetch(API+fn,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});let d={};try{d=await r.json()}catch(e){}return{ok:r.ok,status:r.status,d}};
 const anon=()=>{try{let a=localStorage.getItem('hm-anon');if(!a){a=crypto.randomUUID();localStorage.setItem('hm-anon',a)}return a}catch(e){return''}};
 let cfg=null,SID='',poll=null,S=null,sdk=null,ver=0,t0=0,direct=false;
-const sel={genre:'',theme:'',hero:'',feeling:'',phrases:[]};
-const COL=['#ff3da6','#27e1ff','#ffd23f','#3dffb0','#b06cff','#ff7a3d','#4d7cff'];
-const COVER={'Pop':['#ff3da6','#7a2cff'],'Rock':['#ff3d3d','#2b0a4a'],'Reguetón':['#ffd23f','#ff3da6'],'Salsa':['#ff7a3d','#d6195c'],'Rap':['#27e1ff','#1a0a47'],'Bachata':['#ff5fa2','#5a1a8c'],'Balada':['#6fa8ff','#4a1a8c']};
+const sel={genre:'',theme:'',hero:'',feeling:'',phrases:[],dedic:''};
+const DED=[['mi','Para mí'],['otra','Para otra persona'],['ninguna','Sin dedicatoria']];
+const COL=['#ff3da6','#27e1ff','#ffd23f','#3dffb0','#b06cff','#ff7a3d','#4d7cff','#ff5f5f','#7be04a','#00c2a8'];
+const COVER={'Pop':['#ff3da6','#7a2cff'],'Rock':['#ff3d3d','#2b0a4a'],'Reguetón':['#ffd23f','#ff3da6'],'Salsa':['#ff7a3d','#d6195c'],'Rap':['#27e1ff','#1a0a47'],'Bachata':['#ff5fa2','#5a1a8c'],'Balada':['#6fa8ff','#4a1a8c'],'Cumbia':['#3dffb0','#0e5a8f'],'Ranchera':['#ff9f3d','#7a1a2c'],'Electrónica':['#27e1ff','#b06cff']};
 
 /* ---------- ruleta ---------- */
 let ang=0,spinning=false;
@@ -182,7 +188,7 @@ function drawWheel(){
   x.clearRect(0,0,c.width,c.height);x.save();x.translate(R,R);x.rotate(ang);
   cfg.genres.forEach((g,i)=>{
     x.beginPath();x.moveTo(0,0);x.arc(0,0,R-8,i*a0,(i+1)*a0);x.closePath();x.fillStyle=COL[i%COL.length];x.fill();x.strokeStyle='#14062b';x.lineWidth=5;x.stroke();
-    x.save();x.rotate(i*a0+a0/2);x.fillStyle='#14062b';x.font='800 38px Nunito, sans-serif';x.textAlign='right';x.textBaseline='middle';x.fillText(g,R-44,0);x.restore();
+    x.save();x.rotate(i*a0+a0/2);x.fillStyle='#14062b';x.font='800 34px Nunito, sans-serif';x.textAlign='right';x.textBaseline='middle';x.fillText(g,R-44,0);x.restore();
   });
   x.restore();
   x.beginPath();x.arc(R,R,46,0,7);x.fillStyle='#14062b';x.fill();x.lineWidth=6;x.strokeStyle='#ffd23f';x.stroke();
@@ -210,16 +216,20 @@ function buildPhrases(){
     P.a.forEach((t,ai)=>{const x=document.createElement('button');x.type='button';x.className='opt';x.textContent=t;x.setAttribute('aria-pressed','false');x.onclick=()=>{sel.phrases[qi]=ai;[...o.children].forEach(c=>c.setAttribute('aria-pressed',c===x?'true':'false'))};o.appendChild(x)});
     d.appendChild(o);box.appendChild(d)});
 }
+function buildDed(){const box=$('dedChips');box.innerHTML='';DED.forEach(([k,t])=>{const b=document.createElement('button');b.type='button';b.className='chip';b.textContent=t;b.setAttribute('aria-pressed','false');b.onclick=()=>{sel.dedic=k;[...box.children].forEach(c=>c.setAttribute('aria-pressed',c===b?'true':'false'));$('nmBox').classList.toggle('hidden',k==='ninguna');$('nmL').textContent=k==='mi'?'Tu nombre':'Nombre de la persona';$('nm').placeholder=k==='mi'?'Escribí tu nombre':'Escribí su nombre'};box.appendChild(b)})}
 document.querySelectorAll('[data-back]').forEach(b=>b.onclick=()=>show(b.dataset.back));
 $('g2').onclick=()=>{if(sel.genre)show('vLyrics')};
-$('l2').onclick=()=>{const e=$('lErr');if(!sel.theme||!sel.hero||!sel.feeling){e.textContent='Elegí una temática, un protagonista y un sentimiento.';e.classList.remove('hidden');return}e.classList.add('hidden');show('vPhr')};
+$('l2').onclick=()=>{const e=$('lErr');if(!sel.theme||!sel.hero||!sel.feeling){e.textContent='Elegí una temática, un protagonista y un sentimiento.';e.classList.remove('hidden');return}
+  if(!sel.dedic){e.textContent='Contanos para quién es la canción.';e.classList.remove('hidden');return}
+  if(sel.dedic!=='ninguna'){const v=$('nm').value.trim();if(!v||!/^[\p{L}][\p{L} '’-]*$/u.test(v)){e.textContent=sel.dedic==='mi'?'Escribí tu nombre (solo letras).':'Escribí el nombre de la persona (solo letras).';e.classList.remove('hidden');$('nm').focus();return}}e.classList.add('hidden');show('vPhr')};
 
 /* ---------- crear ---------- */
 async function make(){
   const e=$('pErr');e.classList.add('hidden');
-  if(sel.phrases.some(v=>v<0)){e.textContent='Completá las tres frases.';e.classList.remove('hidden');return}
+  const MINP=cfg.minPhrases||3,picked=sel.phrases.map((a,q)=>({q,a})).filter(x=>x.a>=0);
+  if(picked.length<MINP){e.textContent='Completá al menos '+MINP+' frases.';e.classList.remove('hidden');return}
   $('make').disabled=true;SID=crypto.randomUUID();
-  const r=await post('hm-start',{id:SID,genre:sel.genre,theme:sel.theme,hero:sel.hero,feeling:sel.feeling,name:$('nm').value.trim(),phrases:sel.phrases.map((a,q)=>({q,a})),anonId:anon()});
+  const r=await post('hm-start',{id:SID,genre:sel.genre,theme:sel.theme,hero:sel.hero,feeling:sel.feeling,dedic:sel.dedic,name:sel.dedic==='ninguna'?'':$('nm').value.trim(),phrases:picked,anonId:anon()});
   $('make').disabled=false;
   if(!r.ok){e.textContent=r.d.error||'No pudimos empezar. Inténtalo de nuevo.';e.classList.remove('hidden');SID='';return}
   try{localStorage.setItem(KEY,SID)}catch(x){}
@@ -289,7 +299,7 @@ $('dlBtn').onclick=openPay;$('mClose').onclick=()=>$('modal').classList.add('hid
 $('modal').addEventListener('click',e=>{if(e.target===$('modal'))$('modal').classList.add('hidden')});
 document.addEventListener('keydown',e=>{if(e.key==='Escape')$('modal').classList.add('hidden')});
 $('retry').onclick=()=>{try{localStorage.removeItem(KEY)}catch(e){}SID='';show('vPhr')};
-$('again').onclick=()=>{try{localStorage.removeItem(KEY)}catch(e){}SID='';S=null;$('player').removeAttribute('src');Object.assign(sel,{genre:'',theme:'',hero:'',feeling:''});$('nm').value='';initChoices();show('vGenre')};
+$('again').onclick=()=>{try{localStorage.removeItem(KEY)}catch(e){}SID='';S=null;$('player').removeAttribute('src');Object.assign(sel,{genre:'',theme:'',hero:'',feeling:'',dedic:''});$('nm').value='';$('nmBox').classList.add('hidden');initChoices();show('vGenre')};
 
 const game={start(){},stop(){}};
 
@@ -298,7 +308,7 @@ function initChoices(){
   chipGroup('genreChips',cfg.genres,'genre');
   [...$('genreChips').children].forEach(b=>b.onclick=()=>chooseGenre(b.textContent,false));
   chipGroup('themeChips',cfg.themes,'theme');chipGroup('heroChips',cfg.heroes,'hero');chipGroup('feelChips',cfg.feelings,'feeling');
-  buildPhrases();$('pickTx').innerHTML='&nbsp;';$('g2').disabled=true;$('g2').classList.add('sec');$('spin').textContent='Girar la ruleta';drawWheel();
+  buildPhrases();buildDed();$('phSub').textContent='Elegí al menos '+(cfg.minPhrases||3)+'. Lo que elijas va casi tal cual en tu canción.';$('pickTx').innerHTML='&nbsp;';$('g2').disabled=true;$('g2').classList.add('sec');$('spin').textContent='Girar la ruleta';drawWheel();
 }
 (async()=>{
   try{const r=await fetch(API+'hm-config');cfg=await r.json();if(!r.ok)throw 0}catch(e){$('goStart').disabled=true;$('goStart').textContent='No disponible por ahora';return}

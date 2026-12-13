@@ -11,13 +11,16 @@ exports.handler = async (event) => {
     const genre = String(b.genre || ''), theme = String(b.theme || ''), hero = String(b.hero || ''), feeling = String(b.feeling || '');
     if (!Object.prototype.hasOwnProperty.call(H.GENRES, genre) || !H.THEMES.includes(theme) || !H.HEROES.includes(hero) || !H.FEELINGS.includes(feeling))
         return H.json(400, { error: 'Faltan elecciones del juego.' });
-    const wantsName = String(b.name || '').trim() !== '', name = cleanName(b.name);
-    if (wantsName && !name) return H.json(400, { error: 'Escribe solo un nombre (letras, hasta 30).' });
+    const dedic = H.DEDICS.includes(b.dedic) ? b.dedic : 'ninguna';
+    const wantsName = dedic !== 'ninguna', name = wantsName ? cleanName(b.name) : '';
+    if (wantsName && !name) return H.json(400, { error: dedic === 'mi' ? 'Escribe tu nombre (solo letras, hasta 30).' : 'Escribe el nombre de la persona (solo letras, hasta 30).' });
     const phrases = [];
     for (const pick of (Array.isArray(b.phrases) ? b.phrases : []).slice(0, H.PHRASES.length)) {
         const qi = Number(pick && pick.q), ai = Number(pick && pick.a), P = H.PHRASES[qi];
         if (P && P.a[ai] != null) phrases.push({ q: P.q, a: P.a[ai] });
     }
+    if (phrases.length < H.MIN_PHRASES) return H.json(400, { error: `Completa al menos ${H.MIN_PHRASES} frases.` });
+    if (name) phrases.push({ q: '__dedic', a: dedic }); // se guarda aquí a quién va dedicada (sin columna extra)
     const anonId = typeof b.anonId === 'string' ? b.anonId.slice(0, 64) : '';
     try {
         if (await H.getSong(id)) return H.json(200, { ok: true, id });
