@@ -29,8 +29,8 @@ body.abierta{background:var(--pergamino)}
 #v{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block;cursor:pointer}
 .toca{position:absolute;inset:0;border:0;background:transparent;cursor:pointer;z-index:2}
 .toca:focus-visible{outline:3px solid var(--cobre);outline-offset:-6px}
-.fin{position:absolute;inset:0;z-index:3;opacity:0;visibility:hidden;transition:opacity 1.1s ease,visibility 0s 1.1s;background:var(--pergamino) url(invitacion-img/fondo.jpg) center/cover;display:flex;align-items:center;justify-content:center}
-.fin.on{opacity:1;visibility:visible;transition:opacity 1.1s ease}
+.fin{position:absolute;inset:0;z-index:3;opacity:0;visibility:hidden;transition:opacity .9s ease,visibility 0s .9s;background:var(--pergamino) url(invitacion-img/fondo.jpg) center/cover;display:flex;align-items:center;justify-content:center}
+.fin.on{opacity:1;visibility:visible;transition:opacity .9s ease}
 .hoja{position:relative;width:100%;aspect-ratio:480/672;container-type:inline-size;
   -webkit-mask-image:linear-gradient(90deg,transparent,#000 5%,#000 95%,transparent),linear-gradient(180deg,transparent,#000 5%,#000 95%,transparent);-webkit-mask-composite:source-in;
   mask-image:linear-gradient(90deg,transparent,#000 5%,#000 95%,transparent),linear-gradient(180deg,transparent,#000 5%,#000 95%,transparent);mask-composite:intersect}
@@ -66,7 +66,7 @@ body.abierta{background:var(--pergamino)}
 (function(){
   var API='/.netlify/functions/boda-invitacion', T=new URLSearchParams(location.search).get('i')||'';
   var $=function(i){return document.getElementById(i)}, v=$('v'), fin=$('fin'), zona=$('zona'), msj=$('msj');
-  var nombre='', estado='', abierta=false, listo=false, pasado=false, cargando=false;
+  var A_LOS=3.2, /* segundos del video en que ya empieza a aparecer la invitación (el pergamino aún se está terminando de abrir) */ nombre='', estado='', abierta=false, listo=false, pasado=false, cargando=false;
   function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
   function aviso(t){ msj.textContent=t; msj.classList.add('on'); }
   function pintar(){
@@ -82,9 +82,9 @@ body.abierta{background:var(--pergamino)}
     if(abierta) return; abierta=true; msj.classList.remove('on');
     var reducido=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
     if(reducido){ mostrarFinal(); return; }
-    var p=v.play(); if(p&&p.catch) p.catch(function(){ v.muted=true; var q=v.play(); if(q&&q.catch) q.catch(mostrarFinal); });
-    v.addEventListener('timeupdate',function f(){ if(v.currentTime>=5.1){ v.removeEventListener('timeupdate',f); mostrarFinal(); } });
-    v.addEventListener('ended',mostrarFinal); setTimeout(mostrarFinal,8000);
+    v.playbackRate=1.25; var p=v.play(); if(p&&p.catch) p.catch(function(){ v.muted=true; var q=v.play(); if(q&&q.catch) q.catch(mostrarFinal); });
+    v.addEventListener('timeupdate',function f(){ if(v.currentTime>=A_LOS){ v.removeEventListener('timeupdate',f); mostrarFinal(); } });
+    v.addEventListener('ended',mostrarFinal); setTimeout(mostrarFinal,6000);
   }
   $('toca').addEventListener('click',abrir);
   zona.addEventListener('click',function(e){
