@@ -39,7 +39,10 @@
         .tab.on { background:var(--primary); border-color:var(--primary); color:#fff; }
         .tab small { display:block; font-weight:400; font-size:.78rem; opacity:.85; }
         form.add { display:grid; grid-template-columns:1fr auto auto; gap:.6rem; }
+        form.add input[name=nombre] { grid-column:1/-1; }
         form.add.edit { grid-template-columns:1fr 1fr; }
+        .inv { background:var(--accent); color:#4a3414; border:0; border-radius:8px; padding:.42rem .75rem; font:600 .84rem 'Plus Jakarta Sans',sans-serif; cursor:pointer; white-space:nowrap; } .inv:hover { filter:brightness(.94); } .inv.hecho { background:var(--primary-light); color:var(--primary); border:1px solid var(--border-color); }
+        .row .n small.resp { color:var(--ok); font-weight:600; }
         input[type=text], select { width:100%; padding:.7rem .85rem; border:1px solid var(--border-color); border-radius:10px; font:inherit; font-size:.95rem; background:#faf6f7; color:var(--text-main); }
         input:focus, select:focus { outline:none; border-color:var(--primary); background:#fff; box-shadow:0 0 0 4px rgba(142,85,104,.1); }
         button.btn { background:var(--primary); color:#fff; border:0; border-radius:10px; padding:.7rem 1.1rem; font:600 .95rem 'Plus Jakarta Sans',sans-serif; cursor:pointer; white-space:nowrap; }
@@ -84,13 +87,13 @@
 const API='/.netlify/functions/boda-invitados', NOMBRE={Lau:'Laureano',Kari:'Karina'};
 const NIV=[['fijo','Fijos','Indispensables: no pueden faltar.'],['muy_importante','Muy importantes','Se desea mucho que vayan; esperamos que alcance el cupo.'],['opcional','Opcionales','Por si acaso, si sobra lugar.']];
 const EST=[['pendiente','Pendiente'],['invitado','Invitado'],['confirmado','Confirmado'],['no_va','No va']];
-let G=[], CUPO=80, lado='Lau', editando=null, busy=false;
+let G=[], CUPO=80, INV=true, lado='Lau', editando=null, busy=false;
 const $=(i)=>document.getElementById(i), esc=(s)=>String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
 const say=(t)=>{ $('status').textContent=t; };
 async function call(body,ok){
   say('Guardando…');
   try{ const r=await fetch(API,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)}); const j=await r.json().catch(()=>({}));
-    if(!r.ok||!j.guests) throw new Error(j.error||'http'); G=j.guests; CUPO=j.cupo; pintar(); say(ok||'Guardado'); return true; }
+    if(!r.ok||!j.guests) throw new Error(j.error||'http'); G=j.guests; CUPO=j.cupo; INV=j.invitaciones!==false; pintar(); say(ok||'Guardado'); return true; }
   catch(e){ say('No se pudo guardar. Revisa tu conexión e intenta de nuevo.'); return false; }
 }
 // Cuántas personas hay en un mismo renglón: «Ana y Luis», «Andrés e Ingrid», «Ana, Luis», «Ana & Luis», «Ana + Luis» = 2; «Ana +1» = 2.
@@ -110,16 +113,31 @@ function pintar(){
   const e=editando&&G.find(g=>g.id===editando);
   const sel=(name,opts,val)=>'<select name="'+name+'" aria-label="'+name+'">'+opts.map(([v,t])=>'<option value="'+v+'"'+(v===val?' selected':'')+'>'+(t||v)+'</option>').join('')+'</select>';
   const form=e
-    ? '<form class="add edit" id="f"><input type="text" name="nombre" value="'+esc(e.nombre)+'" maxlength="120" required aria-label="Nombre">'+sel('lado',[['Lau','Laureano'],['Kari','Karina']],e.lado)+sel('nivel',NIV.map(x=>[x[0],x[1]]),e.nivel)+sel('estado',EST,e.estado)+'<input type="text" name="notas" value="'+esc(e.notas)+'" maxlength="400" placeholder="Notas (opcional)" aria-label="Notas" style="grid-column:1/-1"><button class="btn" type="submit">Guardar cambios</button><button class="btn ghost" type="button" data-a="cancel">Cancelar</button></form>'
-    : '<form class="add" id="f"><input type="text" name="nombre" maxlength="120" required placeholder="Nombre del invitado" aria-label="Nombre"><select name="nivel" aria-label="Tipo">'+NIV.map(x=>'<option value="'+x[0]+'">'+x[1]+'</option>').join('')+'</select><button class="btn" type="submit">Agregar</button></form>';
+    ? '<form class="add edit" id="f"><input type="text" name="nombre" value="'+esc(e.nombre)+'" maxlength="120" required aria-label="Nombre">'+sel('lado',[['Lau','Laureano'],['Kari','Karina']],e.lado)+sel('nivel',NIV.map(x=>[x[0],x[1]]),e.nivel)+sel('estado',EST,e.estado)+'<input type="text" name="telefono" value="'+esc(e.telefono||'')+'" maxlength="20" inputmode="tel" placeholder="WhatsApp (ej. 8888-8888)" aria-label="WhatsApp" style="grid-column:1/-1"><input type="text" name="notas" value="'+esc(e.notas)+'" maxlength="400" placeholder="Notas (opcional)" aria-label="Notas" style="grid-column:1/-1"><button class="btn" type="submit">Guardar cambios</button><button class="btn ghost" type="button" data-a="cancel">Cancelar</button></form>'
+    : '<form class="add" id="f"><input type="text" name="nombre" maxlength="120" required placeholder="Nombre del invitado (ej. Ana y Luis)" aria-label="Nombre"><input type="text" name="telefono" maxlength="20" inputmode="tel" placeholder="WhatsApp (opcional)" aria-label="WhatsApp"><select name="nivel" aria-label="Tipo">'+NIV.map(x=>'<option value="'+x[0]+'">'+x[1]+'</option>').join('')+'</select><button class="btn" type="submit">Agregar</button></form>';
   const mios=G.filter(g=>g.lado===lado);
-  $('panel').innerHTML=form+NIV.map(([v,t,h])=>{ const l=mios.filter(g=>g.nivel===v); return '<div class="grp"><h2>'+t+'<span>'+suma(l.filter(g=>g.estado!=='no_va'))+'</span></h2><p class="hint">'+h+'</p>'+(l.length?l.map(g=>'<div class="row st-'+g.estado+'"><div class="n">'+esc(g.nombre)+(cuantos(g)>1?' <small class="cnt">'+cuantos(g)+' personas</small>':'')+(g.notas?'<small>'+esc(g.notas)+'</small>':'')+'</div><select data-id="'+g.id+'" data-k="nivel" aria-label="Tipo de '+esc(g.nombre)+'">'+NIV.map(([nv,nt])=>'<option value="'+nv+'"'+(nv===g.nivel?' selected':'')+'>'+({fijo:'Fijo',muy_importante:'Muy importante',opcional:'Opcional'})[nv]+'</option>').join('')+'</select><select data-id="'+g.id+'" data-k="estado" aria-label="Estado de '+esc(g.nombre)+'">'+EST.map(([s,tt])=>'<option value="'+s+'"'+(s===g.estado?' selected':'')+'>'+tt+'</option>').join('')+'</select><button class="ib" data-a="edit" data-id="'+g.id+'" title="Editar" aria-label="Editar '+esc(g.nombre)+'">✎</button><button class="ib" data-a="del" data-id="'+g.id+'" title="Quitar" aria-label="Quitar '+esc(g.nombre)+'">✕</button></div>').join(''):'<div class="empty">Aún nadie aquí.</div>')+'</div>'; }).join('');
+  $('panel').innerHTML=form+NIV.map(([v,t,h])=>{ const l=mios.filter(g=>g.nivel===v); return '<div class="grp"><h2>'+t+'<span>'+suma(l.filter(g=>g.estado!=='no_va'))+'</span></h2><p class="hint">'+h+'</p>'+(l.length?l.map(g=>'<div class="row st-'+g.estado+'"><div class="n">'+esc(g.nombre)+(cuantos(g)>1?' <small class="cnt">'+cuantos(g)+' personas</small>':'')+(g.telefono?'<small>'+esc(g.telefono)+'</small>':'')+(g.respondido_at&&(g.estado==='confirmado'||g.estado==='no_va')?'<small class="resp">Respondió desde su invitación</small>':'')+(g.notas?'<small>'+esc(g.notas)+'</small>':'')+'</div><select data-id="'+g.id+'" data-k="nivel" aria-label="Tipo de '+esc(g.nombre)+'">'+NIV.map(([nv,nt])=>'<option value="'+nv+'"'+(nv===g.nivel?' selected':'')+'>'+({fijo:'Fijo',muy_importante:'Muy importante',opcional:'Opcional'})[nv]+'</option>').join('')+'</select><select data-id="'+g.id+'" data-k="estado" aria-label="Estado de '+esc(g.nombre)+'">'+EST.map(([s,tt])=>'<option value="'+s+'"'+(s===g.estado?' selected':'')+'>'+tt+'</option>').join('')+'</select><button class="inv'+(g.token?' hecho':'')+'" data-a="invitar" data-id="'+g.id+'" title="'+(g.telefono?'Abre WhatsApp con la invitación lista':'Copia el mensaje con el enlace')+'">'+(g.token?'Reenviar':'Invitar')+'</button>'+(g.token?'<button class="ib" data-a="copiar" data-id="'+g.id+'" title="Copiar enlace" aria-label="Copiar enlace de '+esc(g.nombre)+'">🔗</button>':'')+'<button class="ib" data-a="edit" data-id="'+g.id+'" title="Editar" aria-label="Editar '+esc(g.nombre)+'">✎</button><button class="ib" data-a="del" data-id="'+g.id+'" title="Quitar" aria-label="Quitar '+esc(g.nombre)+'">✕</button></div>').join(''):'<div class="empty">Aún nadie aquí.</div>')+'</div>'; }).join('');
+}
+const enlace=(g)=>location.origin+'/boda-kari-lau/invitacion?i='+g.token;
+const numWa=(t)=>{ let d=String(t||'').replace(/[^\d+]/g,''); const mas=d[0]==='+'; d=d.replace(/\D/g,''); if(!mas&&d.startsWith('00')) d=d.slice(2); else if(!mas&&d.length===8) d='506'+d; return d.length>=10?d:''; };
+async function copiar(t){ try{ await navigator.clipboard.writeText(t); return true; }catch{ const x=document.createElement('textarea'); x.value=t; document.body.appendChild(x); x.select(); let ok=false; try{ ok=document.execCommand('copy'); }catch{} x.remove(); return ok; } }
+function copiarEnlace(id){ const g=G.find(x=>x.id===id); if(g&&g.token) copiar(enlace(g)).then(ok=>say(ok?'Enlace copiado':'No se pudo copiar el enlace')); }
+async function invitar(id){
+  let g=G.find(x=>x.id===id); if(!g) return;
+  if(!INV){ say('Falta correr el SQL de invitaciones en Supabase (supabase/boda-invitaciones.sql).'); return; }
+  const wa=numWa(g.telefono), w=wa?window.open('','_blank'):null;   // se abre ya, dentro del toque, para que el celular no lo bloquee
+  if(!g.token||g.estado==='pendiente'){ if(!(await call({action:'invitar',id},'Invitación lista'))){ if(w) w.close(); return; } g=G.find(x=>x.id===id); }
+  const link=enlace(g), msg='Hola '+g.nombre+', Karina y Laureano te invitamos a nuestra boda, el 15 de mayo de 2027. Abre tu invitación aquí y confirma tu asistencia: '+link;
+  if(wa&&w){ w.location.href='https://wa.me/'+wa+'?text='+encodeURIComponent(msg); say('WhatsApp abierto: solo falta tocar enviar'); }
+  else { if(w) w.close(); const ok=await copiar(msg); say(ok?'Se copió el mensaje con el enlace: pégalo en WhatsApp':'No se pudo copiar. Enlace: '+link); }
 }
 document.addEventListener('click',(ev)=>{ const t=ev.target.closest('[data-l],[data-a]'); if(!t) return;
   if(t.dataset.l){ lado=t.dataset.l; editando=null; pintar(); return; }
   const id=Number(t.dataset.id), a=t.dataset.a;
   if(a==='edit'){ editando=id; pintar(); window.scrollTo({top:$('panel').offsetTop-20,behavior:'smooth'}); }
   else if(a==='cancel'){ editando=null; pintar(); }
+  else if(a==='invitar') invitar(id);
+  else if(a==='copiar') copiarEnlace(id);
   else if(a==='del'){ const g=G.find(x=>x.id===id); if(g&&confirm('¿Quitar a '+g.nombre+' de la lista?')) call({action:'delete',id},'Quitado'); }
 });
 document.addEventListener('change',(ev)=>{ const t=ev.target;
@@ -129,8 +147,8 @@ document.addEventListener('change',(ev)=>{ const t=ev.target;
 });
 document.addEventListener('submit',async(ev)=>{ if(ev.target.id!=='f') return; ev.preventDefault(); if(busy) return; busy=true;
   const f=new FormData(ev.target), nombre=f.get('nombre'), e=editando&&G.find(g=>g.id===editando);
-  const ok=e? await call({action:'update',id:e.id,nombre,lado:f.get('lado'),nivel:f.get('nivel'),estado:f.get('estado'),notas:f.get('notas')},'Cambios guardados')
-            : await call({action:'add',nombre,lado,nivel:f.get('nivel'),estado:'pendiente',notas:''},'Agregado');
+  const ok=e? await call({action:'update',id:e.id,nombre,lado:f.get('lado'),nivel:f.get('nivel'),estado:f.get('estado'),notas:f.get('notas'),telefono:f.get('telefono')},'Cambios guardados')
+            : await call({action:'add',nombre,lado,nivel:f.get('nivel'),estado:'pendiente',notas:'',telefono:f.get('telefono')},'Agregado');
   busy=false; if(ok) editando=null, pintar();
 });
 call({action:'list'},'Al día');
