@@ -20,10 +20,11 @@
 }
 *{box-sizing:border-box;margin:0;padding:0}
 html,body{height:100%}
-body{background:linear-gradient(180deg,#a6c3d8,#9db9ce);display:flex;justify-content:center;align-items:center;overflow:hidden;font-family:'Cinzel Decorative',Georgia,serif;-webkit-tap-highlight-color:transparent;transition:background .8s}
+body{background:linear-gradient(180deg,#aac5d8,#8bacc2);display:flex;justify-content:center;align-items:center;overflow:hidden;font-family:'Cinzel Decorative',Georgia,serif;-webkit-tap-highlight-color:transparent;transition:background .8s}
 body.abierta{background:var(--pergamino)}
-.escena{position:relative;background:linear-gradient(180deg,#a6c3d8,#9db9ce);width:min(100vw,calc(100svh*9/16));aspect-ratio:9/16;overflow:hidden;container-type:inline-size}   /* siempre 9:16 exacto: en celulares muy altos sobra color arriba y abajo, nunca se recorta el video */
-#v{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block;cursor:pointer}
+.escena{position:relative;background:linear-gradient(180deg,#aac5d8,#8bacc2);width:min(100vw,calc(100svh*9/16));aspect-ratio:9/16;overflow:hidden;container-type:inline-size}   /* siempre 9:16 exacto: en celulares muy altos sobra color arriba y abajo, nunca se recorta el video */
+#v{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block;display:block}
+.toca{position:absolute;inset:0;border:0;background:transparent;cursor:pointer;z-index:2}
 .toca:focus-visible{outline:3px solid var(--cobre);outline-offset:-6px}
 .fin{position:absolute;inset:0;z-index:3;opacity:0;visibility:hidden;transition:opacity .9s ease,visibility 0s .9s;background:var(--pergamino) url(invitacion-img/papel.jpg) center/100% 100%;display:flex;flex-direction:column;padding:2cqw 0 0;-webkit-mask-image:linear-gradient(180deg,transparent,#000 3%,#000 97%,transparent);mask-image:linear-gradient(180deg,transparent,#000 3%,#000 97%,transparent)}
 .fin.on{opacity:1;visibility:visible;transition:opacity .9s ease}
