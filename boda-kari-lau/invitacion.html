@@ -76,7 +76,7 @@ body.abierta{background:var(--pergamino)}
   var mus=document.getElementById('mus'), son=document.getElementById('son'), muda=false, fade=null;
   var API='/.netlify/functions/boda-invitacion', T=new URLSearchParams(location.search).get('i')||'';
   var $=function(i){return document.getElementById(i)}, v=$('v'), fin=$('fin'), zona=$('zona'), msj=$('msj');
-  var A_LOS=4.3, /* segundos del video en que ya empieza a aparecer la invitación (el pergamino aún se está terminando de abrir) */ espacios=1, nombre='', estado='', abierta=false, listo=false, pasado=false, cargando=false;
+  var A_LOS=5.3, /* segundos del video en que ya empieza a aparecer la invitación (el pergamino aún se está terminando de abrir) */ espacios=1, nombre='', estado='', abierta=false, listo=false, pasado=false, cargando=false;
   function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
   // Textos por idioma. El idioma lo decide Kari o Lau por invitado (lista de invitados); sin dato, español.
   var TX={
@@ -115,7 +115,7 @@ body.abierta{background:var(--pergamino)}
     v.playbackRate=1.25;
     var p=v.play(); if(p&&p.catch) p.catch(function(){ v.muted=true; var q=v.play(); if(q&&q.catch) q.catch(mostrarFinal); });
     v.addEventListener('timeupdate',function f(){ if(v.currentTime>=A_LOS){ v.removeEventListener('timeupdate',f); mostrarFinal(); } });
-    v.addEventListener('ended',mostrarFinal); setTimeout(mostrarFinal,6500);
+    v.addEventListener('ended',mostrarFinal); setTimeout(mostrarFinal,7500);
   }
   $('toca').addEventListener('click',abrir);
   zona.addEventListener('click',function(e){
