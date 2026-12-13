@@ -73,25 +73,40 @@ body.abierta{background:var(--pergamino)}
 </main>
 <script>
 (function(){
+  var mus=document.getElementById('mus'), son=document.getElementById('son'), muda=false, fade=null;
   var API='/.netlify/functions/boda-invitacion', T=new URLSearchParams(location.search).get('i')||'';
   var $=function(i){return document.getElementById(i)}, v=$('v'), fin=$('fin'), zona=$('zona'), msj=$('msj');
   var A_LOS=3.2, /* segundos del video en que ya empieza a aparecer la invitación (el pergamino aún se está terminando de abrir) */ espacios=1, nombre='', estado='', abierta=false, listo=false, pasado=false, cargando=false;
   function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+  // Textos por idioma. El idioma lo decide Kari o Lau por invitado (lista de invitados); sin dato, español.
+  var TX={
+    es:{para:'Con cariño para',res1:' espacio',resN:' espacios',res0:'Hemos reservado ',res2:' para ti',ok:'¡Gracias por confirmar!<br>Nos vemos el 15 de mayo',nov:'Ya no podré asistir',gr:'Gracias por avisarnos',cam:'Cambié de opinión: confirmar',conf:'Confirmar asistencia',no:'No podré asistir',
+        errEnl:'Este enlace no es válido. Pídele a Kari o a Lau que te lo vuelvan a enviar.',errCar:'No pudimos cargar tu invitación. Recarga la página en un momento.',errGu:'No pudimos guardar tu respuesta. Revisa tu conexión e inténtalo de nuevo.',
+        abrir:'Abrir la invitación',sr:'Presiona para abrir la invitación',inv:'Invitación',sil:'Silenciar la música',act:'Activar la música',
+        pz:['Boda de Kari y Lau: argollas de matrimonio','15 de mayo de 2027','Ceremonia a las 2:30 p.m. en la Capilla del Colegio Calasanz. Recepción a las 5:00 p.m. en la Sala de Eventos La Sierra.','Regalos: cuenta IBAN 0000-9834-9384-0000','Flores']},
+    en:{para:'With love for',res1:' seat',resN:' seats',res0:'We have reserved ',res2:' for you',ok:'Thank you for confirming!<br>See you on May 15',nov:"I can no longer attend",gr:'Thank you for letting us know',cam:'I changed my mind: confirm',conf:'Confirm attendance',no:"I won't be able to attend",
+        errEnl:'This link is not valid. Please ask Kari or Lau to send it to you again.',errCar:"We couldn't load your invitation. Please reload the page in a moment.",errGu:"We couldn't save your response. Check your connection and try again.",
+        abrir:'Open the invitation',sr:'Tap to open the invitation',inv:'Invitation',sil:'Mute the music',act:'Turn the music on',
+        pz:["Kari and Lau's wedding: wedding rings",'May 15, 2027','Ceremony at 2:30 p.m. at the Colegio Calasanz Chapel. Reception at 5:00 p.m. at La Sierra Event Hall.','Gifts: IBAN account 0000-9834-9384-0000','Flowers']}
+  }, L=/^en/i.test(navigator.language||'')?'en':'es';
+  function idioma(l){ L=(l==='en')?'en':'es'; var t=TX[L]; document.documentElement.lang=L;
+    $('toca').setAttribute('aria-label',t.abrir); $('toca').firstElementChild.textContent=t.sr; fin.setAttribute('aria-label',t.inv);
+    son.setAttribute('aria-label',muda?t.act:t.sil); var z=document.querySelectorAll('.pz'); for(var i=0;i<z.length&&i<t.pz.length;i++) z[i].setAttribute('aria-label',t.pz[i]); }
   function aviso(t){ msj.textContent=t; msj.classList.add('on'); }
   function pintar(){
     var largo=nombre.length>26;
-    var h='<div class="para">Con cariño para</div><div class="nombres'+(largo?' largo':'')+'">'+esc(nombre)+'</div><div class="reserva">Hemos reservado '+espacios+(espacios===1?' espacio':' espacios')+' para ti</div>';
-    if(estado==='confirmado') h+='<div class="gracias">¡Gracias por confirmar!<br>Nos vemos el 15 de mayo</div><button class="otro" data-a="no_va" type="button">Ya no podré asistir</button>';
-    else if(estado==='no_va') h+='<div class="gracias">Gracias por avisarnos</div><button class="otro" data-a="confirmar" type="button">Cambié de opinión: confirmar</button>';
-    else h+='<button class="conf" data-a="confirmar" type="button">Confirmar asistencia</button><button class="otro" data-a="no_va" type="button">No podré asistir</button>';
+    var t=TX[L], h='<div class="para">'+t.para+'</div><div class="nombres'+(largo?' largo':'')+'">'+esc(nombre)+'</div><div class="reserva">'+t.res0+espacios+(espacios===1?t.res1:t.resN)+t.res2+'</div>';
+    if(estado==='confirmado') h+='<div class="gracias">'+t.ok+'</div><button class="otro" data-a="no_va" type="button">'+t.nov+'</button>';
+    else if(estado==='no_va') h+='<div class="gracias">'+t.gr+'</div><button class="otro" data-a="confirmar" type="button">'+t.cam+'</button>';
+    else h+='<button class="conf" data-a="confirmar" type="button">'+t.conf+'</button><button class="otro" data-a="no_va" type="button">'+t.no+'</button>';
     zona.innerHTML=h;
   }
   function mostrarFinal(){ pasado=true; if(!listo||fin.classList.contains('on')) return; document.body.classList.add('abierta'); fin.classList.add('on'); $('toca').style.display='none'; }
   // Música: arranca con el toque que abre el pergamino (los navegadores solo la permiten después de un toque), con entrada suave.
-  var mus=$('mus'), son=$('son'), muda=false, fade=null;
+  
   function volumen(a,b,ms){ clearInterval(fade); var t0=Date.now(); mus.volume=a; fade=setInterval(function(){ var k=Math.min(1,(Date.now()-t0)/ms); mus.volume=a+(b-a)*k; if(k>=1) clearInterval(fade); },60); }
   function musica(){ v.muted=true; mus.volume=0; var p=mus.play(); if(p&&p.then) p.then(function(){ volumen(0,.7,2500); son.classList.add('on'); }).catch(function(){}); }
-  son.addEventListener('click',function(){ muda=!muda; son.textContent=muda?'🔇':'🔊'; son.setAttribute('aria-pressed',muda); son.setAttribute('aria-label',muda?'Activar la música':'Silenciar la música'); if(muda) mus.pause(); else mus.play().catch(function(){}); });
+  son.addEventListener('click',function(){ muda=!muda; son.textContent=muda?'🔇':'🔊'; son.setAttribute('aria-pressed',muda); son.setAttribute('aria-label',muda?TX[L].act:TX[L].sil); if(muda) mus.pause(); else mus.play().catch(function(){}); });
   document.addEventListener('visibilitychange',function(){ if(document.hidden) mus.pause(); else if(abierta&&!muda) mus.play().catch(function(){}); });
   function abrir(){
     if(abierta) return; abierta=true; msj.classList.remove('on'); musica();
@@ -108,13 +123,14 @@ body.abierta{background:var(--pergamino)}
     fetch(API,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({t:T,accion:b.dataset.a})})
       .then(function(r){ return r.json().then(function(j){ if(!r.ok) throw 0; return j; }); })
       .then(function(j){ estado=j.estado; pintar(); })
-      .catch(function(){ b.disabled=false; aviso('No pudimos guardar tu respuesta. Revisa tu conexión e inténtalo de nuevo.'); setTimeout(function(){msj.classList.remove('on')},5000); })
+      .catch(function(){ b.disabled=false; aviso(TX[L].errGu); setTimeout(function(){msj.classList.remove('on')},5000); })
       .then(function(){ cargando=false; });
   });
-  if(!/^[a-z0-9]{10,20}$/.test(T)){ $('toca').style.display='none'; aviso('Este enlace no es válido. Pídele a Kari o a Lau que te lo vuelvan a enviar.'); return; }
+  idioma(L);
+  if(!/^[a-z0-9]{10,20}$/.test(T)){ $('toca').style.display='none'; aviso(TX[L].errEnl); return; }
   fetch(API+'?t='+encodeURIComponent(T),{cache:'no-store'}).then(function(r){ return r.json().then(function(j){ if(!r.ok) throw r.status; return j; }); })
-    .then(function(j){ nombre=j.nombre||''; estado=j.estado||''; espacios=Math.max(1,Number(j.espacios)||1); pintar(); listo=true; if(abierta&&pasado) mostrarFinal(); })
-    .catch(function(c){ $('toca').style.display='none'; aviso(c===404?'Este enlace no es válido. Pídele a Kari o a Lau que te lo vuelvan a enviar.':'No pudimos cargar tu invitación. Recarga la página en un momento.'); });
+    .then(function(j){ nombre=j.nombre||''; estado=j.estado||''; espacios=Math.max(1,Number(j.espacios)||1); idioma(j.idioma); pintar(); listo=true; if(abierta&&pasado) mostrarFinal(); })
+    .catch(function(c){ $('toca').style.display='none'; aviso(c===404?TX[L].errEnl:TX[L].errCar); });
 })();
 </script>
 </body>
