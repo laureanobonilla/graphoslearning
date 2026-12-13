@@ -50,13 +50,10 @@ input[type=text]{width:100%;font:inherit;font-size:1.1rem;color:var(--tx);backgr
 /* espera + juego */
 .prog{height:12px;border-radius:8px;background:var(--line);overflow:hidden;margin:10px 0}
 .prog i{display:block;height:100%;width:3%;background:linear-gradient(90deg,var(--pk),var(--cy));transition:width .8s linear;box-shadow:0 0 12px var(--cy)}
-.hud{display:flex;justify-content:space-between;align-items:center;font-weight:800;margin:6px 2px}
-.hud .combo{font-family:'Lilita One';font-size:1.5rem;color:var(--yl)}
-.game{position:relative;width:100%;aspect-ratio:3/4;max-height:56vh;border-radius:18px;overflow:hidden;background:#0a0320;border:1px solid var(--line);touch-action:none;user-select:none}
-.game canvas{position:absolute;inset:0;width:100%;height:100%}
-.pop{position:absolute;left:0;right:0;top:36%;text-align:center;font-family:'Lilita One';font-size:1.8rem;pointer-events:none;text-shadow:0 0 16px currentColor;opacity:0}
-.pop.go{animation:pop .5s ease-out}
-@keyframes pop{0%{opacity:1;transform:scale(.7)}60%{opacity:1;transform:scale(1.1)}100%{opacity:0;transform:translateY(-14px)}}
+.wave{display:flex;gap:6px;align-items:flex-end;justify-content:center;height:70px;margin:34px 0 22px}
+.wave i{display:block;width:9px;border-radius:5px;background:linear-gradient(var(--cy),var(--pk));animation:wv 1.1s ease-in-out infinite}
+.wave i:nth-child(2){animation-delay:.15s}.wave i:nth-child(3){animation-delay:.3s}.wave i:nth-child(4){animation-delay:.45s}.wave i:nth-child(5){animation-delay:.6s}
+@keyframes wv{0%,100%{height:12px}50%{height:66px}}
 .ready-banner{position:sticky;bottom:14px;margin-top:14px}
 /* resultado */
 .cover{border-radius:20px;padding:26px 20px;min-height:230px;display:flex;flex-direction:column;justify-content:flex-end;position:relative;overflow:hidden;box-shadow:0 14px 40px rgba(0,0,0,.5)}
@@ -75,7 +72,7 @@ audio{width:100%;margin:14px 0 4px}
 @media(min-width:600px){.modal{align-items:center}.modal .card{border-radius:20px}}
 #paypalBox{margin-top:14px;min-height:60px}
 .back{background:none;border:0;color:var(--mu);font:inherit;font-weight:700;padding:6px 0;cursor:pointer;margin-bottom:6px}
-@media (prefers-reduced-motion:reduce){.pop.go{animation:none;opacity:1}.btn{transition:none}}
+@media (prefers-reduced-motion:reduce){.wave i{animation:none;height:34px}.btn{transition:none}}
 </style>
 </head>
 <body>
@@ -84,8 +81,8 @@ audio{width:100%;margin:14px 0 4px}
   <section id="vHome">
     <div class="logo">HITMAKER</div>
     <p style="font-weight:800;font-size:1.25rem;margin:10px 0 0">El juego donde creás éxitos</p>
-    <span class="tag">Juego casual + canción hecha con IA</span>
-    <p style="margin-top:24px">Girá la ruleta, armá la letra eligiendo frases y, mientras se graba tu canción (unos 3 minutos), jugá un minijuego de ritmo.</p>
+    <span class="tag">Elegí, jugá con las frases y escuchá tu canción hecha con IA</span>
+    <p style="margin-top:24px">Girá la ruleta y armá la letra eligiendo frases. Después se graba tu canción: tarda unos 3 minutos.</p>
     <p class="mu">Escuchás un adelanto gratis. Si te encanta, te llevás la canción completa en mp3.</p>
     <button class="btn" id="goStart" style="margin-top:26px">¡Empezar!</button>
     <button class="btn sec hidden" id="resume" style="margin-top:14px">Ver mi última canción</button>
@@ -129,9 +126,8 @@ audio{width:100%;margin:14px 0 4px}
     <h2 id="waitH">Tu canción se está creando…</h2>
     <div class="prog" role="progressbar" aria-label="Progreso estimado"><i id="progBar"></i></div>
     <p class="mu" id="waitMsg" style="margin-top:0">Escribiendo la letra…</p>
-    <div class="hud"><span>Puntaje <b id="score">0</b></span><span class="combo" id="combo"></span></div>
-    <div class="game" id="game"><canvas id="cv"></canvas><div class="pop" id="pop"></div></div>
-    <p class="mu" style="text-align:center;margin:8px 0 0;font-size:.9rem">Tocá cada carril cuando la nota llegue a la línea.</p>
+    <p class="mu" style="font-size:.92rem">Puedés dejar esta página abierta: tu canción queda guardada aquí.</p>
+    <div class="wave" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
     <div class="ready-banner hidden" id="readyBn"><button class="btn" id="seeIt">¡Tu canción está lista! Escucharla</button></div>
   </section>
 
@@ -240,7 +236,7 @@ async function tick(){
   S=d;
   if(d.status==='failed'){$('failMsg').textContent=d.message||'No pudimos grabar tu canción.';show('vFail');return}
   const secs=(Date.now()-(t0||Date.now()))/1000;
-  if(d.status==='ready'){$('progBar').style.width='100%';$('waitH').textContent='¡Tu canción está lista!';$('waitMsg').textContent='Terminá tu ronda y escuchala cuando quieras.';
+  if(d.status==='ready'){$('progBar').style.width='100%';$('waitH').textContent='¡Tu canción está lista!';$('waitMsg').textContent='Ya podés escucharla.';
     if(direct||$('vWait').classList.contains('hidden')){direct=false;render();return}
     $('readyBn').classList.remove('hidden');return}
   $('progBar').style.width=Math.min(94,4+90*(1-Math.exp(-secs/110)))+'%';
@@ -295,45 +291,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')$('modal').classList
 $('retry').onclick=()=>{try{localStorage.removeItem(KEY)}catch(e){}SID='';show('vPhr')};
 $('again').onclick=()=>{try{localStorage.removeItem(KEY)}catch(e){}SID='';S=null;$('player').removeAttribute('src');Object.assign(sel,{genre:'',theme:'',hero:'',feeling:''});$('nm').value='';initChoices();show('vGenre')};
 
-/* ---------- minijuego: Rhythm Master ---------- */
-const game=(()=>{
-  const LANES=4,FALL=1.7,WIN=.16;let cv,cx,W=0,H=0,raf=0,run=false,notes=[],t=0,last=0,score=0,combo=0,next=0,beat=.55,ac=null,flash=[0,0,0,0];
-  const NOTE=['#ff3da6','#27e1ff','#ffd23f','#3dffb0'],FREQ=[262,330,392,523];
-  function size(){cv=$('cv');const r=cv.getBoundingClientRect(),d=Math.min(2,devicePixelRatio||1);W=cv.width=Math.max(1,r.width*d);H=cv.height=Math.max(1,r.height*d);cx=cv.getContext('2d')}
-  function spawn(){const l=Math.floor(Math.random()*LANES);notes.push({l,t:next+FALL,hit:false,miss:false});if(Math.random()<.25){let l2=(l+1+Math.floor(Math.random()*(LANES-1)))%LANES;notes.push({l:l2,t:next+FALL,hit:false,miss:false})}next+=beat*(Math.random()<.2?.5:1)}
-  function blip(l){try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();const o=ac.createOscillator(),g=ac.createGain();o.type='triangle';o.frequency.value=FREQ[l];g.gain.setValueAtTime(.12,ac.currentTime);g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+.22);o.connect(g).connect(ac.destination);o.start();o.stop(ac.currentTime+.24)}catch(e){}}
-  function say(txt,col){const p=$('pop');p.textContent=txt;p.style.color=col;p.classList.remove('go');void p.offsetWidth;p.classList.add('go')}
-  function hud(){$('score').textContent=score;$('combo').textContent=combo>=3?'Combo x'+combo:''}
-  function tap(l){
-    flash[l]=1;let best=null;
-    for(const n of notes)if(n.l===l&&!n.hit&&!n.miss&&Math.abs(n.t-t)<WIN&&(!best||Math.abs(n.t-t)<Math.abs(best.t-t)))best=n;
-    if(best){best.hit=true;combo++;const d=Math.abs(best.t-t);const perfect=d<WIN/2;score+=(perfect?100:50)*(1+Math.floor(combo/5));say(perfect?'¡Perfecto!':'¡Bien!',perfect?'#ffd23f':'#27e1ff');blip(l)}
-    else{combo=0;}
-    hud();
-  }
-  function frame(now){
-    if(!run)return;const dt=Math.min(.05,(now-last)/1000);last=now;t+=dt;
-    while(next<t+FALL)spawn();
-    const lw=W/LANES,hy=H*.84;
-    cx.clearRect(0,0,W,H);
-    for(let l=0;l<LANES;l++){const g=cx.createLinearGradient(0,0,0,H);g.addColorStop(0,'rgba(255,255,255,0)');g.addColorStop(1,NOTE[l]+(flash[l]>0?'55':'22'));cx.fillStyle=g;cx.fillRect(l*lw+3,0,lw-6,H);flash[l]=Math.max(0,flash[l]-dt*5)}
-    cx.fillStyle='rgba(255,255,255,.85)';cx.fillRect(0,hy-2,W,4);
-    for(let l=0;l<LANES;l++){cx.beginPath();cx.arc(l*lw+lw/2,hy,lw*.33,0,7);cx.strokeStyle=NOTE[l];cx.lineWidth=5;cx.stroke()}
-    for(const n of notes){
-      if(n.hit)continue;const y=hy-(n.t-t)/FALL*hy;
-      if(!n.miss&&t-n.t>WIN){n.miss=true;if(combo){combo=0;hud()}}
-      if(y>H+60)continue;
-      cx.globalAlpha=n.miss?.25:1;cx.beginPath();cx.arc(n.l*lw+lw/2,y,lw*.28,0,7);cx.fillStyle=NOTE[n.l];cx.shadowColor=NOTE[n.l];cx.shadowBlur=18;cx.fill();cx.shadowBlur=0;cx.globalAlpha=1;
-    }
-    notes=notes.filter(n=>!n.hit&&t-n.t<1);
-    raf=requestAnimationFrame(frame);
-  }
-  function down(e){e.preventDefault();const r=cv.getBoundingClientRect();tap(Math.max(0,Math.min(LANES-1,Math.floor((e.clientX-r.left)/r.width*LANES))))}
-  return{
-    start(){if(run)return;size();notes=[];t=0;next=1.2;score=0;combo=0;hud();run=true;last=performance.now();cv.onpointerdown=down;addEventListener('resize',size);raf=requestAnimationFrame(frame)},
-    stop(){run=false;cancelAnimationFrame(raf);removeEventListener('resize',size)}
-  };
-})();
+const game={start(){},stop(){}};
 
 /* ---------- arranque ---------- */
 function initChoices(){
