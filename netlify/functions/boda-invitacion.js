@@ -12,6 +12,13 @@ async function sb(path, opt = {}) {
     if (!res.ok) throw new Error(`Supabase ${res.status}: ${text.slice(0, 200)}`);
     return text ? JSON.parse(text) : null;
 }
+// Cuántas personas hay en el renglón (misma regla que la lista de invitados): «Ana y Luis», «Andrés e Ingrid», «Ana, Luis», «Ana & Luis», «Ana + Luis» = 2; «Ana +1» = 2.
+function espacios(nombre) {
+    let s = String(nombre || '').trim(), extra = 0;
+    s = s.replace(/\+\s*(\d{1,2})\b/g, (_, d) => { extra += Number(d); return ' '; });
+    const partes = s.split(/\s*[,;&\/+]\s*|\s+(?:y|e)\s+/iu).filter((x) => /\p{L}/u.test(x));
+    return Math.max(1, partes.length) + extra;
+}
 exports.handler = async (event) => {
     const ip = (event.headers && (event.headers['x-nf-client-connection-ip'] || (event.headers['x-forwarded-for'] || '').split(',')[0].trim())) || 'unknown';
     if (limited(ip)) return json(429, { error: 'demasiadas' });
@@ -26,8 +33,8 @@ exports.handler = async (event) => {
         if (accion === 'confirmar' || accion === 'no_va') {
             const estado = accion === 'confirmar' ? 'confirmado' : 'no_va';
             await sb(`boda_invitados?id=eq.${g.id}`, { method: 'PATCH', body: JSON.stringify({ estado, respondido_at: new Date().toISOString(), updated_at: new Date().toISOString() }) });
-            return json(200, { nombre: g.nombre, estado });
+            return json(200, { nombre: g.nombre, estado, espacios: espacios(g.nombre) });
         }
-        return json(200, { nombre: g.nombre, estado: g.estado });
+        return json(200, { nombre: g.nombre, estado: g.estado, espacios: espacios(g.nombre) });
     } catch (e) { console.error('[boda-invitacion]', e.message); return json(502, { error: 'no_disponible' }); }
 };

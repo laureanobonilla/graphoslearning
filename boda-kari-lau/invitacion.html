@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
-<meta name="theme-color" content="#9cb9d6">
+<meta name="theme-color" content="#a9c6d8">
 <title>Boda Kari y Lau</title>
 <meta property="og:type" content="website">
 <meta property="og:title" content="Boda Kari y Lau">
@@ -14,36 +14,36 @@
 <link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@700&display=swap" rel="stylesheet">
 <style>
 /* ===== Piezas intercambiables: invitacion-img/portada.jpg (primer cuadro), abrir.mp4 (apertura), fondo.jpg (último cuadro del video), final.png (invitación).
-   Si cambia final.png, solo hay que ajustar la zona de los nombres con las 3 variables de abajo. ===== */
+   Si cambia final.png, hay que ajustar las franjas (--y y --h) en el HTML de abajo y regenerar papel.jpg (fondo hecho con una franja sin texto de la imagen). ===== */
 :root{
-  --azul:#9cb9d6; --pergamino:#d9c8a3; --marino:#25356b; --cobalto:#3d5c99; --cobre:#c0561d; --crema:#f8eed7;
-  --zona-top:49.6%;   /* dónde empieza el espacio libre de la imagen final (en % de su alto) */
-  --zona-alto:21%;  /* alto de ese espacio */
-  --zona-lados:7%;
+  --azul:#a9c6d8; --pergamino:#dec9ab; --marino:#25356b; --cobalto:#3d5c99; --cobre:#c0561d; --crema:#f8eed7;
 }
 *{box-sizing:border-box;margin:0;padding:0}
 html,body{height:100%}
 body{background:var(--azul);display:flex;justify-content:center;align-items:center;overflow:hidden;font-family:'Cinzel Decorative',Georgia,serif;-webkit-tap-highlight-color:transparent;transition:background .8s}
 body.abierta{background:var(--pergamino)}
-.escena{position:relative;height:100svh;width:min(100vw,calc(100svh*9/16));aspect-ratio:9/16;overflow:hidden;container-type:inline-size}
+.escena{position:relative;width:min(100vw,calc(100svh*9/16));aspect-ratio:9/16;overflow:hidden;container-type:inline-size}   /* siempre 9:16 exacto: en celulares muy altos sobra color arriba y abajo, nunca se recorta el video */
 #v{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block;cursor:pointer}
 .toca{position:absolute;inset:0;border:0;background:transparent;cursor:pointer;z-index:2}
 .toca:focus-visible{outline:3px solid var(--cobre);outline-offset:-6px}
-.fin{position:absolute;inset:0;z-index:3;opacity:0;visibility:hidden;transition:opacity .9s ease,visibility 0s .9s;background:var(--pergamino) url(invitacion-img/fondo.jpg) center/cover;display:flex;align-items:center;justify-content:center}
+.fin{position:absolute;inset:0;z-index:3;opacity:0;visibility:hidden;transition:opacity .9s ease,visibility 0s .9s;background:var(--pergamino) url(invitacion-img/papel.jpg) center/100% 100%;display:flex;flex-direction:column;padding:2cqw 0 0;-webkit-mask-image:linear-gradient(180deg,transparent,#000 3%,#000 97%,transparent);mask-image:linear-gradient(180deg,transparent,#000 3%,#000 97%,transparent)}
 .fin.on{opacity:1;visibility:visible;transition:opacity .9s ease}
-.hoja{position:relative;width:100%;aspect-ratio:480/672;container-type:inline-size;
-  -webkit-mask-image:linear-gradient(90deg,transparent,#000 5%,#000 95%,transparent),linear-gradient(180deg,transparent,#000 5%,#000 95%,transparent);-webkit-mask-composite:source-in;
-  mask-image:linear-gradient(90deg,transparent,#000 5%,#000 95%,transparent),linear-gradient(180deg,transparent,#000 5%,#000 95%,transparent);mask-composite:intersect}
-.hoja>img{position:absolute;inset:0;width:100%;height:100%;display:block}
-.zona{position:absolute;left:var(--zona-lados);right:var(--zona-lados);top:var(--zona-top);height:var(--zona-alto);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:1.1cqw}
-.para{font-size:2.9cqw;color:var(--cobalto);letter-spacing:.06em;text-transform:uppercase}
-.nombres{font-size:5.6cqw;line-height:1.12;color:var(--marino);text-transform:uppercase;letter-spacing:.02em;max-width:100%;overflow-wrap:anywhere}
-.nombres.largo{font-size:4.4cqw}
-.conf{margin-top:.6cqw;appearance:none;border:0;cursor:pointer;font:700 3.3cqw 'Cinzel Decorative',Georgia,serif;letter-spacing:.05em;text-transform:uppercase;color:var(--crema);background:var(--cobre);padding:2.1cqw 6cqw;border-radius:99px;box-shadow:0 1.2cqw 2.6cqw -1cqw rgba(110,50,15,.55);transition:transform .15s,background .15s}
+/* La invitación (final.png, formato 5:7) se corta en franjas y se reparte en la pantalla vertical. Para cambiar la imagen:
+   ajusta --y (dónde empieza cada franja) y --h (su alto), ambos en píxeles de la imagen original de 480 de ancho. */
+.pz{flex:none;height:calc(var(--h)*100cqw/480);background:url(invitacion-img/final.png) no-repeat;background-size:100cqw auto;background-position:0 calc(var(--y)*-100cqw/480);
+  -webkit-mask-image:linear-gradient(90deg,transparent,#000 4%,#000 96%,transparent),linear-gradient(180deg,transparent,#000 10%,#000 90%,transparent);-webkit-mask-composite:source-in;
+  mask-image:linear-gradient(90deg,transparent,#000 4%,#000 96%,transparent),linear-gradient(180deg,transparent,#000 10%,#000 90%,transparent);mask-composite:intersect}
+.sp{flex:1 1 0}
+.zona{flex:4.2 1 0;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:2cqw;padding:0 7cqw}
+.para{font-size:3.4cqw;color:var(--cobalto);letter-spacing:.06em;text-transform:uppercase}
+.nombres{font-size:7cqw;line-height:1.12;color:var(--marino);text-transform:uppercase;letter-spacing:.02em;max-width:100%;overflow-wrap:anywhere}
+.nombres.largo{font-size:5.4cqw}
+.conf{margin-top:.6cqw;appearance:none;border:0;cursor:pointer;font:700 4cqw 'Cinzel Decorative',Georgia,serif;letter-spacing:.05em;text-transform:uppercase;color:var(--crema);background:var(--cobre);padding:2.8cqw 7cqw;border-radius:99px;box-shadow:0 1.2cqw 2.6cqw -1cqw rgba(110,50,15,.55);transition:transform .15s,background .15s}
 .conf:hover{background:#a84a17}.conf:active{transform:scale(.97)}.conf:disabled{opacity:.6;cursor:default}
 .conf:focus-visible,.otro:focus-visible{outline:3px solid var(--marino);outline-offset:3px}
-.otro{appearance:none;background:none;border:0;cursor:pointer;font:700 2.5cqw 'Cinzel Decorative',Georgia,serif;color:var(--cobalto);text-decoration:underline;text-underline-offset:.5cqw;letter-spacing:.04em}
-.gracias{font-size:3.7cqw;color:var(--marino);text-transform:uppercase;letter-spacing:.04em;line-height:1.25}
+.otro{appearance:none;background:none;border:0;cursor:pointer;font:700 3.1cqw 'Cinzel Decorative',Georgia,serif;color:var(--cobalto);text-decoration:underline;text-underline-offset:.5cqw;letter-spacing:.04em}
+.reserva{font-size:3.5cqw;color:var(--cobalto);letter-spacing:.03em;line-height:1.3}
+.gracias{font-size:4.6cqw;color:var(--marino);text-transform:uppercase;letter-spacing:.04em;line-height:1.25}
 .msj{position:absolute;left:8%;right:8%;bottom:10%;z-index:4;text-align:center;color:var(--marino);background:rgba(248,238,215,.93);border-radius:14px;padding:14px 16px;font-size:3.6cqw;line-height:1.35;display:none}
 .msj.on{display:block}
 .son{position:absolute;top:max(10px,env(safe-area-inset-top));right:10px;z-index:5;width:42px;height:42px;border-radius:50%;border:0;background:rgba(248,238,215,.8);color:var(--marino);font-size:19px;line-height:1;cursor:pointer;display:none;box-shadow:0 2px 8px -2px rgba(60,40,20,.4)}
@@ -57,10 +57,15 @@ body.abierta{background:var(--pergamino)}
   <video id="v" poster="invitacion-img/portada.jpg" playsinline preload="auto" aria-hidden="true"><source src="invitacion-img/abrir.mp4" type="video/mp4"></video>
   <button class="toca" id="toca" type="button" aria-label="Abrir la invitación"><span class="sr">Presiona para abrir la invitación</span></button>
   <section class="fin" id="fin" aria-live="polite" aria-label="Invitación">
-    <div class="hoja">
-      <img src="invitacion-img/final.png" alt="Boda de Kari y Lau, 15 de mayo de 2027. Ceremonia a las 2:30 p.m. en la Capilla del Colegio Calasanz. Recepción a las 5:00 p.m. en la Sala de Eventos La Sierra.">
-      <div class="zona" id="zona"></div>
-    </div>
+    <div class="pz" style="--y:0;--h:76" role="img" aria-label="Boda de Kari y Lau: argollas de matrimonio"></div>
+    <div class="sp" style="flex:.8"></div>
+    <div class="pz" style="--y:90;--h:80" role="img" aria-label="15 de mayo de 2027"></div>
+    <div class="sp" style="flex:.5"></div>
+    <div class="pz" style="--y:172;--h:166" role="img" aria-label="Ceremonia a las 2:30 p.m. en la Capilla del Colegio Calasanz. Recepción a las 5:00 p.m. en la Sala de Eventos La Sierra."></div>
+    <div class="zona" id="zona"></div>
+    <div class="pz" style="--y:474;--h:32" role="img" aria-label="Regalos: cuenta IBAN 0000-9834-9384-0000"></div>
+    <div class="sp" style="flex:.7"></div>
+    <div class="pz" style="--y:508;--h:164" role="img" aria-label="Flores"></div>
   </section>
   <button class="son" id="son" type="button" aria-label="Silenciar la música" aria-pressed="false">🔊</button>
   <audio id="mus" src="invitacion-img/musica.mp3" preload="none" loop></audio>
@@ -70,12 +75,12 @@ body.abierta{background:var(--pergamino)}
 (function(){
   var API='/.netlify/functions/boda-invitacion', T=new URLSearchParams(location.search).get('i')||'';
   var $=function(i){return document.getElementById(i)}, v=$('v'), fin=$('fin'), zona=$('zona'), msj=$('msj');
-  var A_LOS=3.2, /* segundos del video en que ya empieza a aparecer la invitación (el pergamino aún se está terminando de abrir) */ nombre='', estado='', abierta=false, listo=false, pasado=false, cargando=false;
+  var A_LOS=3.2, /* segundos del video en que ya empieza a aparecer la invitación (el pergamino aún se está terminando de abrir) */ espacios=1, nombre='', estado='', abierta=false, listo=false, pasado=false, cargando=false;
   function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
   function aviso(t){ msj.textContent=t; msj.classList.add('on'); }
   function pintar(){
     var largo=nombre.length>26;
-    var h='<div class="para">Con cariño para</div><div class="nombres'+(largo?' largo':'')+'">'+esc(nombre)+'</div>';
+    var h='<div class="para">Con cariño para</div><div class="nombres'+(largo?' largo':'')+'">'+esc(nombre)+'</div><div class="reserva">Hemos reservado '+espacios+(espacios===1?' espacio':' espacios')+' para ti</div>';
     if(estado==='confirmado') h+='<div class="gracias">¡Gracias por confirmar!<br>Nos vemos el 15 de mayo</div><button class="otro" data-a="no_va" type="button">Ya no podré asistir</button>';
     else if(estado==='no_va') h+='<div class="gracias">Gracias por avisarnos</div><button class="otro" data-a="confirmar" type="button">Cambié de opinión: confirmar</button>';
     else h+='<button class="conf" data-a="confirmar" type="button">Confirmar asistencia</button><button class="otro" data-a="no_va" type="button">No podré asistir</button>';
@@ -107,7 +112,7 @@ body.abierta{background:var(--pergamino)}
   });
   if(!/^[a-z0-9]{10,20}$/.test(T)){ $('toca').style.display='none'; aviso('Este enlace no es válido. Pídele a Kari o a Lau que te lo vuelvan a enviar.'); return; }
   fetch(API+'?t='+encodeURIComponent(T),{cache:'no-store'}).then(function(r){ return r.json().then(function(j){ if(!r.ok) throw r.status; return j; }); })
-    .then(function(j){ nombre=j.nombre||''; estado=j.estado||''; pintar(); listo=true; if(abierta&&pasado) mostrarFinal(); })
+    .then(function(j){ nombre=j.nombre||''; estado=j.estado||''; espacios=Math.max(1,Number(j.espacios)||1); pintar(); listo=true; if(abierta&&pasado) mostrarFinal(); })
     .catch(function(c){ $('toca').style.display='none'; aviso(c===404?'Este enlace no es válido. Pídele a Kari o a Lau que te lo vuelvan a enviar.':'No pudimos cargar tu invitación. Recarga la página en un momento.'); });
 })();
 </script>
