@@ -26,8 +26,8 @@ body.abierta{background:var(--pergamino)}
 #v{position:absolute;left:0;bottom:0;width:100%;aspect-ratio:9/16;height:auto;object-fit:cover;display:block}
 .toca{position:absolute;inset:0;border:0;background:transparent;cursor:pointer;z-index:2}
 .toca:focus-visible{outline:3px solid var(--cobre);outline-offset:-6px}
-.fin{position:absolute;inset:0;z-index:3;opacity:0;visibility:hidden;transition:opacity .9s ease,visibility 0s .9s;background:var(--pergamino) url(invitacion-img/papel.jpg) center/100% 100%;display:flex;flex-direction:column;padding:2cqw 0 0;}
-.fin.on{opacity:1;visibility:visible;transition:opacity .9s ease}
+.fin{position:absolute;inset:0;z-index:3;opacity:0;visibility:hidden;transform:scale(1.256);transform-origin:50% 0;transition:opacity .9s ease,transform 1.3s cubic-bezier(.2,.7,.2,1),visibility 0s .9s;background:var(--pergamino) url(invitacion-img/papel.jpg) center/100% 100%;display:flex;flex-direction:column;padding:2cqw 0 0;}
+.fin.on{opacity:1;visibility:visible;transform:none;transition:opacity .9s ease,transform 1.3s cubic-bezier(.2,.7,.2,1)}   /* entra con el mismo encuadre acercado del video y se asienta */
 /* La invitación (final.png, formato 5:7) se corta en franjas y se reparte en la pantalla vertical. Para cambiar la imagen:
    ajusta --y (dónde empieza cada franja) y --h (su alto), ambos en píxeles de la imagen original de 488 de ancho. Hay una imagen por idioma: final.png (español) y final-en.png (inglés), con el mismo diseño. */
 .fin{--img:url(invitacion-img/final.png)}
@@ -51,7 +51,7 @@ body.abierta{background:var(--pergamino)}
 .son{position:absolute;top:max(8px,env(safe-area-inset-top));right:8px;z-index:5;width:30px;height:30px;border-radius:50%;border:0;background:rgba(248,238,215,.7);color:var(--marino);font-size:14px;line-height:1;cursor:pointer;display:none;box-shadow:0 2px 8px -2px rgba(60,40,20,.4)}
 .son.on{display:block}.son:focus-visible{outline:3px solid var(--marino);outline-offset:2px}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
-@media (prefers-reduced-motion:reduce){.fin,.fin.on{transition:none}body{transition:none}}
+@media (prefers-reduced-motion:reduce){.fin,.fin.on{transition:none;transform:none}body{transition:none}}
 </style>
 </head>
 <body>
@@ -76,7 +76,7 @@ body.abierta{background:var(--pergamino)}
   var mus=document.getElementById('mus'), son=document.getElementById('son'), muda=false, fade=null;
   var API='/.netlify/functions/boda-invitacion', T=new URLSearchParams(location.search).get('i')||'';
   var $=function(i){return document.getElementById(i)}, v=$('v'), fin=$('fin'), zona=$('zona'), msj=$('msj');
-  var A_LOS=5.3, /* segundos del video en que ya empieza a aparecer la invitación (el pergamino aún se está terminando de abrir) */ espacios=1, nombre='', estado='', abierta=false, listo=false, pasado=false, cargando=false;
+  var A_LOS=5.9, /* segundos del video en que ya empieza a aparecer la invitación (el pergamino aún se está terminando de abrir) */ espacios=1, nombre='', estado='', abierta=false, listo=false, pasado=false, cargando=false;
   function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
   // Textos por idioma. El idioma lo decide Kari o Lau por invitado (lista de invitados); sin dato, español.
   var TX={
@@ -115,7 +115,7 @@ body.abierta{background:var(--pergamino)}
     v.playbackRate=1.25;
     var p=v.play(); if(p&&p.catch) p.catch(function(){ v.muted=true; var q=v.play(); if(q&&q.catch) q.catch(mostrarFinal); });
     v.addEventListener('timeupdate',function f(){ if(v.currentTime>=A_LOS){ v.removeEventListener('timeupdate',f); mostrarFinal(); } });
-    v.addEventListener('ended',mostrarFinal); setTimeout(mostrarFinal,7500);
+    v.addEventListener('ended',mostrarFinal); setTimeout(mostrarFinal,8000);
   }
   $('toca').addEventListener('click',abrir);
   zona.addEventListener('click',function(e){
