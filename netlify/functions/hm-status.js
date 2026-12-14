@@ -12,7 +12,7 @@ exports.handler = async (event) => {
         if (s.title) { out.title = s.title; out.lyrics = s.lyrics; }
         if (s.status === 'ready') {
             out.versions = s.versions || 1; out.previews = [];
-            for (let i = 1; i <= out.versions; i++) out.previews.push(await H.signedUrl(H.audioPath(id, `${s.paid ? 'v' : 'p'}${i}.mp3`), 2 * 3600));
+            for (let i = 1; i <= out.versions; i++) out.previews.push(await H.signedUrl(H.audioPath(id, `v${i}.mp3`), 2 * 3600));
         }
         return H.json(200, out);
     } catch (e) {
