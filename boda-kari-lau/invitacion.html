@@ -26,46 +26,46 @@ body.abierta{background:var(--pergamino)}
 #v{position:absolute;left:0;bottom:0;width:100%;aspect-ratio:9/16;height:auto;object-fit:cover;display:block}
 .toca{position:absolute;inset:0;border:0;background:transparent;cursor:pointer;z-index:2}
 .toca:focus-visible{outline:3px solid var(--cobre);outline-offset:-6px}
-.fin{position:absolute;inset:0;z-index:3;opacity:0;visibility:hidden;transform:scale(1.256);transform-origin:50% 0;transition:opacity .9s ease,transform 1.3s cubic-bezier(.2,.7,.2,1),visibility 0s .9s;background:var(--pergamino) url(invitacion-img/papel.jpg) center/100% 100%;display:flex;flex-direction:column;padding:2cqw 0 0;}
-.fin.on{opacity:1;visibility:visible;transform:none;transition:opacity .9s ease,transform 1.3s cubic-bezier(.2,.7,.2,1)}   /* entra con el mismo encuadre acercado del video y se asienta */
-/* La invitación (final.png, formato 5:7) se corta en franjas y se reparte en la pantalla vertical. Para cambiar la imagen:
-   ajusta --y (dónde empieza cada franja) y --h (su alto), ambos en píxeles de la imagen original de 488 de ancho. Hay una imagen por idioma: final.png (español) y final-en.png (inglés), con el mismo diseño. */
-.fin{--img:url(invitacion-img/final.png)}
-.pz{flex:none;height:calc(var(--h)*100cqw/488);background:var(--img) no-repeat;background-size:100cqw auto;background-position:0 calc(var(--y)*-100cqw/488);
-  -webkit-mask-image:linear-gradient(90deg,transparent,#000 4%,#000 96%,transparent),linear-gradient(180deg,transparent,#000 10%,#000 90%,transparent);-webkit-mask-composite:source-in;
-  mask-image:linear-gradient(90deg,transparent,#000 4%,#000 96%,transparent),linear-gradient(180deg,transparent,#000 10%,#000 90%,transparent);mask-composite:intersect}
-.pz.pie{-webkit-mask-image:linear-gradient(180deg,transparent,#000 14%);mask-image:linear-gradient(180deg,transparent,#000 14%)}
-.sp{flex:1 1 0}
-.zona{flex:4.2 1 0;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:2cqw;padding:0 7cqw}
-.para{font-size:3.4cqw;color:var(--cobalto);letter-spacing:.06em;text-transform:uppercase}
-.nombres{font-size:7cqw;line-height:1.12;color:var(--marino);text-transform:uppercase;letter-spacing:.02em;max-width:100%;overflow-wrap:anywhere}
-.nombres.largo{font-size:5.4cqw}
-.conf{margin-top:.6cqw;appearance:none;border:0;cursor:pointer;font:700 4cqw 'Cinzel Decorative',Georgia,serif;letter-spacing:.05em;text-transform:uppercase;color:var(--crema);background:var(--cobre);padding:2.8cqw 7cqw;border-radius:99px;box-shadow:0 1.2cqw 2.6cqw -1cqw rgba(110,50,15,.55);transition:transform .15s,background .15s}
+.cov{position:absolute;left:-13.4%;bottom:0;width:126.94%;height:auto;z-index:1;transform-origin:50% 100%;transform:scale(.7878);pointer-events:none;display:block;will-change:transform,opacity}
+.cov.zoom{transform:none;transition:transform 1.15s cubic-bezier(.5,0,.2,1)}
+.cov.off{opacity:0;transition:transform 1.15s cubic-bezier(.5,0,.2,1),opacity .35s ease}
+/* Pantalla final: es el ÚLTIMO cuadro del video (fin-base.jpg) más lo que el video no trae: textos (por idioma), nombre y botones. Así no hay ningún corte. */
+.fin{position:absolute;inset:0;z-index:3;opacity:0;visibility:hidden;transition:opacity .6s ease,visibility 0s .6s;background:#e6d6bc}
+.fin.on{opacity:1;visibility:visible;transition:opacity .6s ease}
+.fbox{position:absolute;left:0;bottom:0;width:100%;aspect-ratio:9/16}
+.fbase,.ftxt{position:absolute;left:0;top:0;width:100%;height:100%;display:block}
+.ftxt{opacity:0;transition:opacity 1.1s ease .25s}
+.fin.on .ftxt,.fin.on .zona{opacity:1}
+@media (max-aspect-ratio:9/16){.fbase{-webkit-mask-image:linear-gradient(180deg,transparent,#000 4%);mask-image:linear-gradient(180deg,transparent,#000 4%)}}   /* en celulares más altos, el papel sube y se funde con el sobrante */
+.zona{position:absolute;left:0;right:0;top:48.6%;height:22.4%;opacity:0;transition:opacity 1.1s ease .45s;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:1.1cqw;padding:0 7cqw}
+.para{font-size:3.1cqw;color:var(--cobalto);letter-spacing:.06em;text-transform:uppercase}
+.nombres{font-size:6.4cqw;line-height:1.12;color:var(--marino);text-transform:uppercase;letter-spacing:.02em;max-width:100%;overflow-wrap:anywhere}
+.nombres.largo{font-size:4.9cqw}
+.conf{margin-top:.6cqw;appearance:none;border:0;cursor:pointer;font:700 3.7cqw 'Cinzel Decorative',Georgia,serif;letter-spacing:.05em;text-transform:uppercase;color:var(--crema);background:var(--cobre);padding:2.4cqw 6.5cqw;border-radius:99px;box-shadow:0 1.2cqw 2.6cqw -1cqw rgba(110,50,15,.55);transition:transform .15s,background .15s}
 .conf:hover{background:#a84a17}.conf:active{transform:scale(.97)}.conf:disabled{opacity:.6;cursor:default}
 .conf:focus-visible,.otro:focus-visible{outline:3px solid var(--marino);outline-offset:3px}
 .otro{appearance:none;background:none;border:0;cursor:pointer;font:700 3.1cqw 'Cinzel Decorative',Georgia,serif;color:var(--cobalto);text-decoration:underline;text-underline-offset:.5cqw;letter-spacing:.04em}
-.reserva{font-size:3.5cqw;color:var(--cobalto);letter-spacing:.03em;line-height:1.3}
-.gracias{font-size:4.6cqw;color:var(--marino);text-transform:uppercase;letter-spacing:.04em;line-height:1.25}
+.reserva{font-size:3.2cqw;color:var(--cobalto);letter-spacing:.03em;line-height:1.3}
+.gracias{font-size:4.2cqw;color:var(--marino);text-transform:uppercase;letter-spacing:.04em;line-height:1.25}
 .msj{position:absolute;left:8%;right:8%;bottom:10%;z-index:4;text-align:center;color:var(--marino);background:rgba(248,238,215,.93);border-radius:14px;padding:14px 16px;font-size:3.6cqw;line-height:1.35;display:none}
 .msj.on{display:block}
 .son{position:absolute;top:max(8px,env(safe-area-inset-top));right:8px;z-index:5;width:30px;height:30px;border-radius:50%;border:0;background:rgba(248,238,215,.7);color:var(--marino);font-size:14px;line-height:1;cursor:pointer;display:none;box-shadow:0 2px 8px -2px rgba(60,40,20,.4)}
 .son.on{display:block}.son:focus-visible{outline:3px solid var(--marino);outline-offset:2px}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
-@media (prefers-reduced-motion:reduce){.fin,.fin.on{transition:none;transform:none}body{transition:none}}
+@media (prefers-reduced-motion:reduce){.fin,.fin.on,.ftxt,.zona,.cov,.cov.zoom,.cov.off{transition:none}body{transition:none}}
 </style>
 </head>
 <body>
 <main class="escena" id="esc">
   <video id="v" poster="invitacion-img/portada.jpg" playsinline preload="auto" aria-hidden="true"><source src="invitacion-img/abrir.mp4" type="video/mp4"></video>
   <button class="toca" id="toca" type="button" aria-label="Abrir la invitación"><span class="sr">Presiona para abrir la invitación</span></button>
+  <img class="cov" id="cov" src="invitacion-img/portada-full.jpg" alt="" aria-hidden="true">
   <section class="fin" id="fin" aria-live="polite" aria-label="Invitación">
-    <div class="pz" style="--y:0;--h:76" role="img" aria-label="Boda de Kari y Lau: argollas de matrimonio"></div>
-    <div class="sp" style="flex:.8"></div>
-    <div class="pz" style="--y:92;--h:78" role="img" aria-label="15 de mayo de 2027"></div>
-    <div class="sp" style="flex:.5"></div>
-    <div class="pz" style="--y:176;--h:162" role="img" aria-label="Ceremonia a las 2:30 p.m. en la Capilla del Colegio Calasanz. Recepción a las 5:00 p.m. en la Sala de Eventos La Sierra."></div>
-    <div class="zona" id="zona"></div>
-    <div class="pz pie" style="--y:420;--h:271" role="img" aria-label="Muestras de cariño al SINPE: 8718-9538 o 8777-2993"></div>
+    <div class="fbox">
+      <img class="fbase" src="invitacion-img/fin-base.jpg" alt="Boda de Kari y Lau: argollas de matrimonio">
+      <img class="ftxt" id="ftxt" src="invitacion-img/texto-es.png" alt="15 de mayo de 2027">
+      <div class="zona" id="zona"></div>
+    </div>
   </section>
   <button class="son" id="son" type="button" aria-label="Silenciar la música" aria-pressed="false">🔊</button>
   <audio id="mus" src="invitacion-img/musica.mp3" preload="none" loop></audio>
@@ -76,7 +76,7 @@ body.abierta{background:var(--pergamino)}
   var mus=document.getElementById('mus'), son=document.getElementById('son'), muda=false, fade=null;
   var API='/.netlify/functions/boda-invitacion', T=new URLSearchParams(location.search).get('i')||'';
   var $=function(i){return document.getElementById(i)}, v=$('v'), fin=$('fin'), zona=$('zona'), msj=$('msj');
-  var A_LOS=5.9, /* segundos del video en que ya empieza a aparecer la invitación (el pergamino aún se está terminando de abrir) */ espacios=1, nombre='', estado='', abierta=false, listo=false, pasado=false, cargando=false;
+  var A_LOS=4.8, /* segundos del video en que ya empieza a aparecer la invitación (el pergamino aún se está terminando de abrir) */ espacios=1, nombre='', estado='', abierta=false, listo=false, pasado=false, cargando=false;
   function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
   // Textos por idioma. El idioma lo decide Kari o Lau por invitado (lista de invitados); sin dato, español.
   var TX={
@@ -89,9 +89,9 @@ body.abierta{background:var(--pergamino)}
         abrir:'Open the invitation',sr:'Tap to open the invitation',inv:'Invitation',sil:'Mute the music',act:'Turn the music on',
         pz:["Kari and Lau's wedding: wedding rings",'May 15, 2027','Ceremony at 2:30 p.m. at the Colegio Calasanz Chapel. Reception at 5:00 p.m. at La Sierra Event Hall.','Tokens of love to our IBAN account: CR71 0102 0000 9429 1229 61']}
   }, L=/^en/i.test(navigator.language||'')?'en':'es';
-  function idioma(l){ L=(l==='en')?'en':'es'; var t=TX[L]; document.documentElement.lang=L; var im=(L==='en')?'invitacion-img/final-en.png':'invitacion-img/final.png'; fin.style.setProperty('--img','url('+im+')'); (new Image()).src=im;
+  function idioma(l){ L=(l==='en')?'en':'es'; var t=TX[L]; document.documentElement.lang=L; var im=(L==='en')?'invitacion-img/texto-en.png':'invitacion-img/texto-es.png'; var ft=$('ftxt'); ft.src=im; ft.alt=t.pz[1]+'. '+t.pz[2]+' '+t.pz[3];
     $('toca').setAttribute('aria-label',t.abrir); $('toca').firstElementChild.textContent=t.sr; fin.setAttribute('aria-label',t.inv);
-    son.setAttribute('aria-label',muda?t.act:t.sil); var z=document.querySelectorAll('.pz'); for(var i=0;i<z.length&&i<t.pz.length;i++) z[i].setAttribute('aria-label',t.pz[i]); }
+    son.setAttribute('aria-label',muda?t.act:t.sil); document.querySelector('.fbase').alt=t.pz[0]; }
   function aviso(t){ msj.textContent=t; msj.classList.add('on'); }
   function pintar(){
     var largo=nombre.length>26;
@@ -113,7 +113,11 @@ body.abierta{background:var(--pergamino)}
     var reducido=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
     if(reducido){ mostrarFinal(); return; }
     v.playbackRate=1.25;
-    var p=v.play(); if(p&&p.catch) p.catch(function(){ v.muted=true; var q=v.play(); if(q&&q.catch) q.catch(mostrarFinal); });
+    // El acercamiento de la portada completa al encuadre del video lo hace el navegador con la tarjeta (suave, sin depender del video); el video arranca debajo y la tarjeta se desvanece justo cuando coinciden.
+    var cov=$('cov'); void cov.offsetWidth; cov.classList.add('zoom');
+    setTimeout(function(){ var p=v.play(); if(p&&p.catch) p.catch(function(){ v.muted=true; var q=v.play(); if(q&&q.catch) q.catch(mostrarFinal); }); },300);
+    setTimeout(function(){ cov.classList.add('off'); },1050);
+    setTimeout(function(){ cov.style.display='none'; },1700);
     v.addEventListener('timeupdate',function f(){ if(v.currentTime>=A_LOS){ v.removeEventListener('timeupdate',f); mostrarFinal(); } });
     v.addEventListener('ended',mostrarFinal); setTimeout(mostrarFinal,8000);
   }
