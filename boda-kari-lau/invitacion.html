@@ -37,7 +37,9 @@ body.abierta{background:var(--pergamino)}
 .ftxt{opacity:0;transition:opacity 1.1s ease .25s}
 .fin.on .ftxt,.fin.on .zona{opacity:1}
 @media (max-aspect-ratio:9/16){.fbase{-webkit-mask-image:linear-gradient(180deg,transparent,#000 4%);mask-image:linear-gradient(180deg,transparent,#000 4%)}}   /* en celulares más altos, el papel sube y se funde con el sobrante */
-.zona{position:absolute;left:0;right:0;top:51.6%;height:21.8%;opacity:0;transition:opacity 1.1s ease .45s;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:.9cqw;padding:0 7cqw}
+.zona{position:absolute;left:0;right:0;top:53.3%;height:23.5%;opacity:0;transition:opacity 1.1s ease .45s;display:flex;flex-direction:column;align-items:center;justify-content:space-between;text-align:center;padding:0 7cqw}
+.gA,.gB{display:flex;flex-direction:column;align-items:center;gap:.5cqw;width:100%}
+.gB{gap:.8cqw}
 .para{font-size:3.1cqw;color:var(--cobalto);letter-spacing:.06em;text-transform:uppercase}
 .nombres{font-size:6.4cqw;line-height:1.12;color:var(--marino);text-transform:uppercase;letter-spacing:.02em;max-width:100%;overflow-wrap:anywhere}
 .nombres.largo{font-size:4.9cqw}
@@ -102,11 +104,11 @@ body.abierta{background:var(--pergamino)}
   function aviso(t){ msj.textContent=t; msj.classList.add('on'); }
   function pintar(){
     var largo=nombre.length>26;
-    var t=TX[L], h='<div class="para">'+t.para+'</div><div class="nombres'+(largo?' largo':'')+'">'+esc(nombre)+'</div><div class="reserva">'+t.res0+espacios+(espacios===1?t.res1:t.resN)+t.res2+'</div>';
+    var t=TX[L], h='<div class="gA"><div class="para">'+t.para+'</div><div class="nombres'+(largo?' largo':'')+'">'+esc(nombre)+'</div><div class="reserva">'+t.res0+espacios+(espacios===1?t.res1:t.resN)+t.res2+'</div></div><div class="gB">';
     if(estado==='confirmado') h+='<div class="gracias">'+t.ok+'</div><button class="otro" data-a="no_va" type="button">'+t.nov+'</button>';
     else if(estado==='no_va') h+='<div class="gracias">'+t.gr+'</div><button class="otro" data-a="confirmar" type="button">'+t.cam+'</button>';
     else h+='<div class="limite">'+t.lim+'</div><button class="conf" data-a="confirmar" type="button">'+t.conf+'</button><button class="otro" data-a="no_va" type="button">'+t.no+'</button>';
-    zona.innerHTML=h;
+    zona.innerHTML=h+'</div>';
   }
   function mostrarFinal(){ pasado=true; if(!listo||fin.classList.contains('on')) return; document.body.classList.add('abierta'); fin.classList.add('on'); $('toca').style.display='none'; }
   // Música: arranca con el toque que abre el pergamino (los navegadores solo la permiten después de un toque), con entrada suave.
