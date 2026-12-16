@@ -95,7 +95,7 @@ async function call(body,ok){
   say('Guardando…');
   try{ const r=await fetch(API,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)}); const j=await r.json().catch(()=>({}));
     if(!r.ok||!j.guests) throw new Error(j.error||'http'); G=j.guests; CUPO=j.cupo; INV=j.invitaciones!==false; IDI=j.idiomas!==false; pintar(); say(ok||'Guardado'); return true; }
-  catch(e){ say('No se pudo guardar. Revisa tu conexión e intenta de nuevo.'); return false; }
+  catch(e){ say(e&&e.message==='falta_sql'?'Falta correr el SQL actualizado en Supabase (supabase/boda-invitaciones.sql) para poder guardar el idioma inglés.':'No se pudo guardar. Revisa tu conexión e intenta de nuevo.'); return false; }
 }
 // Cuántas personas hay en un mismo renglón: «Ana y Luis», «Andrés e Ingrid», «Ana, Luis», «Ana & Luis», «Ana + Luis» = 2; «Ana +1» = 2.
 function cuantos(g){ let s=String(g.nombre||'').trim(), extra=0;

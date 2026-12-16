@@ -41,6 +41,7 @@ exports.handler = async (event) => {
         if (a === 'add' || a === 'update') {
             const nombre = clean(b.nombre, 120), lado = LADOS.includes(b.lado) ? b.lado : null, nivel = NIVELES.includes(b.nivel) ? b.nivel : 'opcional', estado = ESTADOS.includes(b.estado) ? b.estado : 'pendiente', notas = clean(b.notas, 400), telefono = tel(b.telefono), idioma = IDIOMAS.includes(b.idioma) ? b.idioma : 'es';
             if (nombre.length < 2 || !lado) return json(400, { error: 'datos' });
+            if (idioma === 'en' && !idiOk) return json(409, { error: 'falta_sql' }); // sin la columna `idioma` no se puede guardar inglés: mejor avisar que dejarlo en español en silencio
             if (a === 'add') await sb('boda_invitados', { method: 'POST', body: JSON.stringify({ id: Date.now() * 10 + Math.floor(Math.random() * 10), lado, nombre, nivel, estado, notas, ...(invOk && telefono ? { telefono } : {}), ...(idiOk && idioma !== 'es' ? { idioma } : {}) }) });
             else { if (!Number.isSafeInteger(id)) return json(400, { error: 'id' }); await sb(`boda_invitados?id=eq.${id}`, { method: 'PATCH', body: JSON.stringify({ lado, nombre, nivel, estado, notas, ...(invOk && b.telefono !== undefined ? { telefono } : {}), ...(idiOk && b.idioma !== undefined ? { idioma } : {}), updated_at: new Date().toISOString() }) }); }
             return json(200, await todo());
