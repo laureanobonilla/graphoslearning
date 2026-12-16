@@ -89,7 +89,8 @@ body.abierta{background:var(--pergamino)}
         abrir:'Open the invitation',sr:'Tap to open the invitation',inv:'Invitation',sil:'Mute the music',act:'Turn the music on',
         pz:["Kari and Lau's wedding: wedding rings",'May 15, 2027','Ceremony at 2:30 p.m. at the Colegio Calasanz Chapel. Reception at 5:00 p.m. at La Sierra Event Hall.','']}
   }, L=/^en/i.test(navigator.language||'')?'en':'es';
-  function idioma(l){ L=(l==='en')?'en':'es'; var t=TX[L]; document.documentElement.lang=L; var im=(L==='en')?'invitacion-img/texto-en.png':'invitacion-img/texto-es.png'; var ft=$('ftxt'); ft.src=im; ft.alt=t.pz[1]+'. '+t.pz[2]+' '+t.pz[3];
+  function idioma(l){ L=(l==='en')?'en':'es'; var t=TX[L]; document.documentElement.lang=L; var en=(L==='en'); if(!abierta){ var cv=$('cov'), srcV=en?'invitacion-img/abrir-en.mp4':'invitacion-img/abrir.mp4'; if(v.getAttribute('data-l')!==L){ v.setAttribute('data-l',L); cv.src=en?'invitacion-img/portada-full-en.jpg':'invitacion-img/portada-full.jpg'; v.poster=en?'invitacion-img/portada-en.jpg':'invitacion-img/portada.jpg'; v.src=srcV; v.load(); } }
+    var im=en?'invitacion-img/texto-en.png':'invitacion-img/texto-es.png'; var ft=$('ftxt'); ft.src=im; ft.alt=t.pz[1]+'. '+t.pz[2]+' '+t.pz[3];
     $('toca').setAttribute('aria-label',t.abrir); $('toca').firstElementChild.textContent=t.sr; fin.setAttribute('aria-label',t.inv);
     son.setAttribute('aria-label',muda?t.act:t.sil); document.querySelector('.fbase').alt=t.pz[0]; }
   function aviso(t){ msj.textContent=t; msj.classList.add('on'); }
