@@ -3,27 +3,43 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Lau · Mi arte</title>
-<meta name="claude:search" content="Página de un artista que muestra sus piezas audiovisuales y pide aportes para producir más. Tiene un reproductor de video, botones de aporte por monto y un contacto por correo para comentarios, versiones descargables o producciones personalizadas. Estética brutalista de concreto gris, negro y cristal.">
-<meta name="description" content="Mira mi arte. Apóyame para poder hacer más.">
-<meta property="og:title" content="Lau · Mi arte">
-<meta property="og:description" content="Mira mi arte. Apóyame para poder hacer más.">
+<title>Lau · Habitar la nada</title>
+<meta name="claude:search" content="Página de un artista que presenta una pieza audiovisual sobre el nihilismo, con su texto conceptual y fotogramas, un adelanto de su próximo proyecto y una forma de aportar para producirlo. Contacto por correo para comentarios, versiones descargables o piezas personalizadas. Estética brutalista de concreto gris, negro y cristal, como una sala de galería.">
+<meta name="description" content="Habitar la nada: una pieza audiovisual de Lau sobre el nihilismo.">
+<meta property="og:title" content="Lau · Habitar la nada">
+<meta property="og:description" content="Una pieza audiovisual sobre el nihilismo. Concreto, cristal y una habitación donde nada promete sentido.">
 <meta property="og:image" content="obra-1.jpg">
 <meta property="og:type" content="website">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Syne:wght@500;700;800&family=Newsreader:ital,opsz,wght@1,6..72,300;1,6..72,400&family=Inter:wght@400;500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@500;700;800&family=Newsreader:ital,opsz,wght@0,6..72,400;1,6..72,300;1,6..72,400&family=Inter:wght@400;500&display=swap" rel="stylesheet">
 
 <script>
 /* =========================================================
    CONFIGURACIÓN
    ========================================================= */
 window.CONFIG = {
-  NAME: "Lau",
-  // Tus obras. La primera es la que se ve arriba. Para agregar una nueva,
-  // sube el .mp4 y su imagen .jpg a esta carpeta y ponla PRIMERA en la lista.
+  // Tus obras. La primera es la que se ve arriba, con su concepto.
+  // Para agregar una nueva: sube su .mp4, su .jpg y sus fotogramas a esta carpeta y ponla PRIMERA.
   WORKS: [
-    { src: "obra-1.mp4", poster: "obra-1.jpg", title: "" }
+    {
+      src: "obra-1.mp4", poster: "obra-1.jpg",
+      title: "Habitar la nada",
+      theme: "Una pieza audiovisual sobre el nihilismo",
+      lead: "Una habitación de concreto. Un colchón. Un hombre que no duerme. Nada en este espacio promete sentido, y sin embargo algo empieza a brillar.",
+      text: [
+        "El nihilismo no llega como un grito sino como una sala vacía: paredes desnudas, luz cenital, ningún dios en el techo. La pieza parte de ese instante en que las respuestas heredadas dejan de sostener, y el cuerpo queda solo frente a lo que no significa nada.",
+        "Los cristales son los sentidos que fabricamos para sobrevivir: hermosos, exactos, suspendidos de hilos que no vemos. Orbitan el pecho, se multiplican, se rompen, caen. En el vidrio, el yo se repite hasta que ya no queda un original. Taparse los oídos no apaga el ruido del mundo: deja escuchar el vacío.",
+        "Pero la obra no termina en la caída. Termina en el piso, bajo una franja de luz, con alguien que decide quedarse. Si nada tiene sentido de antemano, todo sentido es una creación. Y crear es la única respuesta que conozco."
+      ],
+      stills: [
+        ["obra-1-f1.jpg", "Yacer", "El cuerpo inmóvil; la sombra se levanta sin él."],
+        ["obra-1-f2.jpg", "Cristalizar", "El pensamiento se ordena en facetas que orbitan."],
+        ["obra-1-f3.jpg", "Multiplicarse", "Tres reflejos, ningún original."],
+        ["obra-1-f4.jpg", "Ensordecer", "Taparse los oídos para oír el vacío."],
+        ["obra-1-f5.jpg", "Quedarse", "Una franja de luz y la decisión de seguir."]
+      ]
+    }
   ],
 
   AMOUNTS: [2, 5, 20],          // aportes en dólares; además siempre aparece "Otro monto"
@@ -34,7 +50,7 @@ window.CONFIG = {
 </script>
 
 <style>
-:root{color-scheme:dark;--bg:#151617;--bg-2:#1e2021;--cem:#8d9092;--ink:#eceeef;--ink-soft:#a7abae;--ink-faint:#7d8184;--dim:#a7abae;--glass:#dff3ff;--gold:#dff3ff;--gold-hi:#ffffff;--gold-ink:#0f1011;--line:rgba(223,243,255,.16);--serif:Syne,Inter,sans-serif}
+:root{color-scheme:dark;--bg:#151617;--bg-2:#1e2021;--slab:#232527;--cem:#8d9092;--ink:#eceeef;--ink-soft:#a7abae;--ink-faint:#7d8184;--dim:#a7abae;--glass:#dff3ff;--gold:#dff3ff;--gold-hi:#ffffff;--gold-ink:#0f1011;--line:rgba(223,243,255,.16);--serif:Syne,Inter,sans-serif}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.6 Inter,system-ui,sans-serif;overflow-x:clip}
 h1,h2,h3{font-family:Syne,Inter,sans-serif;line-height:1.05;margin:0;font-weight:700}
@@ -51,6 +67,7 @@ a{color:var(--glass)}
 .hero{background:#000;padding-bottom:clamp(40px,6vw,72px)}
 .top{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:18px clamp(16px,4vw,40px)}
 .top b{font-family:Syne;font-weight:800;font-size:20px}
+.top nav{display:flex;gap:8px}
 .top a{font-size:14px;text-decoration:none;color:var(--ink);border:1px solid var(--line);padding:10px 16px;border-radius:40px}
 .top a:hover{background:var(--glass);color:#000}
 .stage{display:grid;place-items:center;padding:0 clamp(0px,3vw,40px)}
@@ -62,42 +79,88 @@ a{color:var(--glass)}
 .play span{display:grid;place-items:center;width:clamp(74px,11vw,120px);aspect-ratio:1;border-radius:50%;border:1px solid rgba(255,255,255,.55);backdrop-filter:blur(6px);background:rgba(255,255,255,.08);transition:transform .4s}
 .play:hover span{transform:scale(1.08)}
 .play svg{width:30%;margin-left:8%}
-.title{padding:clamp(32px,5vw,60px) clamp(16px,4vw,40px) 0;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:end;gap:24px 48px;max-width:1480px;margin:0 auto}
-.title h1{font-size:clamp(44px,7.4vw,100px);font-weight:800;letter-spacing:-.035em;line-height:.95;max-width:12ch}
-.title h1 em{font-weight:300;letter-spacing:-.01em;color:var(--glass)}
-.title a{flex:none;font:500 16px Inter;color:#000;background:var(--glass);text-decoration:none;border-radius:40px;padding:15px 26px}
-.title a:hover{background:#fff}
-.more{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:14px;max-width:1400px;margin:clamp(28px,4vw,44px) auto 0;padding:0 clamp(16px,4vw,40px)}
+.play i{position:absolute;bottom:clamp(14px,3vw,30px);left:clamp(14px,3vw,30px);font-family:Newsreader;font-style:italic;font-size:clamp(15px,1.6vw,19px);color:var(--dim)}
+.title{padding:clamp(32px,5vw,60px) clamp(16px,4vw,40px) 0;display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:20px 56px;align-items:end;max-width:1480px;margin:0 auto}
+.title h1{font-size:clamp(52px,10vw,140px);font-weight:800;letter-spacing:-.04em;line-height:.88}
+.title .th{display:block;font-family:Newsreader;font-style:italic;font-weight:300;font-size:clamp(18px,2vw,24px);letter-spacing:0;line-height:1.3;color:var(--glass);margin-bottom:14px}
+.title p{margin:0;font-size:clamp(19px,2vw,25px);line-height:1.4;color:var(--dim)}
+.more{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:14px;max-width:1400px;margin:clamp(28px,4vw,44px) auto 0;padding:0 clamp(16px,4vw,40px)}
 .more[hidden]{display:none}
 .more button{position:relative;aspect-ratio:16/9;border:1px solid var(--line);padding:0;background:#000 center/cover;cursor:pointer;color:var(--ink)}
 .more button[aria-current=true]{border-color:var(--glass)}
 .more button span{position:absolute;left:10px;bottom:8px;font-size:14px;text-shadow:0 1px 4px #000}
+@media(max-width:760px){.title{grid-template-columns:1fr}}
 </style>
 <header class="hero">
-  <nav class="top"><b>Lau</b><a href="#escribir">Escríbeme</a></nav>
+  <div class="top"><b>Lau</b><nav><a href="#concepto">Concepto</a><a href="#apoyo">Aportar</a></nav></div>
   <div class="stage">
     <div class="frame" id="frame">
       <video id="vid" preload="metadata" playsinline controls hidden></video>
-      <button class="play" id="play" aria-label="Reproducir">
+      <button class="play" id="play" aria-label="Reproducir la obra">
         <span><svg viewBox="0 0 24 24" fill="currentColor"><path d="M5 3l16 9-16 9z"/></svg></span>
+        <i>mejor con audífonos</i>
       </button>
     </div>
   </div>
   <div class="more" id="more" hidden></div>
   <div class="title">
-    <h1>Mira mi arte. <em>Apóyame para hacer más.</em></h1>
-    <a href="#apoyo">Aportar</a>
+    <h1><span class="th" id="wTheme"></span><span id="wTitle"></span></h1>
+    <p id="wLead"></p>
   </div>
 </header>
 
 <style>
-.why{background:var(--cem);color:#0f1011;padding:clamp(64px,9vw,120px) 0}
+.concept{background:var(--slab);padding:clamp(64px,10vw,130px) 0}
+.concept .g{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.5fr);gap:32px clamp(32px,6vw,96px)}
+.concept h2{font-size:clamp(34px,4.6vw,56px);letter-spacing:-.02em;position:sticky;top:32px;align-self:start}
+.concept h2 em{font-weight:300;color:var(--glass)}
+.essay p{margin:0 0 22px;font-family:Newsreader,Georgia,serif;font-size:clamp(20px,2vw,24px);line-height:1.5;max-width:40ch}
+.essay p:first-child::first-letter{font-family:Syne;font-weight:800;font-size:3.1em;float:left;line-height:.85;margin:.06em .12em 0 0;color:var(--glass)}
+.strip{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:2px;margin-top:clamp(56px,8vw,100px)}
+.strip[hidden]{display:none}
+.strip figure{margin:0}
+.strip img{width:100%;aspect-ratio:4/5;object-fit:cover;display:block;filter:grayscale(.35) contrast(1.05)}
+.strip figcaption{padding:14px 8px 0 0;font-size:14px;color:var(--dim)}
+.strip b{display:block;font-family:Syne;font-size:17px;color:var(--ink);margin-bottom:2px}
+@media(max-width:860px){.concept .g{grid-template-columns:1fr}.concept h2{position:static}.strip{grid-template-columns:repeat(2,minmax(0,1fr));gap:18px 2px}.strip figure:last-child{grid-column:1/-1}.strip figure:last-child img{aspect-ratio:16/9}}
+</style>
+<section class="concept" id="concepto">
+  <div class="w">
+    <div class="g">
+      <h2>Concepto. <em>La nada no es un final, es una habitación.</em></h2>
+      <div class="essay" id="essay"></div>
+    </div>
+    <div class="strip" id="strip"></div>
+  </div>
+</section>
+
+<style>
+.next{background:#000;padding:clamp(64px,10vw,130px) 0;position:relative;overflow:hidden}
+.next::before{content:"";position:absolute;top:-20%;right:-10%;width:60vw;aspect-ratio:1;background:radial-gradient(closest-side,rgba(223,243,255,.10),transparent);pointer-events:none}
+.next .k{font-family:Newsreader;font-style:italic;font-size:clamp(18px,2vw,22px);color:var(--glass);margin:0 0 18px}
+.next h2{font-size:clamp(40px,7.4vw,104px);letter-spacing:-.04em;line-height:.95}
+.next h2 span{display:block}
+.next h2 span:nth-child(2){padding-left:clamp(20px,8vw,140px);font-family:Newsreader;font-style:italic;font-weight:300;letter-spacing:-.01em;color:var(--dim)}
+.next h2 span:nth-child(3){padding-left:clamp(40px,16vw,280px);color:var(--glass)}
+.next p{margin:clamp(32px,5vw,56px) 0 0;max-width:58ch;font-size:clamp(18px,1.8vw,21px);color:var(--dim);position:relative}
+.next p b{color:var(--ink);font-weight:500}
+</style>
+<section class="next">
+  <div class="w">
+    <p class="k">Lo que viene</p>
+    <h2><span>Esquizofrenia.</span><span>Manía.</span><span>Empoderamiento.</span></h2>
+    <p>Mi próxima obra entra en territorios que casi siempre se miran desde afuera. Quiero mirarlos desde adentro, sin morbo y sin lástima: como estados con su propia lógica y su propio peso, y como lugares desde donde una persona puede recuperar su voz. <b>No una historia de enfermedad, sino de poder.</b></p>
+  </div>
+</section>
+
+<style>
+.why{background:var(--cem);color:#0f1011;padding:clamp(56px,8vw,100px) 0}
 .why .g{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:28px clamp(32px,6vw,96px);align-items:end}
-.why h2{font-size:clamp(34px,5vw,60px);letter-spacing:-.02em}
+.why h2{font-size:clamp(30px,4.2vw,50px);letter-spacing:-.02em}
 .why h2 em{font-weight:300}
 .why p{margin:0;font-size:18px;max-width:46ch}
 .amts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:2px;margin-top:clamp(40px,6vw,72px);background:#0f1011;border:2px solid #0f1011}
-.amt{display:grid;place-items:center;min-height:clamp(120px,16vw,190px);padding:16px;background:var(--cem);color:#0f1011;text-decoration:none;font-family:Syne;font-weight:800;font-size:clamp(40px,6.4vw,84px);letter-spacing:-.03em;line-height:1;cursor:pointer;transition:background .25s,color .25s}
+.amt{display:grid;place-items:center;min-height:clamp(96px,12vw,150px);padding:16px;background:var(--cem);color:#0f1011;text-decoration:none;font-family:Syne;font-weight:800;font-size:clamp(36px,5.4vw,72px);letter-spacing:-.03em;line-height:1;cursor:pointer;transition:background .25s,color .25s}
 .amt:hover,.amt:focus-visible{background:#0f1011;color:var(--glass)}
 .amt.other{font-size:clamp(20px,2.4vw,30px);letter-spacing:0;font-weight:700;text-align:center}
 .paynote{margin-top:18px!important;font-size:15px!important;opacity:.85}
@@ -108,8 +171,8 @@ a{color:var(--glass)}
 <section class="why" id="apoyo">
   <div class="w">
     <div class="g">
-      <h2>Necesito aportes para <em>producir más obras como estas.</em></h2>
-      <p>Cada pieza lleva semanas de trabajo en sonido e imagen. Con tu aporte puedo seguir creando.</p>
+      <h2>Esa obra necesita <em>tu aporte para existir.</em></h2>
+      <p>Cada pieza lleva semanas de sonido, imagen y trabajo. Si esta te dijo algo, ayúdame a hacer la siguiente.</p>
     </div>
     <div class="amts" id="amts"></div>
     <p class="paynote">Pago seguro con PayPal o con tarjeta, sin necesidad de cuenta.</p>
@@ -208,11 +271,25 @@ const once = {}; const trackOnce = (n, p) => { if (once[n]) return; once[n] = 1;
 /* ---------- obras ---------- */
 const WORKS = C.WORKS || [];
 const vid = $("vid"), play = $("play"), frame = $("frame"), more = $("more");
+const el = (tag, cls, txt) => { const e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; };
 let cur = 0;
 function show(i, autoplay) {
   const w = WORKS[i]; if (!w) return; cur = i;
   frame.style.backgroundImage = 'url("' + w.poster + '")';
   vid.poster = w.poster; vid.src = w.src;
+  $("wTheme").textContent = w.theme || '';
+  $("wTitle").textContent = w.title || '';
+  $("wLead").textContent = w.lead || '';
+  if (w.title) document.title = 'Lau · ' + w.title;
+  const essay = $("essay"); essay.textContent = '';
+  (w.text || []).forEach(t => essay.appendChild(el('p', '', t)));
+  const strip = $("strip"); strip.textContent = ''; strip.hidden = !(w.stills || []).length;
+  (w.stills || []).forEach(x => {
+    const f = el('figure'), img = el('img'), cap = el('figcaption');
+    img.src = x[0]; img.alt = 'Fotograma: ' + x[1]; img.loading = 'lazy';
+    cap.appendChild(el('b', '', x[1])); cap.appendChild(document.createTextNode(x[2] || ''));
+    f.appendChild(img); f.appendChild(cap); strip.appendChild(f);
+  });
   more.querySelectorAll('button').forEach((b, j) => b.setAttribute('aria-current', j === i));
   if (autoplay) { vid.hidden = false; play.hidden = true; vid.play().catch(() => {}); }
 }
@@ -253,15 +330,15 @@ const mk = (label, amount, cls) => {
 mk('Otro monto', 'other', 'other');
 
 const pageUrl = location.href.split('#')[0].split('?')[0];
-const shareText = 'Mira el arte de Lau: ';
+const shareText = 'Mira esta obra de Lau: ';
 window.APOYO_CTX = {
   app: APP, anon: anon, track: track, fallbackUrl: C.PAYPAL_URL,
   currency: 'USD', amounts: C.AMOUNTS || [2, 5, 20], defaultAmount: C.DEFAULT_AMOUNT || 5,
-  title: 'Tu aporte para mis próximas obras',
+  title: 'Tu aporte para mi próxima obra',
   shareWa: 'https://wa.me/?text=' + encodeURIComponent(shareText + pageUrl),
   shareFb: 'https://www.facebook.com/sharer/sharer.php?u=' + encodeURIComponent(pageUrl),
   askSong: false,
-  thanksText: 'Tu aporte de {monto} ya es parte de lo que viene. Gracias por hacerlo posible.'
+  thanksText: 'Tu aporte de {monto} ya es parte de la próxima obra. Gracias por hacerla posible.'
 };
 
 /* ---------- correo ---------- */
