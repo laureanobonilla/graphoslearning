@@ -20,8 +20,6 @@
    ========================================================= */
 window.CONFIG = {
   NAME: "Lau",
-  EMAIL: "",                    // PENDIENTE: tu correo de contacto, entre las comillas
-
   // Tus obras. La primera es la que se ve arriba. Para agregar una nueva,
   // sube el .mp4 y su imagen .jpg a esta carpeta y ponla PRIMERA en la lista.
   WORKS: [
@@ -103,6 +101,8 @@ a{color:var(--glass)}
 .amt:hover,.amt:focus-visible{background:#0f1011;color:var(--glass)}
 .amt.other{font-size:clamp(20px,2.4vw,30px);letter-spacing:0;font-weight:700;text-align:center}
 .paynote{margin-top:18px!important;font-size:15px!important;opacity:.85}
+.ask{margin-top:clamp(28px,4vw,40px)!important;padding-top:22px;border-top:1px solid rgba(15,16,17,.25);font-size:18px!important;max-width:none!important}
+.ask b{font-family:Syne;font-weight:700;overflow-wrap:anywhere;user-select:all}
 @media(max-width:760px){.why .g{grid-template-columns:1fr}.amts{grid-template-columns:repeat(2,minmax(0,1fr))}}
 </style>
 <section class="why" id="apoyo">
@@ -113,6 +113,7 @@ a{color:var(--glass)}
     </div>
     <div class="amts" id="amts"></div>
     <p class="paynote">Pago seguro con PayPal o con tarjeta, sin necesidad de cuenta.</p>
+    <p class="ask">¿Dudas o comentarios, antes o después de aportar? Escríbeme a <b>bonillapretiz@gmail.com</b></p>
   </div>
 </section>
 
@@ -121,42 +122,39 @@ a{color:var(--glass)}
 .contact h2{font-size:clamp(38px,6vw,76px);letter-spacing:-.03em;max-width:15ch}
 .contact h2 em{font-weight:300;color:var(--glass)}
 .doors{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr) minmax(0,1fr);gap:clamp(14px,2vw,24px);margin:clamp(36px,5vw,60px) 0}
-.door{border:1px solid var(--line);padding:clamp(24px,3vw,36px);display:flex;flex-direction:column;gap:12px;text-decoration:none;color:var(--ink);background:linear-gradient(160deg,rgba(223,243,255,.05),transparent 60%);transition:border-color .3s,transform .3s}
-.door:hover{border-color:var(--glass);transform:translateY(-3px)}
+.door{border:1px solid var(--line);padding:clamp(24px,3vw,36px);display:flex;flex-direction:column;gap:12px;color:var(--ink);background:linear-gradient(160deg,rgba(223,243,255,.05),transparent 60%)}
 .door h3{font-size:clamp(23px,2.4vw,30px)}
 .door p{margin:0;color:var(--dim)}
-.door u{margin-top:auto;padding-top:8px;text-decoration:none;font-size:15px;color:var(--glass)}
+.say{margin:0 0 14px;font-size:clamp(18px,1.8vw,21px);color:var(--dim)}
 .door.main{border-color:rgba(223,243,255,.4)}
 .face{font-family:Newsreader;font-style:italic;font-size:clamp(19px,1.9vw,22px);color:var(--ink)!important;line-height:1.4}
-.addr{display:flex;flex-wrap:wrap;align-items:center;gap:14px 22px;padding-top:28px;border-top:1px solid var(--line)}
-.addr .e{font-family:Syne;font-size:clamp(22px,3.4vw,40px);font-weight:700;overflow-wrap:anywhere;color:var(--ink);text-decoration:none}
+.addr{display:flex;flex-wrap:wrap;align-items:center;gap:14px 22px}
+.contact .doors{margin-bottom:clamp(32px,4vw,48px)}
+.addr .e{font-family:Syne;font-size:clamp(22px,3.4vw,40px);font-weight:700;overflow-wrap:anywhere;color:var(--glass);user-select:all}
 .addr button{font:500 15px Inter;color:#000;background:var(--glass);border:0;border-radius:40px;padding:13px 22px;min-height:44px;cursor:pointer}
-.addr button[hidden]{display:none}
 @media(max-width:980px){.doors{grid-template-columns:1fr}}
 </style>
 <section class="contact" id="escribir">
   <div class="w">
     <h2>¿Quieres algo así, <em>pero tuyo?</em></h2>
     <div class="doors">
-      <a class="door main" id="d3" href="#escribir">
+      <div class="door main">
         <h3>Una pieza personalizada</h3>
         <p>Una producción hecha a tu medida, en este mismo lenguaje: para un regalo, una canción, una marca o una idea.</p>
         <p class="face">Tan tuya que el rostro en la obra puede ser el tuyo.</p>
-        <u>Escribirme →</u>
-      </a>
-      <a class="door" id="d2" href="#escribir">
+      </div>
+      <div class="door">
         <h3>La versión descargable</h3>
         <p>Pídeme cualquiera de mis obras en alta calidad y te la envío.</p>
-        <u>Pedirla →</u>
-      </a>
-      <a class="door" id="d1" href="#escribir">
+      </div>
+      <div class="door">
         <h3>Un comentario</h3>
         <p>Lo que viste, lo que sentiste, lo que no te gustó. Leo todo.</p>
-        <u>Comentar →</u>
-      </a>
+      </div>
     </div>
+    <p class="say">Para cualquiera de las tres, solo escríbeme a este correo:</p>
     <div class="addr">
-      <a class="e" id="mail" href="#escribir"></a>
+      <span class="e" id="mail">bonillapretiz@gmail.com</span>
       <button id="copy" type="button">Copiar correo</button>
     </div>
   </div>
@@ -266,23 +264,8 @@ window.APOYO_CTX = {
   thanksText: 'Tu aporte de {monto} ya es parte de lo que viene. Gracias por hacerlo posible.'
 };
 
-/* ---------- correo (todo sale de CONFIG.EMAIL) ---------- */
-const EMAIL = (C.EMAIL || '').trim();
-const mt = (s, b) => 'mailto:' + EMAIL + '?subject=' + encodeURIComponent(s) + '&body=' + encodeURIComponent(b);
-const doors = {
-  d3: ["Producción personalizada", "Hola Lau, me interesa una pieza hecha a mi medida.\n\nPara qué la quiero: \nIdea o canción: \n¿Quiero aparecer en ella?: \nFecha aproximada: "],
-  d2: ["Versión descargable", "Hola Lau, me gustaría la versión descargable de esta obra: "],
-  d1: ["Comentario sobre tu arte", "Hola Lau, vi tu obra y quería decirte: "]
-};
-const mail = $("mail"), cp = $("copy");
-if (EMAIL) {
-  Object.keys(doors).forEach(id => { $(id).href = mt(doors[id][0], doors[id][1]); });
-  mail.textContent = EMAIL; mail.href = 'mailto:' + EMAIL;
-} else {
-  mail.textContent = 'Correo próximamente';
-  cp.hidden = true;
-}
-Object.keys(doors).forEach(id => $(id).addEventListener('click', () => track('mail_click', { door: id })));
+/* ---------- correo ---------- */
+const EMAIL = $("mail").textContent.trim(), cp = $("copy");
 cp.addEventListener("click", async () => {
   try { await navigator.clipboard.writeText(EMAIL); cp.textContent = "Copiado"; }
   catch (e) { cp.textContent = EMAIL; }
