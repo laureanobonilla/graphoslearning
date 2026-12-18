@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Tu negocio en tu bolsillo · Graphikosmos</title>
+<meta name="description" content="Inventario, ventas y reportes hechos a la medida de tu negocio. Míralos y contrólalos desde tu celular o tu computadora, siempre al día.">
+<meta name="theme-color" content="#0f1c2e">
+<meta property="og:title" content="Tu negocio en tu bolsillo">
+<meta property="og:description" content="Inventario, ventas y reportes hechos a tu medida. Desde tu celular o tu computadora.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Figtree:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#0f1c2e;--ink2:#17283f;--line:rgba(255,255,255,.12);--tx:#f3f1ea;--mu:#a9b6c8;--sol:#ffb81c;--sol2:#ffd36b;--ok:#4fd18b;--paper:#f3f1ea;--pk:#0f1c2e}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--ink);color:var(--tx);font-family:'Figtree',system-ui,-apple-system,Segoe UI,sans-serif;font-size:17px;line-height:1.55;-webkit-font-smoothing:antialiased}
+h1,h2,h3{font-family:'Bricolage Grotesque','Figtree',system-ui,sans-serif;margin:0;line-height:1.02;letter-spacing:-.02em}
+a{color:inherit}
+.w{max-width:1040px;margin:0 auto;padding:0 22px}
+.btn{display:inline-flex;align-items:center;gap:.6em;font:800 1.08rem 'Bricolage Grotesque',sans-serif;letter-spacing:-.005em;color:#1b1300;background:var(--sol);border-radius:14px;padding:16px 24px;text-decoration:none;box-shadow:0 6px 0 #b27a00;transition:transform .12s,box-shadow .12s}
+.btn:hover{transform:translateY(-1px)}
+.btn:active{transform:translateY(5px);box-shadow:0 1px 0 #b27a00}
+.btn:focus-visible,a:focus-visible{outline:3px solid #fff;outline-offset:3px}
+.btn svg{width:1.3em;height:1.3em;flex:none}
+/* arriba */
+.top{display:flex;justify-content:space-between;align-items:center;padding:20px 0}
+.marca{font:800 1.15rem 'Bricolage Grotesque',sans-serif;letter-spacing:-.01em;text-decoration:none}
+.marca b{color:var(--sol)}
+.top a.t{font-weight:700;font-size:.95rem;color:var(--mu);text-decoration:none}
+/* hero */
+.hero{display:grid;gap:30px;padding:14px 0 70px;align-items:center}
+.hero h1{font-size:clamp(3rem,13.5vw,6.2rem);font-weight:800}
+.hero h1 em{font-style:normal;color:var(--sol)}
+.hero p.sub{font-size:1.2rem;color:#d6dde8;max-width:30em;margin:22px 0 28px}
+.nota{display:block;margin-top:14px;font-size:.92rem;color:var(--mu)}
+/* teléfono */
+.cel{justify-self:center;position:relative;width:min(300px,78vw)}
+.cel .marco{background:#050b14;border-radius:38px;padding:11px;box-shadow:0 30px 60px -20px rgba(0,0,0,.7),0 0 0 2px #2b3c55;transform:rotate(3deg)}
+.pant{background:var(--paper);color:#14233a;border-radius:28px;padding:18px 16px 16px;min-height:420px;font-size:14px}
+.pant .h{display:flex;justify-content:space-between;font-weight:700;font-size:12px;color:#5b6b82;margin-bottom:10px}
+.pant .g{font:800 12px 'Figtree',system-ui,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:#5b6b82}
+.pant .n{font:800 34px/1 'Bricolage Grotesque',system-ui,sans-serif;letter-spacing:-.03em;margin:4px 0 2px}
+.pant .up{color:#15935b;font-weight:700;font-size:12.5px}
+.bars{display:flex;align-items:flex-end;gap:7px;height:78px;margin:14px 0 4px}
+.bars i{flex:1;background:#c9d4e4;border-radius:5px 5px 2px 2px;height:var(--h);transform-origin:bottom}
+.bars i:last-child{background:var(--sol)}
+.dias{display:flex;gap:7px;font-size:10px;color:#7a899e;font-weight:700;text-align:center}.dias span{flex:1}
+.lista{margin-top:16px;border-top:1px solid #d9dfe8}
+.lista div{display:flex;justify-content:space-between;align-items:center;padding:9px 0;border-bottom:1px solid #e6ebf2;font-weight:500}
+.lista b{font-weight:800}
+.pocos{color:#c0391b;font-size:12px;font-weight:800;background:#fde8e2;border-radius:99px;padding:2px 9px}
+.chip{position:absolute;background:var(--sol);color:#1b1300;font:800 .84rem 'Bricolage Grotesque',system-ui,sans-serif;padding:8px 13px;border-radius:99px;box-shadow:0 10px 24px -8px rgba(0,0,0,.6);white-space:nowrap}
+.chip.a{left:6px;bottom:-14px;transform:rotate(-4deg)}
+.chip.b{right:-8px;top:-12px;transform:rotate(5deg);background:#fff}
+@keyframes sube{from{transform:scaleY(.05)}to{transform:scaleY(1)}}
+.bars i{animation:sube .9s cubic-bezier(.2,.8,.2,1) both}
+.bars i:nth-child(2){animation-delay:.07s}.bars i:nth-child(3){animation-delay:.14s}.bars i:nth-child(4){animation-delay:.21s}.bars i:nth-child(5){animation-delay:.28s}.bars i:nth-child(6){animation-delay:.35s}.bars i:nth-child(7){animation-delay:.45s}
+/* secciones claras */
+.claro{background:var(--paper);color:#14233a;border-radius:32px 32px 0 0;padding:70px 0 20px}
+.claro h2{font-size:clamp(2.2rem,8vw,3.6rem);font-weight:800;max-width:14em}
+.claro p.lead{font-size:1.15rem;color:#44546b;max-width:34em;margin:14px 0 30px}
+.neg{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+.neg div{background:#fff;border:2px solid #14233a;border-radius:18px;padding:18px 14px 16px;font:800 1.02rem/1.15 'Bricolage Grotesque',system-ui,sans-serif;display:flex;flex-direction:column;gap:12px;box-shadow:4px 4px 0 #14233a}
+.neg svg{width:58px;height:58px;color:#14233a}
+.neg svg .y{color:var(--sol);fill:var(--sol);stroke:#14233a}
+.neg .tuyo{background:var(--sol);}
+.neg small{font:500 .86rem/1.3 'Figtree',system-ui,sans-serif;color:#44546b;display:block;margin-top:4px}
+.tres{display:grid;gap:14px;margin:50px 0 10px}
+.tres div{border-top:4px solid var(--sol);padding-top:14px}
+.tres h3{font-size:1.5rem;margin-bottom:6px}
+.tres p{margin:0;color:#44546b}
+.pasos{counter-reset:p;display:grid;gap:18px;margin:30px 0 0;padding:0;list-style:none}
+.pasos li{counter-increment:p;display:grid;grid-template-columns:54px 1fr;gap:14px;align-items:start}
+.pasos li::before{content:counter(p);font:800 2.4rem/1 'Bricolage Grotesque',system-ui,sans-serif;background:var(--ink);color:var(--sol);border-radius:14px;width:54px;height:54px;display:grid;place-items:center}
+.pasos b{display:block;font:800 1.25rem 'Bricolage Grotesque',system-ui,sans-serif}
+.pasos span{color:#44546b}
+.seccion{padding:70px 0 0}
+.conecta{margin-top:50px;background:#fff;border-radius:20px;padding:22px;border:2px dashed #9fb0c8;color:#14233a}
+.conecta b{font:800 1.2rem 'Bricolage Grotesque',system-ui,sans-serif}
+.datos{background:var(--ink2);color:var(--tx);border-radius:0;padding:70px 0}
+.datos h2{font-size:clamp(2rem,7vw,3.2rem);font-weight:800}
+.datos ul{list-style:none;padding:0;margin:26px 0 0;display:grid;gap:14px}
+.datos li{display:grid;grid-template-columns:30px 1fr;gap:12px;color:#d6dde8}
+.datos li svg{width:26px;height:26px;color:var(--ok);margin-top:2px}
+.datos li b{color:#fff}
+.quien{display:grid;gap:22px;align-items:center;padding:70px 0}
+.foto{width:132px;height:132px;border-radius:50%;background:var(--sol);border:4px solid #fff;overflow:hidden;display:grid;place-items:center;font:800 3rem 'Bricolage Grotesque',system-ui,sans-serif;color:#1b1300;box-shadow:0 14px 30px -12px rgba(0,0,0,.6)}
+.foto img{width:100%;height:100%;object-fit:cover;display:block}
+.quien h2{font-size:clamp(1.9rem,6.4vw,2.8rem);font-weight:800}
+.quien p{color:#d6dde8;max-width:34em}
+.cierre{background:var(--sol);color:#1b1300;text-align:center;padding:70px 0 80px}
+.cierre h2{font-size:clamp(2.3rem,9vw,4.2rem);font-weight:800;max-width:11em;margin:0 auto 22px}
+.cierre .btn{background:#0f1c2e;color:#fff;box-shadow:0 6px 0 #000}
+.cierre p{margin:16px 0 0;font-weight:500}
+footer{background:#0a1423;color:var(--mu);font-size:.88rem;text-align:center;padding:22px}
+@media (min-width:820px){
+  .hero{grid-template-columns:1.25fr .75fr;padding-bottom:100px}
+  .neg{grid-template-columns:repeat(4,1fr)}
+  .tres{grid-template-columns:repeat(3,1fr);gap:28px}
+  .pasos{grid-template-columns:repeat(3,1fr)}
+  .quien{grid-template-columns:150px 1fr;gap:34px}
+  .datos ul{grid-template-columns:repeat(2,1fr);gap:18px 40px}
+}
+@media (prefers-reduced-motion:reduce){.bars i{animation:none}html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<div class="w">
+  <div class="top"><a class="marca" href="/">Graphik<b>osmos</b></a><a class="t" href="#negocios">¿Es para mi negocio?</a></div>
+  <section class="hero">
+    <div>
+      <h1>Tu negocio,<br>en tu <em>bolsillo.</em></h1>
+      <p class="sub">Inventario, ventas y reportes hechos a la medida de tu negocio. Míralos y contrólalos desde tu celular o tu computadora, siempre al día.</p>
+      <a class="btn" id="wa1" href="#"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm5.2 14.1c-.2.6-1.3 1.2-1.8 1.2-.5.1-1 .2-3.3-.7-2.8-1.1-4.5-4-4.7-4.2-.1-.2-1.1-1.4-1.1-2.7s.7-1.9.9-2.2c.2-.2.5-.3.7-.3h.5c.2 0 .4 0 .6.5l.8 1.9c.1.2.1.4 0 .5l-.4.6c-.1.2-.3.3-.1.6.2.3.8 1.3 1.7 2.1 1.2 1 2.1 1.3 2.4 1.5.3.1.5.1.6-.1l.9-1.1c.2-.3.4-.2.6-.1l1.9.9c.3.1.5.2.5.3.1.2.1.7-.1 1.3z"/></svg>Escríbeme por WhatsApp</a>
+      <span class="nota">Sin compromiso. Me cuentas de tu negocio y te digo qué te puedo armar.</span>
+    </div>
+    <div class="cel" aria-hidden="true">
+      <div class="marco"><div class="pant">
+        <div class="h"><span>Mi negocio</span><span>Hoy</span></div>
+        <div class="g">Ventas de hoy</div>
+        <div class="n">₡ 1 284 500</div>
+        <div class="up">▲ 12% más que el martes pasado</div>
+        <div class="bars"><i style="--h:42%"></i><i style="--h:58%"></i><i style="--h:36%"></i><i style="--h:70%"></i><i style="--h:52%"></i><i style="--h:64%"></i><i style="--h:100%"></i></div>
+        <div class="dias"><span>L</span><span>M</span><span>M</span><span>J</span><span>V</span><span>S</span><span>D</span></div>
+        <div class="lista">
+          <div><span>Aceite 5W-30</span><span class="pocos">Quedan 3</span></div>
+          <div><span>Pintura blanca 1 gal</span><span class="pocos">Quedan 2</span></div>
+          <div><span>Filtros de aire</span><b>24</b></div>
+        </div>
+      </div></div>
+      <span class="chip a">En tu celular</span><span class="chip b">En tu compu</span>
+    </div>
+  </section>
+</div>
+
+<section class="claro" id="negocios">
+  <div class="w">
+    <h2>¿Tu negocio está en esta lista?</h2>
+    <p class="lead">Si vendes, reparas o atiendes gente todos los días, y hoy llevas las cuentas en cuaderno, Excel o de memoria, esto es para ti.</p>
+    <div class="neg">
+      <div><svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 42v-8l6-3 7-10h20l9 10 8 2v9h-5"/><path d="M13 42h-7M26 42h14M25 21l-5 10M38 21l1 10"/><circle cx="19" cy="43" r="5" class="y"/><circle cx="47" cy="43" r="5" class="y"/><path d="M52 12l4-4M58 18l4-2M49 7l1-5" stroke-width="2.6"/></svg>Enderezado y pintura<small>Trabajos, repuestos y pintura</small></div>
+      <div><svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M44 10a12 12 0 0 0-13 16L10 47a5 5 0 0 0 7 7l21-21a12 12 0 0 0 16-13l-8 8-6-2-2-6z"/><circle cx="14" cy="50" r="1.6" class="y"/><circle cx="50" cy="50" r="7" class="y"/><circle cx="50" cy="50" r="2.4"/></svg>Talleres mecánicos<small>Órdenes, repuestos y clientes</small></div>
+      <div><svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 40h48a24 24 0 0 1-48 0z" class="y"/><path d="M4 40h56M32 16v8M22 20l3 6M42 20l-3 6"/></svg>Restaurantes y sodas<small>Platillos, insumos y ventas</small></div>
+      <div><svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 24l4-14h40l4 14"/><path d="M8 24c0 5 4 7 8 7s8-2 8-7c0 5 4 7 8 7s8-2 8-7c0 5 4 7 8 7s8-2 8-7" class="y"/><path d="M12 31v23h40V31M26 54V40h12v14"/></svg>Tiendas y pulperías<small>Inventario y cuentas al día</small></div>
+      <div><svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h28a4 4 0 0 1 4 4v4H12z" class="y"/><path d="M26 28v28M44 26h12v8H44"/><path d="M26 56h-6"/></svg>Ferreterías<small>Miles de productos, cero enredo</small></div>
+      <div><svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="16" cy="48" r="7" class="y"/><circle cx="48" cy="48" r="7"/><path d="M21 43L50 12M43 43L14 12"/></svg>Salones y barberías<small>Citas y servicios del día</small></div>
+      <div><svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 18h34v28H4zM38 28h12l10 10v8H38z" class="y"/><circle cx="16" cy="50" r="5" fill="#f3f1ea"/><circle cx="48" cy="50" r="5" fill="#f3f1ea"/></svg>Distribuidoras<small>Pedidos, rutas y bodega</small></div>
+      <div class="tuyo"><svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" aria-hidden="true"><path d="M32 12v40M12 32h40"/></svg>El tuyo<small>Si no está, cuéntame. Se arma igual.</small></div>
+    </div>
+
+    <div class="tres">
+      <div><h3>A tu medida</h3><p>No es un programa genérico con cien botones que no usas. Lo armo con lo que tu negocio sí necesita, con tus palabras y tus productos.</p></div>
+      <div><h3>Siempre al día</h3><p>Lo que vendes, lo que queda en bodega y lo que te deben, actualizado en el momento. Sin esperar al cierre del mes.</p></div>
+      <div><h3>Desde donde estés</h3><p>Lo ves y lo controlas desde tu celular o tu computadora. En el local, en la casa o de viaje.</p></div>
+    </div>
+
+    <div class="conecta"><b>¿Ya tienes un sistema?</b><br>Si ya usas uno, podemos conectarlo para que no tengas que empezar de cero. Cuéntame cuál es.</div>
+
+    <div class="seccion">
+      <h2>Así de fácil empezamos</h2>
+      <ol class="pasos">
+        <li><div><b>Platicamos</b><span>Una videollamada corta. Me cuentas cómo trabajas y qué quieres tener claro.</span></div></li>
+        <li><div><b>Lo armo para ti</b><span>Preparo tu sistema con tu inventario, tus ventas y tus reportes.</span></div></li>
+        <li><div><b>Lo usas desde el celular</b><span>Te lo entrego listo, te enseño a usarlo y lo vamos ajustando.</span></div></li>
+      </ol>
+    </div>
+  </div>
+</section>
+
+<section class="datos">
+  <div class="w">
+    <h2>Tus datos son tuyos.</h2>
+    <ul>
+      <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg><span><b>Confidencialidad por escrito.</b> Antes de empezar firmamos un acuerdo, y lo que me cuentes de tu negocio se queda entre nosotros.</span></li>
+      <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg><span><b>Información protegida.</b> Se guarda en una base de datos con acceso restringido, y solo entras tú con tu usuario.</span></li>
+      <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg><span><b>Puedes pedir tu información.</b> Es tu negocio: si algún día quieres llevártela, te la entrego.</span></li>
+      <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg><span><b>Preguntas, las que quieras.</b> Si tienes dudas sobre seguridad, las hablamos desde el primer día.</span></li>
+    </ul>
+  </div>
+</section>
+
+<div class="w">
+  <section class="quien">
+    <div class="foto" id="fotoBox"><img src="yo.jpg" alt="" onerror="this.remove();document.getElementById('fotoBox').textContent='G'"></div>
+    <div>
+      <h2>Habla conmigo, no con una empresa gigante.</h2>
+      <p>Soy quien arma tu sistema y quien te contesta cuando necesitas algo. Trabajo con negocios de aquí, y cada solución la hago a la medida de quien la va a usar.</p>
+    </div>
+  </section>
+</div>
+
+<section class="cierre">
+  <div class="w">
+    <h2>Cuéntame de tu negocio.</h2>
+    <a class="btn" id="wa2" href="#"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm5.2 14.1c-.2.6-1.3 1.2-1.8 1.2-.5.1-1 .2-3.3-.7-2.8-1.1-4.5-4-4.7-4.2-.1-.2-1.1-1.4-1.1-2.7s.7-1.9.9-2.2c.2-.2.5-.3.7-.3h.5c.2 0 .4 0 .6.5l.8 1.9c.1.2.1.4 0 .5l-.4.6c-.1.2-.3.3-.1.6.2.3.8 1.3 1.7 2.1 1.2 1 2.1 1.3 2.4 1.5.3.1.5.1.6-.1l.9-1.1c.2-.3.4-.2.6-.1l1.9.9c.3.1.5.2.5.3.1.2.1.7-.1 1.3z"/></svg>Escríbeme por WhatsApp</a>
+    <p>Te respondo con calma y sin compromiso.</p>
+  </div>
+</section>
+<footer>© Graphikosmos</footer>
+<script>
+(function(){
+  var u='https://wa.me/50687772993?text='+encodeURIComponent('Hola, vi su página y quiero un sistema para llevar mi negocio desde el celular.');
+  ['wa1','wa2'].forEach(function(i){var a=document.getElementById(i);a.href=u;a.target='_blank';a.rel='noopener'});
+})();
+</script>
+</body>
+</html>
