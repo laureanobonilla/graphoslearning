@@ -89,6 +89,19 @@ textarea.big{font-size:17px;min-height:120px}
 .empty{color:var(--mute);padding:10px 0}
 details.offs{margin-top:10px;color:var(--mute)}
 summary{cursor:pointer;min-height:44px;display:flex;align-items:center}
+.filas{display:flex;flex-direction:column;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--card)}
+.fila+.fila{border-top:1px solid var(--line)}
+.fila>summary{display:flex;align-items:baseline;gap:14px;padding:9px 14px;min-height:40px;cursor:pointer;list-style:none}
+.fila>summary::-webkit-details-marker{display:none}
+.fila>summary::before{content:'▸';color:var(--mute);font-size:12px;width:10px;flex:none;transition:transform .15s}
+.fila[open]>summary::before{transform:rotate(90deg)}
+.fila>summary:hover{background:rgba(127,127,127,.08)}
+.fila .ft{font-weight:600;flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.fila .fm{font-size:13px;color:var(--mute);flex:0 1 45%;text-align:right;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.fila[open]>summary{background:rgba(127,127,127,.06)}
+.fila .fb{padding:6px 14px 14px 38px}
+.fila .fb .vc{border:0;padding:0;background:none;max-width:900px}
+@media(max-width:640px){.fila .fm{display:none}.fila .fb{padding-left:14px}}
 .vgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:12px}
 .vc{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;display:flex;flex-direction:column;gap:10px}
 .vc.t-nucleo{border:2px solid var(--plum);box-shadow:0 8px 24px #4a1a4422}
@@ -507,6 +520,7 @@ function vMapa(){
  ${S.NT.length?`<div class="vgrid" style="grid-template-columns:1fr">${[...S.NT].reverse().map(card).join('')}</div>`:'<p class="empty">Aún no hay notas.</p>'}
  <form class="addnt"><input aria-label="Nueva nota" placeholder="Nueva nota de ideas…"><button class="btn">Agregar</button></form></div></section>`;
 }
+const fila=(key,tit,res,body)=>`<details class="fila" data-lk="f${key}"${LK.has('f'+key)?' open':''}><summary><span class="ft">${esc(tit||'(sin nombre)')}</span><span class="fm">${res||''}</span></summary><div class="fb">${body}</div></details>`;
 function vMG(){
  S.MG=S.MG||[];
  const cur=g=>(g.vals||[]).map(id=>S.V.find(v=>v.id===id)).filter(v=>v&&(v.tier==='nucleo'||v.tier==='importante'));
@@ -514,14 +528,14 @@ function vMG(){
  const esq=`<div class="esq">${pil.map(p=>{const L=S.MG.filter(g=>(g.vals||[]).includes(p.id));return `<div class="ep"><h4>${esc(p.name)}</h4>${L.length?`<ul>${L.map(g=>`<li>${esc(g.name)}</li>`).join('')}</ul>`:'<p class="empty">Sin metas generales</p>'}</div>`}).join('')}</div>`;
  const card=g=>{const c=cur(g),ids=c.map(v=>v.id);
   const grupo=(t,l)=>{const L=S.V.filter(v=>v.tier===t);return L.length?`<h5>${l}</h5>${L.map(v=>`<label class="opt"><input type="checkbox" data-a="mgl" data-p="${v.id}"${ids.includes(v.id)?' checked':''}> <span>${esc(v.name)}</span></label>`).join('')}`:''};
-  return `<div class="vc" data-g="${g.id}"><input class="vn" data-f="MG.${g.id}.name" value="${esc(g.name)}" aria-label="Nombre de la meta permanente">
+  return fila('g'+g.id,g.name,c.length?esc(c.map(v=>v.name).join(' · ')):'',`<div class="vc" data-g="${g.id}"><input class="vn" data-f="MG.${g.id}.name" value="${esc(g.name)}" aria-label="Nombre de la meta permanente">
   <textarea data-f="MG.${g.id}.def" placeholder="¿Qué busco aquí, de forma permanente?" aria-label="Qué busco">${esc(g.def||'')}</textarea>
   <textarea data-f="MG.${g.id}.now" placeholder="¿De qué formas la persigo ahora? (lecturas, proyectos, charlas, hábitos…)" aria-label="Cómo la persigo ahora">${esc(g.now||'')}</textarea>
   <details class="lk" data-lk="g${g.id}"${LK.has('g'+g.id)?' open':''}><summary>Fines y pilares a los que sirve: <b>${c.length?esc(c.map(v=>v.name).join(', ')):'ninguno todavía'}</b></summary>${grupo('nucleo','Fines')}${grupo('importante','Pilares')}</details>
-  <button class="lnk" data-a="delmg">Eliminar</button></div>`};
+  <button class="lnk" data-a="delmg">Eliminar</button></div>`)};
  return `<h3>Metas permanentes</h3><p class="note" style="max-width:62ch">No tienen plazo: son rubros que se persiguen siempre, de formas distintas. Cada una cuelga de uno o más fines (Amor, Reconocimiento). De ellas salen las metas generales, que sí tienen inicio, fin y plazo (pestaña «Metas generales»).</p>
  ${esq}
- ${S.MG.length?`<div class="vgrid">${S.MG.map(card).join('')}</div>`:'<p class="empty">Aún no hay metas permanentes.</p>'}
+ ${S.MG.length?`<div class="filas">${S.MG.map(card).join('')}</div>`:'<p class="empty">Aún no hay metas permanentes.</p>'}
  <form class="addmg"><input aria-label="Nueva meta permanente" placeholder="Nueva meta permanente…"><button class="btn">Agregar</button></form>`;
 }
 function vObj(esp){
@@ -531,7 +545,8 @@ function vObj(esp){
  const tabsP=`<div class="seg subt" role="tablist" aria-label="Plazo">${PLZ.map(([k,l])=>`<button role="tab" data-a="${ACT}" data-k="${k}" class="${CUR===k?'on':''}" aria-selected="${CUR===k}">${l}${S.OB.filter(o=>o.pl===k).length?` · ${S.OB.filter(o=>o.pl===k).length}`:''}</button>`).join('')}${hay?`<button role="tab" data-a="pt" data-k="sin" class="${PT==='sin'?'on':''}" aria-selected="${PT==='sin'}">Sin plazo · ${S.OB.filter(o=>!o.pl).length}</button>`:''}</div>`;
  const est=[['activo','En curso'],['pausa','En pausa'],['hecho','Terminado']];
  const card=o=>{const L=S.OE.filter(e=>e.ob===o.id),h=L.filter(e=>e.hecho).length,mg=S.MG.filter(g=>(o.mg||[]).includes(g.id)),key='o'+o.id;
-  return `<div class="vc ob" data-o="${o.id}"><input class="vn" data-f="OB.${o.id}.name" value="${esc(o.name)}" aria-label="Nombre de la meta general">
+  const PLn=(PLZ.find(p=>p[0]===o.pl)||[])[1]||'Sin plazo',ES_={activo:'',pausa:'En pausa',hecho:'Terminado'}[o.estado||'activo'];
+  return fila('o'+o.id,o.name,`${esc(PLn)}${L.length?` · ${h}/${L.length} pasos`:''}${ES_?` · ${ES_}`:''}`,`<div class="vc ob" data-o="${o.id}"><input class="vn data-f="OB.${o.id}.name" value="${esc(o.name)}" aria-label="Nombre de la meta general">
   <textarea data-f="OB.${o.id}.def" placeholder="¿Qué quiero lograr y para qué? ¿Cómo sabré que terminó?" aria-label="Qué quiero lograr">${esc(o.def||'')}</textarea>
   <div class="bs"><label class="bch">Plazo<select data-f="OB.${o.id}.pl" aria-label="Plazo">${esp?'':'<option value="">Sin plazo</option>'}${(esp?PE:PL).map(([k,l])=>`<option value="${k}"${o.pl===k?' selected':''}>${l}</option>`).join('')}</select></label><label class="bch">Desde<input type="date" data-f="OB.${o.id}.ini" value="${esc(o.ini||'')}" aria-label="Desde"></label><label class="bch">Hasta<input type="date" data-f="OB.${o.id}.fin" value="${esc(o.fin||'')}" aria-label="Hasta"></label></div>
   <div class="seg" role="group" aria-label="Estado">${est.map(([k,l])=>`<button data-a="obest" data-e="${k}" class="${(o.estado||'activo')===k?'on':''}">${l}</button>`).join('')}</div>
@@ -539,19 +554,19 @@ function vObj(esp){
   <h5>Pasos concretos · ${h} de ${L.length}</h5>
   ${L.map(e=>`<div class="oe" data-e="${e.id}"><input type="checkbox" data-a="oeh"${e.hecho?' checked':''} aria-label="Hecho"><input class="q" data-f="OE.${e.id}.name" value="${esc(e.name)}" aria-label="Objetivo específico"><input type="date" data-f="OE.${e.id}.fecha" value="${esc(e.fecha||'')}" aria-label="Fecha límite"><button class="lnk" data-a="oedel">Quitar</button></div>`).join('')}
   <form class="addoe" data-o="${o.id}"><input aria-label="Nuevo paso concreto" placeholder="Nuevo paso concreto (algo que se pueda terminar)…"><button class="btn">Agregar</button></form>
-  <button class="lnk" data-a="delob">Eliminar meta general</button></div>`};
+  <button class="lnk" data-a="delob">Eliminar meta general</button></div>`)};
  return `<h3>${esp?'Metas específicas':'Metas generales'}</h3><p class="note" style="max-width:62ch">${esp?'Planes cortos, de 1 semana a 2 meses. Cada una responde a una meta general y a una meta permanente, y se desglosa en pasos concretos. Mis bloques de la semana deben responder a un paso concreto.':'Planes de 3 meses en adelante, con inicio y fin. Cada una responde a una o más metas permanentes y se baja a metas específicas y pasos concretos.'}</p>
  ${tabsP}
- ${lista.length?`<div class="vgrid">${lista.map(card).join('')}</div>`:'<p class="empty">Aún no hay metas generales a este plazo. Agrega la primera abajo.</p>'}
+ ${lista.length?`<div class="filas">${lista.map(card).join('')}</div>`:'<p class="empty">Aún no hay metas generales a este plazo. Agrega la primera abajo.</p>'}
  <form class="addob"${esp?' data-esp="1"':''}><input aria-label="Nueva meta general" placeholder="Nueva meta general a este plazo…"><button class="btn">Agregar</button></form>`;
 }
 function vTM(){
  S.TM=S.TM||[];
  return `<h3>Temas para estar informado</h3><p class="note" style="max-width:62ch">Dinero, política y otros temas que quiero entender mejor. No son fines ni metas: son materia de estudio y lucidez.</p>
- ${S.TM.length?`<div class="vgrid">${S.TM.map(t=>`<div class="vc" data-tm="${t.id}"><input class="vn" data-f="TM.${t.id}.name" value="${esc(t.name)}" aria-label="Tema">
+ ${S.TM.length?`<div class="filas">${S.TM.map(t=>fila('t'+t.id,t.name,'',`<div class="vc" data-tm="${t.id}"><input class="vn" data-f="TM.${t.id}.name" value="${esc(t.name)}" aria-label="Tema">
  <textarea data-f="TM.${t.id}.def" placeholder="¿Qué quiero entender de esto?" aria-label="Qué quiero entender">${esc(t.def||'')}</textarea>
  <textarea data-f="TM.${t.id}.now" placeholder="¿Cómo me informo ahora? (fuentes, lecturas…)" aria-label="Cómo me informo">${esc(t.now||'')}</textarea>
- <button class="lnk" data-a="deltm">Eliminar</button></div>`).join('')}</div>`:'<p class="empty">Aún no hay temas.</p>'}
+ <button class="lnk" data-a="deltm">Eliminar</button></div>`)).join('')}</div>`:'<p class="empty">Aún no hay temas.</p>'}
  <form class="addtm"><input aria-label="Nuevo tema" placeholder="Nuevo tema…"><button class="btn">Agregar</button></form>`;
 }
 function vMet(){
