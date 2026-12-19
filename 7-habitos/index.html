@@ -100,6 +100,7 @@ summary{cursor:pointer;min-height:44px;display:flex;align-items:center}
 .fila .fm{font-size:13px;color:var(--mute);flex:0 1 45%;text-align:right;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .fila[open]>summary{background:rgba(127,127,127,.06)}
 .fila .fb{padding:6px 14px 14px 38px}
+.fila .fb input[type=url]{flex:1 1 360px;min-width:0}
 .fila .fb .vc{border:0;padding:0;background:none;max-width:900px}
 @media(max-width:640px){.fila .fm{display:none}.fila .fb{padding-left:14px}}
 .vgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:12px}
@@ -229,7 +230,7 @@ const T=(t,o={})=>({id:nid(),t,done:false,off:false,...o});
 const HZ=['corto plazo','mediano plazo','largo plazo'];
 const PE=[['1s','1 semana'],['2s','2 semanas'],['3s','3 semanas'],['4s','4 semanas'],['1m','1 mes'],['2m','2 meses']];
 const PL=[['3m','3 meses'],['6m','6 meses'],['1a','1 año'],['2a','2 años'],['3a','3 años'],['4a','4 años'],['5a','5 años'],['10a','10 años'],['20a','20 años'],['40a','40 años']];
-const MTS=[['esp','Metas específicas'],['gen','Metas generales'],['perm','Metas permanentes'],['est','Estética e información']];
+const MTS=[['esp','Metas específicas'],['gen','Metas generales'],['perm','Metas permanentes'],['est','Estética e información'],['bib','Biblioteca']];
 let MT='esp',PT='3m',PS='1s';try{MT=sessionStorage.getItem('7h-mt')||MT;PT=sessionStorage.getItem('7h-pt')||PT;PS=sessionStorage.getItem('7h-ps')||PS}catch(e){}
 if(!MTS.some(x=>x[0]===MT))MT='esp';if(PT!=='sin'&&!PL.some(x=>x[0]===PT))PT='3m';if(!PE.some(x=>x[0]===PS))PS='1s';
 /* Las CLAVES guardadas no cambian (para no romper datos ni SQL anteriores); solo los nombres:
@@ -580,12 +581,40 @@ function vTM(){
  <button class="lnk" data-a="deltm">Eliminar</button></div>`)).join('')}</div>`:'<p class="empty">Aún no hay temas.</p>'}
  <form class="addtm"><input aria-label="Nuevo tema" placeholder="Nuevo tema…"><button class="btn">Agregar</button></form>`;
 }
+const BIB0=[
+['libro','Informe Estado de la Nación 2026 (edición 32)','PEN-CONARE','https://estadonacion.or.cr/wp-content/uploads/2026/11/RESUMEN-EN-32-2026-1.pdf','Política de Costa Rica: estado de la democracia, elecciones 2026, pobreza e indicadores del gobierno. Base para comparar a Rodrigo Chaves con Laura Fernández.','i392394ef57','leyendo'],
+['libro','El cuento de la criada','Margaret Atwood','','El libro que leemos Karina y yo, cada uno por su lado. Es lectura de calidad compartida; no cuenta como tiempo en pareja.','','leyendo'],
+['articulo','On (Im)Patience: A New Approach to an Old Virtue','Kate Sweeny · Personality and Social Psychology Review, 2024','https://escholarship.org/uc/item/1fb8v9h5','Paciencia: propone verla como un proceso para regular la impaciencia, no como una virtud fija. Responde a «Paciencia y escucha empática».','ied4b6ea9b8','pendiente'],
+['articulo','When Time Is the Enemy: An Initial Test of the Process Model of Patience','Sweeny, Hawes y Karaman · Personality and Social Psychology Bulletin, 2024','https://escholarship.org/uc/item/24w7d7q2','Primeros estudios que prueban ese modelo: qué rasgos predicen la paciencia. Complementa el anterior.','ied4b6ea9b8','pendiente'],
+['articulo','The motivational value of listening during intimate and difficult conversations','Weinstein, Itzchakov y Legate · 2022','https://centaur.reading.ac.uk/102215/1/spc3.12651.pdf','Escucha empática en conversaciones íntimas y difíciles, como las que tengo con Karina. Responde a «Comprensión empática de Karina».','ied4b6ea9b8','pendiente'],
+['articulo','Empathic listening satisfies speakers\' psychological needs and well-being (informe registrado)','Weinstein e Itzchakov','https://cris.haifa.ac.il/en/publications/empathic-listening-satisfies-speakers-psychological-needs-and-wel/','Qué le pasa a quien es escuchado con empatía: sube su autonomía y su sensación de conexión. Sirve para saber qué estoy dando cuando escucho bien.','ied4b6ea9b8','pendiente'],
+['articulo','Wise leaders fostering employees\' speaking up behaviors','Rego, Meyer, Reis Júnior y Pina e Cunha · Review of Managerial Science, 2025','https://doi.org/10.1007/s11846-024-00740-6','Sabiduría práctica en el liderazgo: cómo un líder sensato hace que otros se atrevan a hablar. Responde a «Liderazgo sensato y convincente».','ied4b6ea9b8','pendiente'],
+['enlace','Podcast de la APA: escuchar a fondo (Guy Itzchakov)','Speaking of Psychology, APA','https://www.apa.org/news/podcasts/speaking-of-psychology/deep-listening','Versión hablada y fácil de lo que es escuchar bien frente a solo callarse. Buena para un rato ligero.','ied4b6ea9b8','pendiente'],
+['enlace','Patience Is a Process, Not a Virtue','Kate Sweeny · Scientific American, 2025','https://www.scientificamerican.com/article/how-to-tame-impatience/','Resumen divulgativo de la teoría de la paciencia, sin tecnicismos.','ied4b6ea9b8','pendiente']];
+const TBI=[['libro','Libros e informes'],['articulo','Artículos'],['enlace','Enlaces de interés']],EBI=[['pendiente','Por leer'],['leyendo','Leyendo'],['hecho','Leído']];
+function vBib(){
+ if(!S.BI)S.BI=BIB0.map(([tipo,t,au,url,que,ob,est])=>({id:nid(),tipo,t,au,url,que,ob,est}));
+ S.OB=S.OB||[];
+ const card=b=>{const m=S.OB.find(o=>o.id===b.ob),e=(EBI.find(x=>x[0]===(b.est||'pendiente'))||[])[1];
+  return fila('b'+b.id,b.t,`${m?esc(m.name)+' · ':''}${e}`,`<div class="vc" data-bi="${b.id}"><input class="vn" data-f="BI.${b.id}.t" value="${esc(b.t)}" aria-label="Título">
+  <input data-f="BI.${b.id}.au" value="${esc(b.au||'')}" placeholder="Autor o fuente" aria-label="Autor o fuente">
+  <div class="bs"><input type="url" data-f="BI.${b.id}.url" value="${esc(b.url||'')}" placeholder="Enlace (https://…)" aria-label="Enlace">${/^https?:\/\//.test(b.url||'')?`<a class="lnk" href="${esc(b.url)}" target="_blank" rel="noopener">Abrir</a>`:''}</div>
+  <textarea data-f="BI.${b.id}.que" placeholder="¿A qué responde? ¿Para qué me sirve esta lectura?" aria-label="A qué responde">${esc(b.que||'')}</textarea>
+  <div class="bs"><label class="bch">Tipo<select data-f="BI.${b.id}.tipo" aria-label="Tipo">${TBI.map(([k,l])=>`<option value="${k}"${b.tipo===k?' selected':''}>${l}</option>`).join('')}</select></label>
+  <label class="bch">Estado<select data-f="BI.${b.id}.est" aria-label="Estado">${EBI.map(([k,l])=>`<option value="${k}"${(b.est||'pendiente')===k?' selected':''}>${l}</option>`).join('')}</select></label>
+  <label class="bch">Meta a la que ayuda<select data-f="BI.${b.id}.ob" aria-label="Meta a la que ayuda"><option value="">Ninguna todavía</option>${S.OB.map(o=>`<option value="${o.id}"${b.ob===o.id?' selected':''}>${esc(o.name)}</option>`).join('')}</select></label></div>
+  <button class="lnk" data-a="delbi">Eliminar</button></div>`)};
+ return `<h3>Biblioteca</h3><p class="note" style="max-width:62ch">Libros, artículos y enlaces que me han sugerido o que encontré. Cada uno dice a qué responde y se puede vincular a una meta para encontrarlo cuando la trabaje.</p>
+ ${TBI.map(([k,l])=>{const L=S.BI.filter(b=>b.tipo===k);return `<h4 class="bg" style="margin:18px 0 6px">${l} · ${L.length}</h4>${L.length?`<div class="filas">${L.map(card).join('')}</div>`:'<p class="empty">Nada todavía.</p>'}`}).join('')}
+ <form class="addbi"><select name="tp" aria-label="Tipo">${TBI.map(([k,l])=>`<option value="${k}">${l}</option>`).join('')}</select><input aria-label="Nueva lectura" placeholder="Título de la nueva lectura…"><button class="btn">Agregar</button></form>`;
+}
 function vMet(){
  const rn=S.roles.map(r=>r.name);
  const cuerpo={
   perm:()=>vMG(),
   gen:()=>vObj(false),
   esp:()=>vObj(true),
+  bib:()=>vBib(),
   est:()=>`<div class="cols"><div><h3>Experiencias estéticas</h3><p class="note">Qué vale la pena vivir: lo que se puede ya, lo que espera presupuesto y lo que se comparte.</p>${list('exps',{ph:'Nueva experiencia…',sels:[{f:'tag',o:[...new Set(['gratis / ya','con presupuesto',...(S.L.exps||[]).map(x=>x.tag).filter(Boolean)])]}]})}</div>
  <div><h3>Plan de estudio de estética</h3>${list('reads',{ph:'Nuevo libro o autor…'})}<h3>Preguntas que quiero responder</h3><textarea data-f="preguntas" aria-label="Preguntas">${esc(S.preguntas)}</textarea></div></div>
  ${vTM()}
@@ -608,7 +637,7 @@ function render(){
  trazar();
 }
 const fit=t=>{t.style.height='auto';t.style.height=t.scrollHeight+2+'px'};
-function ref(p){const [a,b,c]=p.split('.');if(!b)return[S,a];const coll={C:S.C,V:S.V,R:S.R,O:S.roles,H:S.H,I:S.I,MG:S.MG,OB:S.OB,OE:S.OE,TM:S.TM,NT:S.NT,LEG:S.LEG,B:S.B}[a];return[coll.find(x=>x.id===b),c]}
+function ref(p){const [a,b,c]=p.split('.');if(!b)return[S,a];const coll={C:S.C,V:S.V,R:S.R,O:S.roles,H:S.H,I:S.I,MG:S.MG,OB:S.OB,OE:S.OE,TM:S.TM,BI:S.BI,NT:S.NT,LEG:S.LEG,B:S.B}[a];return[coll.find(x=>x.id===b),c]}
 function item(el){const li=el.closest('.it');if(!li)return[];const arr=S.L[li.dataset.k];return[arr,arr.find(x=>x.id===li.dataset.id)]}
 
 function save(){status('Cambios sin guardar…');clearTimeout(tm);tm=setTimeout(flush,1500)}
@@ -646,7 +675,7 @@ root.addEventListener('change',e=>{const t=e.target,a=t.dataset.a;
  if(a==='ilig'){const i=S.I.find(x=>x.id===t.closest('.ic').dataset.i);i.vals=(i.vals||[]).filter(x=>x!==t.dataset.p);if(t.checked)i.vals.push(t.dataset.p);save();render();return}
  if(a==='lig'){const v=S.V.find(x=>x.id===t.closest('.vc').dataset.v);v.pars=(v.pars||[]).filter(i=>i!==t.dataset.p);if(t.checked)v.pars.push(t.dataset.p);save();render();return}
  if(a==='blig'){const b=S.B.find(x=>x.id===t.closest('.bk').dataset.b);b.vals=(b.vals||[]).filter(x=>x!==t.dataset.p);if(t.checked)b.vals.push(t.dataset.p);save();render();return}
- if(t.dataset.f&&/^(H\.[^.]+\.(dia|de)|B\.[^.]+\.(tipo|dia|prio|cant|meta|ob)|NT\.[^.]+\.esq|OB\.[^.]+\.pl)$/.test(t.dataset.f)){save();render();return}
+ if(t.dataset.f&&/^(H\.[^.]+\.(dia|de)|B\.[^.]+\.(tipo|dia|prio|cant|meta|ob)|NT\.[^.]+\.esq|OB\.[^.]+\.pl|BI\.[^.]+\.(tipo|est|ob))$/.test(t.dataset.f)){save();render();return}
  if(a==='sel'){const[,x]=item(t);if(x){x[t.dataset.sf]=t.value;save();if(t.dataset.sf==='f')render()}return}
  if(a==='txt'||t.dataset.f||t.dataset.r)save();
 });
@@ -664,6 +693,7 @@ root.addEventListener('submit',e=>{e.preventDefault();const f=e.target;
  if(f.classList.contains('addob')){S.OB=S.OB||[];S.OB.push({id:nid(),name:v,def:'',ini:hoy(),fin:'',estado:'activo',mg:[],pg:[],pl:f.dataset.esp?PS:(PT==='sin'?'':PT)});render();save();const n=root.querySelector('.addob input');if(n)n.focus();return}
  if(f.classList.contains('addv')){S.V.push({id:nid(),name:v,tier:'req',def:''})}
  else if(f.classList.contains('addnt')){S.NT=S.NT||[];S.NT.push({id:nid(),name:v,fecha:hoy(),esq:'',txt:''})}
+ else if(f.classList.contains('addbi')){S.BI=S.BI||[];S.BI.push({id:nid(),tipo:f.tp.value,t:v,au:'',url:'',que:'',ob:'',est:'pendiente'})}
  else if(f.classList.contains('addtm')){S.TM=S.TM||[];S.TM.push({id:nid(),name:v,def:'',now:''})}
  else if(f.classList.contains('addmg')){S.MG=S.MG||[];S.MG.push({id:nid(),name:v,def:'',now:'',vals:[]})}
  else if(f.classList.contains('addi')){S.I.push({id:nid(),name:v,def:'',estado:'prueba',desde:hoy(),revisar:masDias(90),vals:[]})}
@@ -684,6 +714,7 @@ root.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b||b.
  else if(a==='mt'){MT=b.dataset.k;try{sessionStorage.setItem('7h-mt',MT)}catch(e){}render();window.scrollTo(0,0)}
  else if(a==='ps'){PS=b.dataset.k;try{sessionStorage.setItem('7h-ps',PS)}catch(e){}render()}
  else if(a==='pt'){PT=b.dataset.k;try{sessionStorage.setItem('7h-pt',PT)}catch(e){}render()}
+ else if(a==='delbi'){del(S.BI,S.BI.find(x=>x.id===b.closest('.vc').dataset.bi),'Lectura')}
  else if(a==='deltm'){del(S.TM,S.TM.find(x=>x.id===b.closest('.vc').dataset.tm),'Tema')}
  else if(a==='delmg'){del(S.MG,S.MG.find(x=>x.id===b.closest('.vc').dataset.g),'Meta permanente')}
  else if(a==='iest'){const i=S.I.find(x=>x.id===b.closest('.ic').dataset.i);i.estado=b.dataset.e;render();save()}
