@@ -103,8 +103,8 @@ ${name && dedic === 'mi' ? `- La canción es PARA LA PERSONA QUE LA CREA y se ll
 }
 
 // ---------- Estilos (flujo SINPE): 5 principales grandes + más estilos + texto libre ----------
-const STYLE_MAIN = ['Balada', 'Ranchera', 'Alabanza', 'Cumbia', 'Pop'];
-const STYLE_MORE = ['Bachata', 'Reguetón', 'Salsa', 'Rock', 'Rap', 'Bolero', 'Mariachi', 'Vallenato', 'Merengue', 'Norteño', 'Balada rock', 'Country', 'Reggae', 'Folclórica', 'Tango', 'Electrónica', 'Jazz', 'Acústica', 'Gospel', 'R&B'];
+const STYLE_MAIN = ['Balada', 'Ranchera', 'Alabanza', 'Cumbia', 'Bachata', 'Pop'];
+const STYLE_MORE = ['Reguetón', 'Salsa', 'Rock', 'Rap', 'Bolero', 'Mariachi', 'Vallenato', 'Merengue', 'Norteño', 'Balada rock', 'Country', 'Reggae', 'Folclórica', 'Tango', 'Electrónica', 'Jazz', 'Acústica', 'Gospel', 'R&B'];
 const STYLE_DESC = Object.assign({}, GENRES, {
     'Alabanza': 'alabanza cristiana en español, piano, guitarra acústica y coros, voz sentida que va creciendo hasta un estribillo congregacional',
     'Mariachi': 'mariachi en español, trompetas, violines y guitarrón, voz potente y emotiva',

@@ -65,7 +65,6 @@ audio{width:100%;margin:14px 0 4px}
 
 .tiles{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:10px 0 14px}
 .tile{font:inherit;font-family:'Lilita One',sans-serif;font-size:1.55rem;color:#fff;border:2px solid transparent;border-radius:18px;padding:26px 10px;cursor:pointer;text-align:center;box-shadow:0 6px 0 rgba(0,0,0,.3);transition:transform .08s}
-.tile:nth-child(5){grid-column:1/-1}
 .tile[aria-pressed=true]{border-color:#fff;box-shadow:0 0 0 4px var(--cy),0 0 24px rgba(39,225,255,.6);transform:translateY(-2px)}
 .more{margin:6px 0 4px}.more summary{cursor:pointer;font-weight:800;color:var(--cy);padding:8px 0}
 .ways{display:grid;gap:12px;margin:14px 0}
@@ -200,7 +199,7 @@ a.lnk{color:var(--cy);font-weight:800}
 const $=id=>document.getElementById(id),API='/.netlify/functions/',KEY='hm-song';
 const UUID=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const VIEWS=['vHome','vStyle','vWay','vReview','vWait','vFail','vReady'],STEPV=['vStyle','vWay','vReview'];
-const COLS=['#ff3da6','#e0561f','#7a4cff','#14a37f','#2f6bff'];
+const COLS=['#ff3da6','#e0561f','#7a4cff','#14a37f','#c2255c','#2f6bff'];
 const show=n=>{VIEWS.forEach(k=>$(k).classList.toggle('hidden',k!==n));$('nav').classList.toggle('hidden',!STEPV.includes(n));scrollTo(0,0);refresh()};
 const post=async(fn,body)=>{const r=await fetch(API+fn,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});let d={};try{d=await r.json()}catch(e){}return{ok:r.ok,status:r.status,d}};
 const anon=()=>{try{let a=localStorage.getItem('hm-anon');if(!a){a=crypto.randomUUID();localStorage.setItem('hm-anon',a)}return a}catch(e){return''}};
