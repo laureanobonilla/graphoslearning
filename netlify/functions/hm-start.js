@@ -2,6 +2,16 @@
 // El trabajo pesado lo hace hm-background.
 const H = require('./_lib/hm');
 
+// País de la visita (solo el código de 2 letras): Netlify lo manda en x-nf-geo (JSON en base64).
+function countryOf(event) {
+    try {
+        const h = event.headers || {};
+        const raw = h['x-nf-geo'] || h['X-Nf-Geo'];
+        const code = raw ? JSON.parse(Buffer.from(raw, 'base64').toString('utf8'))?.country?.code : (h['x-country'] || h['X-Country']);
+        return code && /^[A-Za-z]{2}$/.test(String(code)) ? String(code).toUpperCase() : null;
+    } catch (_e) { return null; }
+}
+
 exports.handler = async (event) => {
     if (event.httpMethod !== 'POST') return { statusCode: 405, body: 'Method Not Allowed' };
     let b; try { b = JSON.parse(event.body || '{}'); } catch { return H.json(400, { error: 'JSON inválido' }); }
@@ -22,7 +32,12 @@ exports.handler = async (event) => {
             return H.json(429, { error: 'Ya hiciste varias canciones hoy. Vuelve mañana para crear otra.' });
         if (await H.countSongs(`created_at=gte.${encodeURIComponent(since)}&status=neq.failed`) >= H.dayMax())
             return H.json(429, { error: 'Hoy ya se hicieron todas las canciones que el estudio puede preparar. Vuelve mañana.' });
-        await H.insertSong({ id, genre: style, title, lyrics, lyrics_src: src, anon_id: anonId || null, ip_hash: ip, status: 'queued' });
+        const row = { id, genre: style, title, lyrics, lyrics_src: src, anon_id: anonId || null, ip_hash: ip, status: 'queued' };
+        try { await H.insertSong({ ...row, country: countryOf(event) }); }
+        catch (e) { // si todavía no existe la columna country, se crea la canción igual, sin el país
+            if (!/country/i.test(String(e.message))) throw e;
+            await H.insertSong(row);
+        }
         return H.json(200, { ok: true, id });
     } catch (e) {
         console.error('[hm-start]', e.message);

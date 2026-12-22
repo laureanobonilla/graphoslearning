@@ -2,6 +2,7 @@
 alter table public.hm_songs add column if not exists lyrics_src   text;          -- 'propia' | 'ia'
 alter table public.hm_songs add column if not exists previews_ok  boolean not null default false;
 alter table public.hm_songs add column if not exists pay_attempts int     not null default 0;
+alter table public.hm_songs add column if not exists country      text;          -- código de 2 letras (CR, MX…)
 
 -- Un comprobante = un pago: la referencia y la imagen son únicas, así que no se pueden reutilizar.
 create table if not exists public.hm_vouchers (
