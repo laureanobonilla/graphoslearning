@@ -1,5 +1,4 @@
-// HitMaker (función en segundo plano): letra con IA → Mozart → espera → guarda el audio completo en el bucket privado.
-const { generateWithRetries } = require('./_lib/qer-gemini');
+// HitMaker (función en segundo plano): letra ya revisada → Mozart → espera → guarda el audio completo y el adelanto (1:30 o la mitad) en el bucket privado.
 const H = require('./_lib/hm');
 const MAX_WAIT_MS = 11 * 60 * 1000;
 const FRIENDLY = 'No pudimos grabar tu canción esta vez. Inténtalo de nuevo en un rato.';
@@ -18,17 +17,13 @@ exports.handler = async (event) => {
         if (!claimed.length) return { statusCode: 200, body: 'already' };
         const song = claimed[0];
 
-        let lyr;
-        try {
-            lyr = await generateWithRetries(H.lyricsPrompt(song), H.LYRICS_SCHEMA, H.validLyrics, { tag: 'hitmaker-letra', maxOutputTokens: 2000, deadline: Date.now() + 90000 });
-        } catch (e) { return await fail(id, 'letra: ' + e.message), { statusCode: 200, body: 'lyrics failed' }; }
-        const title = String(lyr.title).replace(/["“”]/g, '').trim().slice(0, 80);
-        const lyrics = String(lyr.lyrics).trim().slice(0, 2400);
-        await H.patchSong(id, { status: 'composing', title, lyrics });
+        const title = String(song.title || 'Mi canción').slice(0, 80), lyrics = String(song.lyrics || '').slice(0, 2400);
+        if (lyrics.length < 60) return await fail(id, 'sin letra'), { statusCode: 200, body: 'no lyrics' };
+        await H.patchSong(id, { status: 'composing' });
 
         let job;
         try {
-            const r = await H.mozart('POST', '/songs', { prompt: H.GENRES[song.genre], lyrics, title }, 'hm-' + id);
+            const r = await H.mozart('POST', '/songs', { prompt: H.stylePrompt(song.genre), lyrics, title }, 'hm-' + id);
             job = r.job;
             if (!job || !job.id) throw new Error('Mozart no devolvió job');
         } catch (e) {
@@ -59,10 +54,11 @@ exports.handler = async (event) => {
             if (!r.ok) { console.error('[hm-bg] bajar audio', r.status); continue; }
             const audio = Buffer.from(await r.arrayBuffer()), ct = outs[i].content_type || 'audio/mpeg';
             await H.putAudio(H.audioPath(id, `v${i + 1}.mp3`), audio, ct);
+            await H.putAudio(H.audioPath(id, `p${i + 1}.mp3`), H.previewHalf(audio, 90).audio, 'audio/mpeg'); // adelanto: lo único que se escucha antes de pagar
             saved++;
         }
         if (!saved) return await fail(id, 'sin audio guardado'), { statusCode: 200, body: 'no audio' };
-        await H.patchSong(id, { status: 'ready', versions: saved, credits: job.credits_charged == null ? null : Number(job.credits_charged) });
+        await H.patchSong(id, { status: 'ready', previews_ok: true, versions: saved, credits: job.credits_charged == null ? null : Number(job.credits_charged) });
         return { statusCode: 200, body: 'ok' };
     } catch (e) {
         await fail(id, 'inesperado: ' + e.message);

@@ -3,8 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<title>HitMaker · El juego donde creás éxitos</title>
-<meta name="description" content="Elegí un género, armá la letra jugando y, mientras se graba tu canción con IA, divertite con un juego de ritmo. Al final, tu canción lista para descargar.">
+<title>HitMaker · Crea tu canción</title>
+<meta name="description" content="Elige un estilo, escribe o cuéntanos la letra y en 3 minutos escuchas tu canción hecha con IA. Por ₡3.000 te la llevas.">
 <meta name="theme-color" content="#14062b">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -36,17 +36,6 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid var(-
 .lab{display:block;font-weight:800;margin:18px 0 4px}
 input[type=text]{width:100%;font:inherit;font-size:1.1rem;color:var(--tx);background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px}
 .err{color:#ffb4c8;margin:12px 0 0;font-weight:700}
-/* ruleta */
-.wheelBox{position:relative;width:min(80vw,320px);aspect-ratio:1;margin:12px auto 18px}
-.wheelBox canvas{width:100%;height:100%;display:block;filter:drop-shadow(0 8px 24px rgba(0,0,0,.5))}
-.ptr{position:absolute;left:50%;top:-8px;transform:translateX(-50%);width:0;height:0;border-left:13px solid transparent;border-right:13px solid transparent;border-top:26px solid var(--yl);filter:drop-shadow(0 2px 4px rgba(0,0,0,.6));z-index:2}
-.pick{text-align:center;font-family:'Lilita One';font-size:1.7rem;min-height:2.2rem;color:var(--yl);text-shadow:0 0 18px rgba(255,210,63,.5)}
-/* frases */
-.q{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;margin:12px 0}
-.q b{display:block;font-size:1.05rem;margin-bottom:8px}
-.opts{display:grid;gap:8px}
-.opt{font:inherit;font-weight:700;color:var(--tx);text-align:left;background:rgba(255,255,255,.06);border:1px solid var(--line);border-radius:12px;padding:12px 14px;cursor:pointer}
-.opt[aria-pressed=true]{background:rgba(61,255,176,.16);border-color:var(--gr);box-shadow:0 0 14px rgba(61,255,176,.35)}
 /* espera + juego */
 .prog{height:12px;border-radius:8px;background:var(--line);overflow:hidden;margin:10px 0}
 .prog i{display:block;height:100%;width:3%;background:linear-gradient(90deg,var(--pk),var(--cy));transition:width .8s linear;box-shadow:0 0 12px var(--cy)}
@@ -73,6 +62,32 @@ audio{width:100%;margin:14px 0 4px}
 #paypalBox{margin-top:14px;min-height:60px}
 .back{background:none;border:0;color:var(--mu);font:inherit;font-weight:700;padding:6px 0;cursor:pointer;margin-bottom:6px}
 @media (prefers-reduced-motion:reduce){.wave i{animation:none;height:34px}.btn{transition:none}}
+
+.tiles{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:10px 0 14px}
+.tile{font:inherit;font-family:'Lilita One',sans-serif;font-size:1.55rem;color:#fff;border:2px solid transparent;border-radius:18px;padding:26px 10px;cursor:pointer;text-align:center;box-shadow:0 6px 0 rgba(0,0,0,.3);transition:transform .08s}
+.tile:nth-child(5){grid-column:1/-1}
+.tile[aria-pressed=true]{border-color:#fff;box-shadow:0 0 0 4px var(--cy),0 0 24px rgba(39,225,255,.6);transform:translateY(-2px)}
+.more{margin:6px 0 4px}.more summary{cursor:pointer;font-weight:800;color:var(--cy);padding:8px 0}
+.ways{display:grid;gap:12px;margin:14px 0}
+.way{font:inherit;color:var(--tx);text-align:left;background:var(--card);border:2px solid var(--line);border-radius:18px;padding:18px;cursor:pointer}
+.way b{display:block;font-family:'Lilita One';font-weight:400;font-size:1.3rem;margin-bottom:4px}
+.way span{color:var(--mu)}
+.way[aria-pressed=true]{border-color:var(--cy);background:rgba(39,225,255,.1);box-shadow:0 0 18px rgba(39,225,255,.4)}
+textarea{width:100%;font:inherit;font-size:1.05rem;color:var(--tx);background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px;min-height:170px;resize:vertical;line-height:1.55}
+textarea.lyr{min-height:330px;font-size:1rem}
+.count{text-align:right;color:var(--mu);font-size:.85rem;margin-top:4px}
+.clock{font-family:'Lilita One';font-size:5rem;text-align:center;line-height:1;margin:18px 0 4px;color:var(--yl);text-shadow:0 0 28px rgba(255,210,63,.5);font-variant-numeric:tabular-nums}
+.big{background:linear-gradient(120deg,rgba(255,61,166,.25),rgba(39,225,255,.22));border:2px solid var(--pk);border-radius:18px;padding:18px;margin:16px 0;text-align:center}
+.big b{display:block;font-family:'Lilita One';font-weight:400;font-size:1.55rem;line-height:1.15;margin-bottom:6px}
+.vers{display:flex;gap:10px;margin:14px 0 4px}.vers .chip{flex:1;font-size:1.05rem;padding:14px 8px;text-align:center}
+.warn{border-left:4px solid var(--yl);background:rgba(255,210,63,.1);border-radius:10px;padding:12px 14px;margin:14px 0}
+.sinpe{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin:12px 0}
+.sinpe .row{display:flex;justify-content:space-between;gap:10px;padding:7px 0;border-bottom:1px solid var(--line)}.sinpe .row:last-child{border:0}
+.sinpe .row b{text-align:right}
+.file{display:block;width:100%;margin:10px 0;padding:14px;border:2px dashed var(--cy);border-radius:14px;text-align:center;cursor:pointer;font-weight:800}
+.file input{display:none}
+.ok{color:var(--gr);font-weight:800}
+a.lnk{color:var(--cy);font-weight:800}
 </style>
 </head>
 <body>
@@ -80,40 +95,67 @@ audio{width:100%;margin:14px 0 4px}
 
   <section id="vHome">
     <div class="logo">HITMAKER</div>
-    <p style="font-weight:800;font-size:1.25rem;margin:10px 0 0">El juego donde creás éxitos</p>
-    <span class="tag">Elegí, jugá con las frases y escuchá tu canción hecha con IA</span>
-    <p style="margin-top:24px">Girá la ruleta y armá la letra eligiendo frases. Después se graba tu canción: tarda unos 3 minutos.</p>
-    <p class="mu">Escuchás tu canción completa gratis. Si te encanta, pagás solo por descargarla en mp3.</p>
-    <button class="btn" id="goStart" style="margin-top:26px">¡Empezar!</button>
+    <p style="font-weight:800;font-size:1.3rem;margin:10px 0 0">Crea tu propia canción</p>
+    <span class="tag">Lista en unos 3 minutos</span>
+    <p style="margin-top:22px">Elige el estilo, escribe tu letra o cuéntanos de qué trata, y una voz con IA la canta para ti.</p>
+    <p class="mu">Escuchas un adelanto gratis. Si te gusta, por <b id="hPrice">₡3.000</b> te llevas la canción completa en mp3.</p>
+    <button class="btn" id="goStart" style="margin-top:26px">Empezar</button>
     <button class="btn sec hidden" id="resume" style="margin-top:14px">Ver mi última canción</button>
   </section>
 
-  <section id="vGenre" class="hidden">
-    <div class="steps" id="gSteps"></div>
-    <h2>Elegí un género</h2>
-    <p class="mu">Girá la ruleta o tocá el que prefieras.</p>
-    <div class="wheelBox"><div class="ptr"></div><canvas id="wheel" width="640" height="640" aria-hidden="true"></canvas></div>
-    <div class="pick" id="pickTx" aria-live="polite">&nbsp;</div>
-    <button class="btn" id="spin" style="margin:6px 0 14px">Girar la ruleta</button>
-    <div class="chips" id="genreChips" role="group" aria-label="Géneros"></div>
+  <section id="vStyle" class="hidden">
+    <div class="steps" id="s1"></div>
+    <button class="back" id="b1">← Inicio</button>
+    <h2>¿Qué estilo quieres?</h2>
+    <p class="mu">Toca uno.</p>
+    <div class="tiles" id="tiles" role="group" aria-label="Estilos principales"></div>
+    <details class="more" id="more"><summary>Más estilos</summary><div class="chips" id="moreChips" role="group" aria-label="Más estilos"></div></details>
+    <label class="lab" for="own">¿Otro estilo? Escríbelo o combina</label>
+    <input type="text" id="own" maxlength="60" placeholder="Ej.: cumbia con un toque de rock" autocomplete="off">
+    <p class="mu" id="styleNow" aria-live="polite" style="margin-top:12px"></p>
   </section>
 
-  <section id="vStep" class="hidden">
-    <div class="steps" id="stSteps"></div>
-    <button class="back" id="stBack">← Atrás</button>
-    <h2 id="stH"></h2>
-    <p class="mu" id="stSub"></p>
-    <div id="stBody"></div>
-    <p class="err hidden" id="stErr" role="alert"></p>
+  <section id="vWay" class="hidden">
+    <div class="steps" id="s2"></div>
+    <button class="back" id="b2">← Cambiar estilo</button>
+    <h2>¿Cómo quieres la letra?</h2>
+    <div class="ways">
+      <button class="way" id="wayOwn" type="button" aria-pressed="false"><b>Ya tengo mi letra</b><span>Pégala o escríbela aquí. Se canta tal cual.</span></button>
+      <button class="way" id="wayAi" type="button" aria-pressed="false"><b>Escríbela la IA</b><span>Cuéntame para quién es y de qué trata, y yo la escribo.</span></button>
+    </div>
+    <div id="wayBox" class="hidden">
+      <label class="lab" for="wayTx" id="wayLab"></label>
+      <textarea id="wayTx" maxlength="2400"></textarea>
+      <div class="count" id="wayCount"></div>
+    </div>
+    <p class="err hidden" id="wayErr" role="alert"></p>
+  </section>
+
+  <section id="vReview" class="hidden">
+    <div class="steps" id="s3"></div>
+    <button class="back" id="b3">← Cambiar la letra</button>
+    <h2>Revisa tu letra</h2>
+    <p class="mu" id="revSub">Esto es lo que se va a cantar. Puedes corregir lo que quieras.</p>
+    <div id="revLoad" class="hidden"><div class="wave" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div><p class="mu" style="text-align:center" id="revLoadTx">Preparando tu letra…</p></div>
+    <div id="revBox" class="hidden">
+      <label class="lab" for="rTitle" style="margin-top:4px">Título</label>
+      <input type="text" id="rTitle" maxlength="80">
+      <label class="lab" for="rLyr">Letra</label>
+      <textarea id="rLyr" class="lyr" maxlength="2400"></textarea>
+      <button class="btn sec hidden" id="again2" style="margin-top:10px">Escribir otra letra</button>
+    </div>
+    <p class="err hidden" id="revErr" role="alert"></p>
   </section>
 
   <section id="vWait" class="hidden" aria-live="polite">
     <h2 id="waitH">Tu canción se está creando…</h2>
+    <p class="mu" id="waitMsg" style="margin-top:0">Escribiendo la melodía…</p>
+    <div class="clock" id="clock" aria-label="Tiempo restante">3:00</div>
+    <p class="mu" style="text-align:center;margin-top:0" id="clockLab">tiempo estimado</p>
     <div class="prog" role="progressbar" aria-label="Progreso estimado"><i id="progBar"></i></div>
-    <p class="mu" id="waitMsg" style="margin-top:0">Escribiendo la letra…</p>
-    <p class="mu" style="font-size:.92rem">Puedés dejar esta página abierta: tu canción queda guardada aquí.</p>
     <div class="wave" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
-    <div class="ready-banner hidden" id="readyBn"><button class="btn" id="seeIt">¡Tu canción está lista! Escucharla</button></div>
+    <p class="mu" style="font-size:.92rem;text-align:center">Puedes dejar esta página abierta: tu canción queda guardada aquí.</p>
+    <div class="ready-banner hidden" id="readyBn"><button class="btn" id="seeIt">Tu canción está lista. Escucharla</button></div>
   </section>
 
   <section id="vFail" class="hidden">
@@ -124,9 +166,28 @@ audio{width:100%;margin:14px 0 4px}
 
   <section id="vReady" class="hidden">
     <div class="cover" id="cover"><small id="songFor"></small><h1 id="songTitle"></h1></div>
-    <div class="tabs hidden" id="tabs"></div>
+    <div class="big" id="twoBn"><b>Tienes 2 versiones de tu canción</b>Misma letra y mismo estilo, pero suenan distinto. Escucha las dos y elige la que más te guste.</div>
+    <div class="vers hidden" id="tabs"></div>
     <audio id="player" controls controlslist="nodownload noplaybackrate" preload="auto"></audio>
-    <p class="mu" id="hint"></p>
+    <div class="warn" id="prevWarn"><b>Estás escuchando solo un adelanto.</b> Para oír la canción completa y descargarla, págala por SINPE.</div>
+    <button class="btn" id="payOpen">Quiero mi canción completa · <span class="pr">₡3.000</span></button>
+    <div id="payBox" class="hidden">
+      <h2 style="margin-top:22px">Paga por SINPE Móvil</h2>
+      <div class="sinpe">
+        <div class="row"><span>Monto</span><b id="pAmt"></b></div>
+        <div class="row"><span>SINPE Móvil al</span><b id="pPhone"></b></div>
+        <div class="row"><span>A nombre de</span><b id="pName"></b></div>
+      </div>
+      <p>Cuando pagues, sube aquí la captura del comprobante. Lo reviso al instante y se abre tu descarga.</p>
+      <label class="file" id="fileLab"><input type="file" id="voucher" accept="image/*"><span id="fileTx">Subir comprobante</span></label>
+      <button class="btn" id="sendV" disabled>Enviar comprobante</button>
+      <p class="err hidden" id="vErr" role="alert"></p>
+      <p class="hidden" id="vHelp">¿Algo no sale? <a class="lnk" id="wa" target="_blank" rel="noopener">Escríbeme por WhatsApp</a></p>
+    </div>
+    <div id="paidBox" class="hidden">
+      <p class="ok" style="margin-top:18px">Pago confirmado. La canción es tuya: ahora la oyes completa.</p>
+      <div class="dl" id="dlLinks" style="flex-direction:column"></div>
+    </div>
     <div class="lyrics" id="lyrics"></div>
     <button class="btn sec" id="again" style="margin-top:18px">Crear otra canción</button>
   </section>
@@ -134,200 +195,176 @@ audio{width:100%;margin:14px 0 4px}
 
 <div class="bar hidden" id="nav"><div class="in"><button class="btn" id="next">Seguir</button></div></div>
 
-<div class="bar hidden" id="bar"><div class="in">
-  <button class="btn" id="dlBtn">Descargar canción</button>
-  <div class="dl hidden" id="dlLinks"></div>
-  <small id="barNote"></small>
-</div></div>
-
-<div class="modal hidden" id="modal" role="dialog" aria-modal="true" aria-labelledby="mTitle"><div class="card">
-  <h2 id="mTitle">Llevate tu canción</h2>
-  <p class="mu" id="mText"></p>
-  <div id="paypalBox"></div>
-  <p class="err hidden" id="payErr" role="alert"></p>
-  <button class="btn sec" id="mClose" style="margin-top:14px">Ahora no, seguir escuchando</button>
-</div></div>
-
 <script>
 (()=>{
 const $=id=>document.getElementById(id),API='/.netlify/functions/',KEY='hm-song';
 const UUID=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-const REDUCE=matchMedia('(prefers-reduced-motion:reduce)').matches;
-const VIEWS=['vHome','vGenre','vStep','vWait','vFail','vReady'];
-const show=n=>{VIEWS.forEach(k=>$(k).classList.toggle('hidden',k!==n));$('bar').classList.toggle('hidden',n!=='vReady');$('nav').classList.toggle('hidden',n!=='vGenre'&&n!=='vStep');scrollTo(0,0);if(n==='vWait')game.start();else game.stop()};
+const VIEWS=['vHome','vStyle','vWay','vReview','vWait','vFail','vReady'],STEPV=['vStyle','vWay','vReview'];
+const COLS=['#ff3da6','#e0561f','#7a4cff','#14a37f','#2f6bff'];
+const show=n=>{VIEWS.forEach(k=>$(k).classList.toggle('hidden',k!==n));$('nav').classList.toggle('hidden',!STEPV.includes(n));scrollTo(0,0);refresh()};
 const post=async(fn,body)=>{const r=await fetch(API+fn,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});let d={};try{d=await r.json()}catch(e){}return{ok:r.ok,status:r.status,d}};
 const anon=()=>{try{let a=localStorage.getItem('hm-anon');if(!a){a=crypto.randomUUID();localStorage.setItem('hm-anon',a)}return a}catch(e){return''}};
-let cfg=null,SID='',poll=null,S=null,sdk=null,ver=0,t0=0,direct=false;
-const sel={genre:'',theme:'',hero:'',feeling:'',phrases:[],dedic:'',name:''};
-const DED=[['mi','Para mí'],['otra','Para otra persona'],['ninguna','Sin dedicatoria']];
-const COL=['#ff3da6','#27e1ff','#ffd23f','#3dffb0','#b06cff','#ff7a3d','#4d7cff','#ff5f5f','#7be04a','#00c2a8'];
-const COVER={'Pop':['#ff3da6','#7a2cff'],'Rock':['#ff3d3d','#2b0a4a'],'Reguetón':['#ffd23f','#ff3da6'],'Salsa':['#ff7a3d','#d6195c'],'Rap':['#27e1ff','#1a0a47'],'Bachata':['#ff5fa2','#5a1a8c'],'Balada':['#6fa8ff','#4a1a8c'],'Cumbia':['#3dffb0','#0e5a8f'],'Ranchera':['#ff9f3d','#7a1a2c'],'Electrónica':['#27e1ff','#b06cff']};
+const crc=n=>'₡'+String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g,'.');
+let cfg=null,SID='',poll=null,tickT=null,S=null,ver=0,way='',briefTx='',ownTx='',style='',lyrSrc='',made=false;
 
-/* ---------- ruleta ---------- */
-let ang=0,spinning=false;
-function drawWheel(){
-  const c=$('wheel'),x=c.getContext('2d'),R=c.width/2,n=cfg.genres.length,a0=Math.PI*2/n;
-  x.clearRect(0,0,c.width,c.height);x.save();x.translate(R,R);x.rotate(ang);
-  cfg.genres.forEach((g,i)=>{
-    x.beginPath();x.moveTo(0,0);x.arc(0,0,R-8,i*a0,(i+1)*a0);x.closePath();x.fillStyle=COL[i%COL.length];x.fill();x.strokeStyle='#14062b';x.lineWidth=5;x.stroke();
-    x.save();x.rotate(i*a0+a0/2);x.fillStyle='#14062b';x.font='800 34px Nunito, sans-serif';x.textAlign='right';x.textBaseline='middle';x.fillText(g,R-44,0);x.restore();
-  });
-  x.restore();
-  x.beginPath();x.arc(R,R,46,0,7);x.fillStyle='#14062b';x.fill();x.lineWidth=6;x.strokeStyle='#ffd23f';x.stroke();
-  x.fillStyle='#ffd23f';x.font='800 44px Nunito';x.textAlign='center';x.textBaseline='middle';x.fillText('♪',R,R+2);
-}
-function genreAtPointer(){const n=cfg.genres.length,a0=Math.PI*2/n;const rel=((-Math.PI/2-ang)%(Math.PI*2)+Math.PI*2)%(Math.PI*2);return cfg.genres[Math.floor(rel/a0)%n]}
-function chooseGenre(g,fromWheel){
-  sel.genre=g;$('pickTx').textContent=g;refresh();
-  [...$('genreChips').children].forEach(c=>c.setAttribute('aria-pressed',c.textContent===g?'true':'false'));
-  if(!fromWheel){const n=cfg.genres.length,a0=Math.PI*2/n,i=cfg.genres.indexOf(g);ang=-Math.PI/2-(i*a0+a0/2);drawWheel()}
-}
-$('spin').onclick=()=>{
-  if(spinning)return;spinning=true;$('spin').disabled=true;$('pickTx').innerHTML='&nbsp;';
-  const target=ang+Math.PI*2*(4+Math.random()*3)+Math.random()*Math.PI*2,start=ang,dur=REDUCE?1:3600,t1=performance.now();
-  const step=t=>{const k=Math.min(1,(t-t1)/dur),e=1-Math.pow(1-k,4);ang=start+(target-start)*e;drawWheel();
-    if(k<1)requestAnimationFrame(step);else{spinning=false;$('spin').disabled=false;$('spin').textContent='Girar otra vez';chooseGenre(genreAtPointer(),true)}};
-  requestAnimationFrame(step);
-};
+/* ---------- barra de pasos ---------- */
+function dots(id,n){const b=$(id);b.innerHTML='';for(let i=0;i<4;i++){const e=document.createElement('i');if(i<=n)e.className='on';b.appendChild(e)}}
+const cur=()=>VIEWS.find(k=>!$(k).classList.contains('hidden'));
 
-/* ---------- pasos: uno por pantalla, con el botón siempre visible abajo ---------- */
-const NAMERE=/^[\p{L}][\p{L} '’-]*$/u;
-let STEPS=[],idx=0;
-function buildSteps(){STEPS=[{k:'genre'},{k:'theme'},{k:'hero'},{k:'feeling'},{k:'dedic'}].concat(cfg.phrases.map((_,i)=>({k:'ph',i})));sel.phrases=cfg.phrases.map(()=>-1)}
-const MINP=()=>cfg.minPhrases||3;
-function valid(){
-  const st=STEPS[idx];
-  if(st.k==='genre')return !!sel.genre;
-  if(st.k==='theme')return !!sel.theme;if(st.k==='hero')return !!sel.hero;if(st.k==='feeling')return !!sel.feeling;
-  if(st.k==='dedic'){if(!sel.dedic)return false;if(sel.dedic==='ninguna')return true;return NAMERE.test($('nm')?$('nm').value.trim():'')}
-  if(st.k==='ph')return st.i>=MINP()?true:sel.phrases[st.i]>=0;
-  return false;
+/* ---------- 1 · estilo ---------- */
+function setStyle(v,fromOwn){
+  style=v;
+  [...$('tiles').children].forEach(t=>t.setAttribute('aria-pressed',t.dataset.v===v?'true':'false'));
+  [...$('moreChips').children].forEach(t=>t.setAttribute('aria-pressed',t.dataset.v===v?'true':'false'));
+  if(!fromOwn)$('own').value='';
+  $('styleNow').innerHTML=v?'Estilo elegido: <b>'+v.replace(/</g,'&lt;')+'</b>':'';refresh();
 }
+function buildStyles(){
+  const T=$('tiles');T.innerHTML='';
+  cfg.main.forEach((v,i)=>{const b=document.createElement('button');b.type='button';b.className='tile';b.dataset.v=v;b.textContent=v;b.style.background=COLS[i%COLS.length];b.setAttribute('aria-pressed','false');b.onclick=()=>setStyle(v,false);T.appendChild(b)});
+  const M=$('moreChips');M.innerHTML='';
+  cfg.more.forEach(v=>{const b=document.createElement('button');b.type='button';b.className='chip';b.dataset.v=v;b.textContent=v;b.setAttribute('aria-pressed','false');b.onclick=()=>setStyle(v,false);M.appendChild(b)});
+}
+$('own').oninput=()=>{const v=$('own').value.replace(/\s+/g,' ').trim();setStyle(v.length>=2?v:'',true);if(v.length<2)$('styleNow').textContent=''};
+
+/* ---------- 2 · cómo quieres la letra ---------- */
+function pickWay(w){
+  way=w;$('wayOwn').setAttribute('aria-pressed',w==='own'?'true':'false');$('wayAi').setAttribute('aria-pressed',w==='ai'?'true':'false');
+  const tx=$('wayTx');$('wayBox').classList.remove('hidden');
+  if(w==='own'){$('wayLab').textContent='Pega o escribe tu letra';tx.placeholder='Escribe aquí tu letra completa…';tx.maxLength=2400;tx.value=ownTx}
+  else{$('wayLab').textContent='¿Para quién es y de qué trata?';tx.placeholder='Ej.: Para mi mamá, que cumple 60. Le encanta cantar en la cocina y el café de la mañana. Quiero agradecerle que nunca se rindió.';tx.maxLength=1500;tx.value=briefTx}
+  cnt();refresh();tx.focus();
+}
+const cnt=()=>{const t=$('wayTx');$('wayCount').textContent=t.value.length+' / '+t.maxLength};
+$('wayTx').oninput=()=>{if(way==='own')ownTx=$('wayTx').value;else briefTx=$('wayTx').value;cnt();refresh()};
+$('wayOwn').onclick=()=>pickWay('own');$('wayAi').onclick=()=>pickWay('ai');
+
+/* ---------- 3 · revisar la letra ---------- */
+async function prepare(){
+  const e=$('revErr');e.classList.add('hidden');$('revBox').classList.add('hidden');$('revLoad').classList.remove('hidden');
+  $('revLoadTx').textContent=way==='ai'?'Escribiendo tu letra…':'Ordenando tu letra…';$('next').disabled=true;
+  const r=await post('hm-lyrics',{mode:way==='ai'?'ia':'ordenar',style,text:way==='ai'?briefTx:ownTx});
+  $('revLoad').classList.add('hidden');
+  if(!r.ok){e.textContent=r.d.error||'No pudimos preparar la letra. Inténtalo otra vez.';e.classList.remove('hidden');refresh();return}
+  lyrSrc=way==='ai'?'ia':'propia';
+  $('rTitle').value=r.d.title||'';$('rLyr').value=r.d.lyrics||'';
+  $('revSub').textContent=way==='ai'?'La IA escribió esta letra con lo que me contaste. Puedes corregir lo que quieras.':'Ordené tu letra en estrofas, sin cambiar tus palabras. Puedes corregir lo que quieras.';
+  $('again2').classList.toggle('hidden',way!=='ai');
+  $('revBox').classList.remove('hidden');refresh();
+}
+$('again2').onclick=()=>prepare();
+$('rLyr').oninput=refresh;$('rTitle').oninput=refresh;
+
+/* ---------- botón Seguir ---------- */
 function refresh(){
-  const st=STEPS[idx],last=idx===STEPS.length-1,n=$('next');
-  n.disabled=!valid();
-  n.textContent=last?'¡Crear mi éxito!':(st.k==='ph'&&st.i>=MINP()&&sel.phrases[st.i]<0?'Saltar':'Seguir');
+  const v=cur(),n=$('next');if(!v)return;
+  if(v==='vStyle'){dots('s1',0);n.disabled=!style;n.textContent='Seguir'}
+  if(v==='vWay'){dots('s2',1);const t=(way==='own'?ownTx:briefTx).trim();n.disabled=!way||t.length<(way==='own'?60:15);n.textContent='Seguir'}
+  if(v==='vReview'){dots('s3',2);const ok=!$('revBox').classList.contains('hidden')&&$('rLyr').value.trim().length>=60;n.disabled=!ok;n.textContent='Crear mi canción ahora'}
 }
-function dots(box){box.innerHTML='';STEPS.forEach((_,i)=>{const e=document.createElement('i');if(i<=idx)e.className='on';box.appendChild(e)})}
-function list(kind,items,key){
-  const box=document.createElement('div');box.className='chips';
-  items.forEach(v=>{const b=document.createElement('button');b.type='button';b.className='chip';b.textContent=v;b.setAttribute('aria-pressed',sel[key]===v?'true':'false');b.onclick=()=>{sel[key]=v;[...box.children].forEach(c=>c.setAttribute('aria-pressed',c===b?'true':'false'));refresh()};box.appendChild(b)});return box}
-const TITLES={theme:['¿De qué trata tu canción?','Elegí la temática.'],hero:['¿Quién es el protagonista?','Es el personaje de quien habla la canción.'],feeling:['¿Qué sentimiento tiene?','Marca el tono de toda la letra.'],dedic:['¿Para quién es la canción?','Podés dedicarla a vos o a otra persona.']};
-function go(i){
-  idx=i;const st=STEPS[i];$('stErr').classList.add('hidden');
-  if(st.k==='genre'){show('vGenre');dots($('gSteps'));refresh();return}
-  show('vStep');dots($('stSteps'));const body=$('stBody');body.innerHTML='';
-  if(st.k==='ph'){const P=cfg.phrases[st.i];$('stH').textContent=P.q;$('stSub').textContent=st.i<MINP()?'Elegí la que más te guste. Va casi tal cual en tu canción.':'Esta es opcional: podés saltarla.';
-    const o=document.createElement('div');o.className='opts';
-    P.a.forEach((t,ai)=>{const x=document.createElement('button');x.type='button';x.className='opt';x.textContent=t;x.setAttribute('aria-pressed',sel.phrases[st.i]===ai?'true':'false');x.onclick=()=>{sel.phrases[st.i]=ai;[...o.children].forEach(c=>c.setAttribute('aria-pressed',c===x?'true':'false'));refresh()};o.appendChild(x)});body.appendChild(o)}
-  else{$('stH').textContent=TITLES[st.k][0];$('stSub').textContent=TITLES[st.k][1];
-    if(st.k==='theme')body.appendChild(list('t',cfg.themes,'theme'));
-    if(st.k==='hero')body.appendChild(list('h',cfg.heroes,'hero'));
-    if(st.k==='feeling')body.appendChild(list('f',cfg.feelings,'feeling'));
-    if(st.k==='dedic'){
-      const box=document.createElement('div');box.className='chips';
-      const nb=document.createElement('div');nb.className='hidden';nb.innerHTML='<label class="lab" for="nm" id="nmL" style="margin-top:4px"></label><input type="text" id="nm" maxlength="30" autocomplete="off"><p class="mu" style="font-size:.9rem;margin:6px 0 0" id="nmH"></p>';
-      const nm=()=>nb.querySelector('#nm');
-      const upd=()=>{nb.classList.toggle('hidden',sel.dedic==='ninguna'||!sel.dedic);nb.querySelector('#nmL').textContent=sel.dedic==='mi'?'Tu nombre':'Nombre de la persona';nm().placeholder=sel.dedic==='mi'?'Escribí tu nombre':'Escribí su nombre';nb.querySelector('#nmH').textContent=sel.dedic==='mi'?'Tu nombre aparece en la letra, desde el primer verso.':'Su nombre aparece en la letra, desde el primer verso.'};
-      DED.forEach(([k,t])=>{const b=document.createElement('button');b.type='button';b.className='chip';b.textContent=t;b.setAttribute('aria-pressed',sel.dedic===k?'true':'false');b.onclick=()=>{sel.dedic=k;[...box.children].forEach(c=>c.setAttribute('aria-pressed',c===b?'true':'false'));upd();refresh();if(k!=='ninguna')nm().focus()};box.appendChild(b)});
-      body.appendChild(box);body.appendChild(nb);nm().value=sel.name||'';nm().oninput=()=>{sel.name=nm().value.trim();refresh()};upd()}}
-  refresh();
-}
-$('stBack').onclick=()=>go(idx-1);
-$('next').onclick=()=>{if(!valid())return;if(idx<STEPS.length-1)go(idx+1);else make()};
+$('next').onclick=()=>{const v=cur();if(v==='vStyle'){show('vWay')}else if(v==='vWay'){show('vReview');prepare()}else if(v==='vReview')make()};
+$('b1').onclick=()=>show('vHome');$('b2').onclick=()=>show('vStyle');$('b3').onclick=()=>show('vWay');
 
-/* ---------- crear ---------- */
+/* ---------- crear + cuenta regresiva ---------- */
 async function make(){
-  const e=$('stErr');e.classList.add('hidden');
-  const picked=sel.phrases.map((a,q)=>({q,a})).filter(x=>x.a>=0);
-  if(picked.length<MINP()){e.textContent='Completá al menos '+MINP()+' frases.';e.classList.remove('hidden');return}
-  $('next').disabled=true;SID=crypto.randomUUID();
-  const r=await post('hm-start',{id:SID,genre:sel.genre,theme:sel.theme,hero:sel.hero,feeling:sel.feeling,dedic:sel.dedic,name:sel.dedic==='ninguna'?'':sel.name,phrases:picked,anonId:anon()});
-  $('next').disabled=false;
+  const e=$('revErr');e.classList.add('hidden');if(made)return;made=true;$('next').disabled=true;SID=crypto.randomUUID();
+  const r=await post('hm-start',{id:SID,style,lyrics:$('rLyr').value.trim(),title:$('rTitle').value.trim(),src:lyrSrc,anonId:anon()});
+  made=false;refresh();
   if(!r.ok){e.textContent=r.d.error||'No pudimos empezar. Inténtalo de nuevo.';e.classList.remove('hidden');SID='';return}
   try{localStorage.setItem(KEY,SID)}catch(x){}
   fetch(API+'hm-background',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id:SID})}).catch(()=>{});
-  t0=Date.now();$('readyBn').classList.add('hidden');show('vWait');tick();
+  startWait(Date.now());
 }
-const MSGS=['Escribiendo la letra…','Buscando la melodía…','Grabando las voces…','Mezclando y dando los últimos retoques…'];
-async function tick(){
+let t0=0;
+function startWait(from){
+  t0=from;$('readyBn').classList.add('hidden');$('waitH').textContent='Tu canción se está creando…';show('vWait');clearInterval(tickT);clock();tickT=setInterval(clock,1000);status()
+}
+function clock(){
+  const left=180-Math.floor((Date.now()-t0)/1000),c=$('clock');
+  if(left>0){c.textContent=Math.floor(left/60)+':'+String(left%60).padStart(2,'0');$('clockLab').textContent='tiempo estimado';$('progBar').style.width=Math.min(96,100*(1-left/180))+'%'}
+  else{c.textContent='¡Ya casi!';$('clockLab').textContent='Unos segundos más…';$('progBar').style.width='97%'}
+  const el=(Date.now()-t0)/1000;$('waitMsg').textContent=el<30?'Preparando la melodía…':el<80?'Grabando las voces…':el<150?'Mezclando y dando los últimos retoques…':'Último repaso…'
+}
+async function status(){
   clearTimeout(poll);let r;
-  try{r=await fetch(API+'hm-status?id='+SID)}catch(e){poll=setTimeout(tick,5000);return}
-  if(r.status===404){try{localStorage.removeItem(KEY)}catch(e){}show('vHome');return}
-  const d=await r.json().catch(()=>({}));if(!r.ok){poll=setTimeout(tick,6000);return}
+  try{r=await fetch(API+'hm-status?id='+SID)}catch(e){poll=setTimeout(status,5000);return}
+  if(r.status===404){try{localStorage.removeItem(KEY)}catch(e){}clearInterval(tickT);show('vHome');return}
+  const d=await r.json().catch(()=>({}));if(!r.ok){poll=setTimeout(status,6000);return}
   S=d;
-  if(d.status==='failed'){$('failMsg').textContent=d.message||'No pudimos grabar tu canción.';show('vFail');return}
-  const secs=(Date.now()-(t0||Date.now()))/1000;
-  if(d.status==='ready'){$('progBar').style.width='100%';$('waitH').textContent='¡Tu canción está lista!';$('waitMsg').textContent='Ya podés escucharla.';
-    if(direct||$('vWait').classList.contains('hidden')){direct=false;render();return}
-    $('readyBn').classList.remove('hidden');return}
-  $('progBar').style.width=Math.min(94,4+90*(1-Math.exp(-secs/110)))+'%';
-  $('waitMsg').textContent=MSGS[d.status==='writing'?0:Math.min(3,1+Math.floor(secs/50))];
-  poll=setTimeout(tick,4000);
+  if(d.status==='failed'){clearInterval(tickT);$('failMsg').textContent=d.message||'No pudimos grabar tu canción.';show('vFail');return}
+  if(d.status==='ready'){clearInterval(tickT);$('progBar').style.width='100%';$('clock').textContent='¡Lista!';$('clockLab').textContent='';$('waitH').textContent='Tu canción está lista';
+    if(cur()==='vWait')$('readyBn').classList.remove('hidden');else render();return}
+  poll=setTimeout(status,4000);
 }
 $('seeIt').onclick=()=>render();
 
-/* ---------- resultado y pago ---------- */
+/* ---------- resultado ---------- */
 function render(){
-  show('vReady');const g=COVER[S.genre]||COVER.Pop;
-  $('cover').style.background=`linear-gradient(150deg,${g[0]},${g[1]})`;
-  $('songTitle').textContent=S.title||'Tu éxito';
-  $('songFor').textContent=(S.name?'Para '+S.name+' · ':'')+S.genre+' · HitMaker';
+  show('vReady');
+  const g=COLS[Math.abs([...(S.genre||'')].reduce((a,c)=>a+c.charCodeAt(0),0))%COLS.length];
+  $('cover').style.background=`linear-gradient(150deg,${g},#1a0a47)`;
+  $('songTitle').textContent=S.title||'Tu canción';$('songFor').textContent=(S.genre||'')+' · HitMaker';
   $('lyrics').textContent=S.lyrics||'';
+  const two=(S.versions||1)>1;$('twoBn').classList.toggle('hidden',!two);
   const tabs=$('tabs');tabs.innerHTML='';
-  if(S.versions>1){for(let i=0;i<S.versions;i++){const b=document.createElement('button');b.className='chip';b.textContent='Versión '+(i+1);b.onclick=()=>pick(i);tabs.appendChild(b)}}
-  tabs.classList.toggle('hidden',!(S.versions>1));
-  const pl=$('player');pl.oncontextmenu=e=>e.preventDefault();pl.onerror=()=>{if(!S._re){S._re=1;fetchState()}};
-  pick(ver);bar();
+  if(two)for(let i=0;i<S.versions;i++){const b=document.createElement('button');b.className='chip';b.textContent='Versión '+(i+1);b.onclick=()=>pick(i);tabs.appendChild(b)}
+  tabs.classList.toggle('hidden',!two);
+  const pl=$('player');pl.oncontextmenu=e=>e.preventDefault();
+  pick(0);paidUI();
 }
-async function fetchState(){try{const r=await fetch(API+'hm-status?id='+SID);if(r.ok){S=await r.json();pick(ver);bar()}}catch(e){}}
-function pick(i){ver=i;const pl=$('player'),was=!pl.paused;pl.src=S.previews[i];[...$('tabs').children].forEach((c,k)=>c.setAttribute('aria-pressed',k===i?'true':'false'));if(was)pl.play().catch(()=>{})}
-function bar(){
-  const paid=S.paid;
-  $('dlBtn').classList.toggle('hidden',paid);$('dlLinks').classList.toggle('hidden',!paid);
-  $('dlBtn').textContent=`Descargar canción · US$${S.priceUsd}`;
-  $('barNote').textContent=paid?'Pagada. Gracias: es tuya.':'Escuchala completa gratis. Solo pagás si querés descargarla. Pago seguro con PayPal o tarjeta.';
-  $('hint').textContent=paid?'Es tuya para siempre: descargala cuando quieras.':'Escuchala completa cuantas veces quieras. Para llevártela en mp3, descargala.';
-  if(paid){const L=$('dlLinks');L.innerHTML='';for(let i=1;i<=(S.versions||1);i++){const a=document.createElement('a');a.className='btn';a.href=`${API}hm-download?id=${SID}&v=${i}`;a.textContent=S.versions>1?'Descargar versión '+i:'Descargar canción';L.appendChild(a)}}
+function pick(i){ver=i;const pl=$('player'),was=!pl.paused,src=(S.paid&&S.full)?S.full[i]:S.previews[i];pl.src=src;[...$('tabs').children].forEach((c,k)=>c.setAttribute('aria-pressed',k===i?'true':'false'));if(was)pl.play().catch(()=>{})}
+function paidUI(){
+  const p=!!S.paid;
+  $('prevWarn').classList.toggle('hidden',p);if(p){$('payOpen').classList.add('hidden');$('payBox').classList.add('hidden')}
+  $('paidBox').classList.toggle('hidden',!p);
+  if(p){const L=$('dlLinks');L.innerHTML='';for(let i=1;i<=(S.versions||1);i++){const a=document.createElement('a');a.className='btn';a.href=`${API}hm-download?id=${SID}&v=${i}`;a.textContent=S.versions>1?'Descargar versión '+i:'Descargar canción';L.appendChild(a)}}
 }
-function loadSdk(id){return sdk||(sdk=new Promise((res,rej)=>{const s=document.createElement('script');s.src='https://www.paypal.com/sdk/js?client-id='+encodeURIComponent(id)+'&currency=USD&intent=capture';s.onload=()=>res(window.paypal);s.onerror=()=>{sdk=null;rej(new Error('sdk'))};document.head.appendChild(s)}))}
-async function openPay(){
-  const err=$('payErr');err.classList.add('hidden');$('modal').classList.remove('hidden');
-  $('mText').textContent=`«${S.title||'Tu canción'}» (${S.versions>1?'las dos versiones':'completa'}) por US$${S.priceUsd}. Pagás una sola vez y la descargás en mp3.`;
-  const box=$('paypalBox');box.innerHTML='<p class="mu">Cargando el pago…</p>';
-  try{
-    if(!cfg||!cfg.clientId)throw new Error('config');
-    const pp=await loadSdk(cfg.clientId);box.innerHTML='';
-    pp.Buttons({style:{layout:'vertical',shape:'rect',label:'pay'},
-      createOrder:async()=>{const r=await post('hm-pay-create',{id:SID});if(!r.ok)throw new Error(r.d.error||'No se pudo iniciar el pago.');return r.d.orderID},
-      onApprove:async d=>{const r=await post('hm-pay-capture',{id:SID,orderID:d.orderID});
-        if(!r.ok){err.textContent=r.d.error||'No pudimos confirmar el pago.';err.classList.remove('hidden');return}
-        S.paid=true;await fetchState();S.paid=true;$('modal').classList.add('hidden');bar()},
-      onError:e=>{err.textContent=(e&&e.message)||'Hubo un problema con el pago. Inténtalo de nuevo.';err.classList.remove('hidden')}
-    }).render('#paypalBox');
-  }catch(e){box.innerHTML='';err.textContent='No pudimos abrir el pago. Revisá tu conexión e inténtalo de nuevo.';err.classList.remove('hidden')}
-}
-$('dlBtn').onclick=openPay;$('mClose').onclick=()=>$('modal').classList.add('hidden');
-$('modal').addEventListener('click',e=>{if(e.target===$('modal'))$('modal').classList.add('hidden')});
-document.addEventListener('keydown',e=>{if(e.key==='Escape')$('modal').classList.add('hidden')});
-$('retry').onclick=()=>{try{localStorage.removeItem(KEY)}catch(e){}SID='';go(STEPS.length-1)};
-$('again').onclick=()=>{try{localStorage.removeItem(KEY)}catch(e){}SID='';S=null;$('player').removeAttribute('src');Object.assign(sel,{genre:'',theme:'',hero:'',feeling:'',dedic:'',name:''});initChoices();go(0)};
+async function refreshState(){const r=await fetch(API+'hm-status?id='+SID);if(r.ok){S=await r.json();pick(ver);paidUI()}}
 
-const game={start(){},stop(){}};
+/* ---------- pago por SINPE con comprobante ---------- */
+$('payOpen').onclick=()=>{$('payOpen').classList.add('hidden');$('payBox').classList.remove('hidden');$('payBox').scrollIntoView({behavior:'smooth',block:'start'})};
+let vImg='';
+$('voucher').onchange=async()=>{
+  const f=$('voucher').files[0];vImg='';$('sendV').disabled=true;$('vErr').classList.add('hidden');if(!f)return;
+  try{
+    const bm=await createImageBitmap(f),k=Math.min(1,1600/Math.max(bm.width,bm.height)),c=document.createElement('canvas');c.width=Math.round(bm.width*k);c.height=Math.round(bm.height*k);
+    c.getContext('2d').drawImage(bm,0,0,c.width,c.height);vImg=c.toDataURL('image/jpeg',.85).split(',')[1];
+    $('fileTx').textContent='Comprobante listo: '+f.name.slice(0,28);$('sendV').disabled=false;
+  }catch(e){$('fileTx').textContent='Subir comprobante';showVErr('No pudimos leer esa imagen. Prueba con otra captura.')}
+};
+function showVErr(m,contact){const e=$('vErr');e.textContent=m;e.classList.remove('hidden');$('vHelp').classList.toggle('hidden',!contact)}
+$('sendV').onclick=async()=>{
+  if(!vImg)return;$('sendV').disabled=true;$('sendV').textContent='Revisando tu comprobante…';$('vErr').classList.add('hidden');
+  const r=await post('hm-voucher',{id:SID,image:vImg});
+  $('sendV').textContent='Enviar comprobante';
+  if(r.ok&&r.d.paid){S.paid=true;await refreshState();S.paid=true;paidUI();$('paidBox').scrollIntoView({behavior:'smooth'});return}
+  $('sendV').disabled=false;showVErr(r.d.error||'No pudimos revisar el pago. Inténtalo de nuevo.',r.d.contact||r.status>=500||r.status===422);
+};
+
+/* ---------- otra canción / reintentar ---------- */
+function reset(){
+  try{localStorage.removeItem(KEY)}catch(e){}
+  SID='';S=null;ver=0;way='';briefTx='';ownTx='';style='';lyrSrc='';vImg='';
+  $('player').removeAttribute('src');$('voucher').value='';$('fileTx').textContent='Subir comprobante';$('sendV').disabled=true;
+  $('payBox').classList.add('hidden');$('payOpen').classList.remove('hidden');$('paidBox').classList.add('hidden');$('vErr').classList.add('hidden');$('vHelp').classList.add('hidden');
+  $('wayBox').classList.add('hidden');$('wayOwn').setAttribute('aria-pressed','false');$('wayAi').setAttribute('aria-pressed','false');
+  setStyle('',false);$('own').value='';$('more').open=false;
+}
+$('again').onclick=()=>{reset();show('vStyle')};
+$('retry').onclick=()=>{try{localStorage.removeItem(KEY)}catch(e){}SID='';show('vReview')};
 
 /* ---------- arranque ---------- */
-function initChoices(){
-  buildSteps();chipGroup('genreChips',cfg.genres,'genre');
-  [...$('genreChips').children].forEach(b=>b.onclick=()=>chooseGenre(b.textContent,false));
-  $('pickTx').innerHTML='&nbsp;';$('spin').textContent='Girar la ruleta';drawWheel();
-}
-function chipGroup(id,list,key){const box=$(id);box.innerHTML='';list.forEach(v=>{const b=document.createElement('button');b.type='button';b.className='chip';b.textContent=v;b.setAttribute('aria-pressed','false');box.appendChild(b)})}
 (async()=>{
   try{const r=await fetch(API+'hm-config');cfg=await r.json();if(!r.ok)throw 0}catch(e){$('goStart').disabled=true;$('goStart').textContent='No disponible por ahora';return}
-  initChoices();
+  buildStyles();
+  const P=crc(cfg.priceCrc);$('hPrice').textContent=P;document.querySelectorAll('.pr').forEach(e=>e.textContent=P);
+  $('pAmt').textContent=P;$('pPhone').textContent=cfg.sinpe.phone;$('pName').textContent=cfg.sinpe.name;
+  $('wa').href='https://wa.me/'+cfg.whatsapp+'?text='+encodeURIComponent('Hola, pagué mi canción de HitMaker y necesito ayuda.');
   let saved='';try{saved=localStorage.getItem(KEY)||''}catch(e){}
-  if(UUID.test(saved)){SID=saved;$('resume').classList.remove('hidden');$('resume').onclick=()=>{t0=Date.now();direct=true;show('vWait');tick()}}
-  $('goStart').onclick=()=>go(0);
+  if(UUID.test(saved)){SID=saved;$('resume').classList.remove('hidden');$('resume').onclick=async()=>{
+    const r=await fetch(API+'hm-status?id='+SID).catch(()=>null);if(!r||!r.ok){try{localStorage.removeItem(KEY)}catch(e){}$('resume').classList.add('hidden');return}
+    S=await r.json();if(S.status==='ready')render();else if(S.status==='failed'){$('failMsg').textContent=S.message||'No pudimos grabar tu canción.';show('vFail')}else startWait(S.created?new Date(S.created).getTime():Date.now())}}
+  $('goStart').onclick=()=>show('vStyle');
 })();
 })();
 </script>
