@@ -124,3 +124,8 @@ td.nmc{width:auto;min-width:0}table{table-layout:auto}.mid .card{overflow:hidden
 .row input.num{max-width:120px}td.nmc{width:38%}td.nmc input{min-width:0}table input.num{max-width:78px}.grid{grid-template-columns:300px minmax(470px,1fr) 380px}
 .row input.nm{flex:1 1 auto;min-width:90px}.row input.num{max-width:100px;width:100px}
 a.btn{display:inline-block;text-decoration:none}
+.machban{background:#fff7e0;border:1px solid #ecd48a;border-radius:12px;padding:12px 16px;margin:-6px 0 18px;font-size:.9rem;line-height:1.45}
+.ctlb .b{grid-template-columns:100px 1fr 84px}
+.ctlv{margin-top:10px;padding:10px 12px;border-radius:10px;font-size:.88rem;line-height:1.4;background:var(--soft)}
+.ctlv.pos{background:#e6f4ee}.ctlv.neg{background:#fbe9e4}
+.mid table td:nth-last-child(2) input.num{max-width:78px}

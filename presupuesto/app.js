@@ -9,7 +9,7 @@
   var uid = function () { return Math.random().toString(36).slice(2, 9); };
   var $app = document.getElementById('app'), $dlg = document.getElementById('dlg'), $toast = document.getElementById('toast');
   var PRIV = location.hash !== '#prueba', API = '/.netlify/functions/presupuesto', REV = 0, bloqueado = false;
-  var D, undo = [], redo = [], ordenMonto = false, dragId = null, saveT = null;
+  var D, undo = [], redo = [], ordenMonto = false, dragId = null, saveT = null, enMachote = false;
 
   // ---------- Plantillas ----------
   var RUBROS = [['CAR Y LOI', 'P', 10000, 40000], ['FUNERARIA', 'P', 0, 20000], ['CELULAR', 'P', 0, 12000], ['comidas fuera', 'R', 10000, 30000], ['Casa', 'P', 15000, 170000], ['fiestas y compromisos', 'R', 10000, 40000], ['MEDICINAS', 'P', 0, 20000], ['Adisa', 'P', 0, 5000], ['BPopular', 'P', 0, 40000], ['PASES', 'P', 5000, 25000], ['NETFLIX', 'R', 0, 10000]];
@@ -41,7 +41,7 @@
 
   // ---------- Utilidades ----------
   var P = function () { return D.p[D.activo]; };
-  var M = function () { var b = P(); return b.meses[b.mes]; };
+  var M = function () { var b = P(); return enMachote ? machoteDe(b) : b.meses[b.mes]; };
   var sum = function (a) { return a.reduce(function (s, x) { return s + (Number(x) || 0); }, 0); };
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
   function grupos(n) { return Math.abs(Math.round(n)).toLocaleString('es-CR').replace(/\s| /g, '.'); }
@@ -49,6 +49,27 @@
   function nombreMes(k) { var p = k.split('-'); return MESES[Number(p[1]) - 1] + ' ' + p[0]; }
   function mesesOrdenados() { return Object.keys(P().meses).sort(); }
   function clonar(o) { return JSON.parse(JSON.stringify(o)); }
+  // Machote: plantilla propia de cada presupuesto. Los meses nuevos salen de aquí y los pagos del mes no la tocan.
+  function limpiarParaMachote(m) {
+    m.egManual = null;
+    ['ingresos', 'conceptos', 'cuentas'].forEach(function (l) { (m[l] || []).forEach(function (x) { x.id = uid(); delete x.ok; delete x.pag; }); });
+    m.conceptos.forEach(function (c) { c.ok = false; });
+    return m;
+  }
+  function machoteDe(b) {
+    if (!b.machote) { var ks = Object.keys(b.meses).sort(); b.machote = limpiarParaMachote(clonar(b.meses[ks[ks.length - 1]])); }
+    return b.machote;
+  }
+  function asegurarMachotes() {
+    var nuevo = false; D.orden.forEach(function (id) { if (!D.p[id].machote) { machoteDe(D.p[id]); nuevo = true; } }); return nuevo;
+  }
+  function mesDesdeMachote(b) {
+    var n = clonar(machoteDe(b)); n.egManual = null;
+    ['ingresos', 'conceptos', 'cuentas'].forEach(function (l) { n[l].forEach(function (x) { x.id = uid(); delete x.pag; if (l === 'conceptos') x.ok = false; }); });
+    return n;
+  }
+  // Lo realmente pagado de un concepto: lo que escribiste en «Pagado»; si solo lo marcaste, el total.
+  function pagadoDe(c) { var t = (c.fijo || 0) + (c.variable || 0); return c.pag != null ? c.pag : (c.ok ? t : 0); }
   function aviso(txt, accion, fn) {
     $toast.innerHTML = '<span>' + esc(txt) + '</span>' + (accion ? '<button id="tact">' + esc(accion) + '</button>' : ''); $toast.hidden = false;
     if (accion) document.getElementById('tact').onclick = function () { fn(); $toast.hidden = true; };
@@ -69,9 +90,10 @@
   function calc(m) {
     var ing = sum(m.ingresos.map(function (x) { return x.monto; })), fijos = sum(m.conceptos.map(function (c) { return c.fijo; })), vars = sum(m.conceptos.map(function (c) { return c.variable; }));
     var cuentas = sum(m.cuentas.map(function (x) { return x.monto; })), eg = m.egManual == null ? vars : m.egManual;
-    var cat = { P: 0, R: 0, A: 0 }, pagado = 0;
-    m.conceptos.forEach(function (c) { var t = (c.fijo || 0) + (c.variable || 0); cat[c.cat] = (cat[c.cat] || 0) + t; if (c.ok) pagado += t; });
-    return { ing: ing, fijos: fijos, vars: vars, gastos: fijos + vars, saldoMensual: ing - fijos, despues: ing - fijos - vars, cuentas: cuentas, eg: eg, saldoCuentas: cuentas - eg, cat: cat, pagado: pagado };
+    var cat = { P: 0, R: 0, A: 0 }, pagado = 0, falta = 0, nPag = 0;
+    m.conceptos.forEach(function (c) { var t = (c.fijo || 0) + (c.variable || 0), pg = pagadoDe(c); cat[c.cat] = (cat[c.cat] || 0) + t; pagado += pg; if (c.ok) nPag++; if (!c.ok) falta += Math.max(0, t - pg); });
+    var disp = ing + cuentas, gastos = fijos + vars;
+    return { ing: ing, fijos: fijos, vars: vars, gastos: gastos, saldoMensual: ing - fijos, despues: ing - fijos - vars, cuentas: cuentas, eg: eg, saldoCuentas: cuentas - eg, cat: cat, pagado: pagado, falta: falta, nPag: nPag, disp: disp, saldoAct: disp - pagado, margen: disp - pagado - falta, margenPlan: disp - gastos };
   }
 
   // ---------- Cambios con deshacer ----------
@@ -86,24 +108,31 @@
   }
   function filaConcepto(c) {
     var t = (c.fijo || 0) + (c.variable || 0);
-    return '<tr data-id="' + c.id + '" class="' + (c.ok ? 'done' : '') + '" draggable="false"><td><span class="drag" data-act="drag" title="Arrastra para ordenar">⠿</span></td>' +
-      '<td><input type="checkbox" data-f="ok"' + (c.ok ? ' checked' : '') + ' title="Marcar como pagado" aria-label="Pagado"></td>' +
+    var pg = pagadoDe(c);
+    return '<tr data-id="' + c.id + '" class="' + (c.ok && !enMachote ? 'done' : '') + '" draggable="false"><td><span class="drag" data-act="drag" title="Arrastra para ordenar">⠿</span></td>' +
+      (enMachote ? '' : '<td><input type="checkbox" data-f="ok"' + (c.ok ? ' checked' : '') + ' title="Marcar como pagado" aria-label="Pagado"></td>') +
       '<td class="nmc"><input class="nm" data-f="nombre" value="' + esc(c.nombre) + '" style="width:100%;border:1px solid transparent;border-radius:7px;padding:6px 8px;background:transparent" aria-label="Concepto"></td>' +
       '<td><button class="cat ' + c.cat + '" data-act="cat" title="Cambiar categoría">' + CATS[c.cat] + '</button></td>' +
       '<td class="n"><input class="num' + (c.variable ? '' : ' zero') + '" data-f="variable" value="' + grupos(c.variable || 0) + '" inputmode="decimal" aria-label="Variable"></td>' +
       '<td class="n"><input class="num' + (c.fijo ? '' : ' zero') + '" data-f="fijo" value="' + grupos(c.fijo || 0) + '" inputmode="decimal" aria-label="Fijo"></td>' +
-      '<td class="n t" data-k="rt:' + c.id + '">' + plata(t) + '</td><td><button class="x" data-act="del" title="Quitar concepto" aria-label="Quitar">✕</button></td></tr>';
+      '<td class="n t" data-k="rt:' + c.id + '">' + plata(t) + '</td>' +
+      (enMachote ? '' : '<td class="n"><input class="num' + (pg ? '' : ' zero') + '" data-f="pag" value="' + grupos(pg) + '" inputmode="decimal" title="Lo que realmente pagaste" aria-label="Pagado"></td>') +
+      '<td><button class="x" data-act="del" title="Quitar concepto" aria-label="Quitar">✕</button></td></tr>';
   }
   function pintar() {
+    if (asegurarMachotes()) guardar();
     var b = P(), m = M(), meses = mesesOrdenados(), i = meses.indexOf(b.mes);
     var tabs = D.orden.map(function (id) { return '<button class="tab' + (id === D.activo ? ' on' : '') + '" data-act="bud" data-id="' + id + '">' + esc(D.p[id].nombre) + '</button>'; }).join('');
     var lista = m.conceptos.slice(); if (ordenMonto) lista.sort(function (a, c) { return ((c.fijo || 0) + (c.variable || 0)) - ((a.fijo || 0) + (a.variable || 0)); });
     $app.innerHTML =
       '<div class="top"><span class="logo">Presupuesto</span><div class="tabs">' + tabs + '<button class="tab add" data-act="nbud">+ Nuevo</button></div><span class="sp"></span>' +
       '<button class="tbtn" data-act="undo" title="Ctrl+Z">Deshacer</button><button class="tbtn" data-act="csv">Exportar mes (CSV)</button><button class="tbtn" data-act="exp">Respaldo</button><button class="tbtn" data-act="imp" title="Respaldo (.json) o Excel (.xlsx) con el formato del presupuesto">Importar</button><button class="tbtn" data-act="print">Imprimir</button>' + (PRIV ? '<button class="tbtn" data-act="salir">Salir</button>' : '<button class="tbtn" data-act="entrar">Entrar a mi cuenta</button>') + '</div>' +
-      '<div class="wrap"><div class="mesbar"><button class="nav" data-act="prev" ' + (i <= 0 ? 'disabled' : '') + ' aria-label="Mes anterior">‹</button><h1 class="serif">' + nombreMes(b.mes) + '</h1><button class="nav" data-act="next" ' + (i >= meses.length - 1 ? 'disabled' : '') + ' aria-label="Mes siguiente">›</button>' +
+      '<div class="wrap">' + (enMachote ?
+      '<div class="mesbar"><h1 class="serif">Machote</h1><button class="btn" data-act="salirmachote">Volver a ' + nombreMes(b.mes) + '</button><button class="btn ghost sm" data-act="machotedesde">Tomar los datos de un mes</button><span class="sp"></span><button class="btn ghost sm" data-act="ren">Renombrar presupuesto</button></div>' +
+      '<div class="machban"><b>Estás editando el machote de «' + esc(b.nombre) + '».</b> Es la plantilla de los meses nuevos: solo cambia cuando la editas aquí. Lo que marques o pagues en un mes no la modifica, y los meses que ya existen tampoco cambian.</div>' :
+      '<div class="mesbar"><button class="nav" data-act="prev" ' + (i <= 0 ? 'disabled' : '') + ' aria-label="Mes anterior">‹</button><h1 class="serif">' + nombreMes(b.mes) + '</h1><button class="nav" data-act="next" ' + (i >= meses.length - 1 ? 'disabled' : '') + ' aria-label="Mes siguiente">›</button>' +
       '<select class="sel" data-act="mes" aria-label="Ir al mes">' + meses.slice().reverse().map(function (k) { return '<option value="' + k + '"' + (k === b.mes ? ' selected' : '') + '>' + nombreMes(k) + '</option>'; }).join('') + '</select>' +
-      '<button class="btn" data-act="nmes">+ Nuevo mes</button><span class="sp"></span><button class="btn ghost sm" data-act="ren">Renombrar presupuesto</button><button class="btn ghost sm" data-act="delmes">Eliminar este mes</button></div>' +
+      '<button class="btn" data-act="nmes">+ Nuevo mes</button><button class="btn ghost sm" data-act="machote" title="La plantilla con la que se crean los meses nuevos">Editar machote</button><span class="sp"></span><button class="btn ghost sm" data-act="ren">Renombrar presupuesto</button><button class="btn ghost sm" data-act="delmes">Eliminar este mes</button></div>') +
       '<div class="kpis" id="kpis"></div>' +
       '<div class="grid"><div class="left">' +
         '<div class="card"><h2>Ingresos fijos</h2><div id="ing">' + m.ingresos.map(function (x) { return filaMini(x, 'ingresos'); }).join('') + '</div><button class="addrow" data-act="add" data-lista="ingresos">+ Agregar ingreso</button>' +
@@ -113,15 +142,15 @@
         '<div class="row" style="margin-top:6px"><span style="flex:1">Gastos variables por pagar</span><input class="num" data-f="egManual" id="egm" inputmode="decimal" aria-label="Egresos"></div><div class="hint" id="egh"></div>' +
         '<div class="tot" style="border-top:0;margin-top:2px;padding-top:2px"><span>Saldo</span><span class="big" data-k="saldoCuentas"></span></div></div>' +
       '</div><div class="mid"><div class="card"><h2>Gastos del mes <small>Variable: lo que se va gastando · Fijo: lo que se paga todos los meses</small></h2>' +
-        (m.conceptos.length ? '<table><thead><tr><th></th><th></th><th class="l">Concepto</th><th class="l">Categoría</th><th>Variable</th><th>Fijo</th><th><button data-act="orden" title="Ordenar por monto">' + (ordenMonto ? 'Total ▾' : 'Total') + '</button></th><th></th></tr></thead><tbody id="tb">' + lista.map(filaConcepto).join('') + '</tbody>' +
-        '<tfoot><tr class="sumrow"><td colspan="4" class="lbl">SALDO PARCIAL</td><td class="n" data-k="vars"></td><td class="n" data-k="fijos"></td><td class="n t" data-k="gastos"></td><td></td></tr>' +
-        '<tr class="sumrow"><td colspan="4" class="lbl">SALDO TOTAL <span class="hint">(variable + fijo)</span></td><td colspan="2"></td><td class="n t" data-k="gastos2"></td><td></td></tr></tfoot></table>' : '<div class="empty">Agrega tu primer concepto de gasto.</div>') +
+        (m.conceptos.length ? '<table><thead><tr><th></th>' + (enMachote ? '' : '<th></th>') + '<th class="l">Concepto</th><th class="l">Categoría</th><th>Variable</th><th>Fijo</th><th><button data-act="orden" title="Ordenar por monto">' + (ordenMonto ? 'Total ▾' : 'Total') + '</button></th>' + (enMachote ? '' : '<th>Pagado</th>') + '<th></th></tr></thead><tbody id="tb">' + lista.map(filaConcepto).join('') + '</tbody>' +
+        '<tfoot><tr class="sumrow"><td colspan="' + (enMachote ? 3 : 4) + '" class="lbl">SALDO PARCIAL</td><td class="n" data-k="vars"></td><td class="n" data-k="fijos"></td><td class="n t" data-k="gastos"></td>' + (enMachote ? '' : '<td class="n t" data-k="pagtot"></td>') + '<td></td></tr>' +
+        '<tr class="sumrow"><td colspan="' + (enMachote ? 3 : 4) + '" class="lbl">SALDO TOTAL <span class="hint">(variable + fijo)</span></td><td colspan="2"></td><td class="n t" data-k="gastos2"></td>' + (enMachote ? '' : '<td></td>') + '<td></td></tr></tfoot></table>' : '<div class="empty">Agrega tu primer concepto de gasto.</div>') +
         '<button class="addrow" data-act="add" data-lista="conceptos">+ Agregar concepto</button></div>' +
         '<div class="card"><h2>A dónde se va el dinero <small>de mayor a menor</small></h2><div class="bars" id="dest"></div></div></div>' +
-      '<div class="right"><div class="card"><h2>Regla 50 / 30 / 20 <small>porcentajes recomendados</small></h2>' +
+      '<div class="right">' + (enMachote ? '' : '<div class="card" id="ctl"></div>') + '<div class="card"><h2>Regla 50 / 30 / 20 <small>porcentajes recomendados</small></h2>' +
         '<div class="pct">' + CAT_ORDER.map(function (k) { return '<label>' + (k === 'P' ? 'Gastos primarios' : k === 'R' ? 'Prescindibles' : 'Ahorro') + '<input data-f="pct" data-k2="' + k + '" value="' + m.pct[k] + '%" inputmode="numeric"></label>'; }).join('') + '</div><div id="pctwarn"></div>' +
         '<div class="lg">Recomendado</div><div class="stack" id="stRec"></div><div class="lg">Tu mes (sobre tus ingresos)</div><div class="stack" id="stReal"></div><div class="cmp" id="cmp"></div><div class="note">Cada concepto tiene una categoría (toca la etiqueta para cambiarla). Lo que te sobra del mes cuenta como ahorro.</div></div>' +
-        '<div class="card"><h2>Mes a mes <small>' + esc(b.nombre) + '</small></h2><div id="evo"></div></div>' +
+        (enMachote ? '' : '<div class="card"><h2>Mes a mes <small>' + esc(b.nombre) + '</small></h2><div id="evo"></div></div>') +
       '</div></div></div>';
     refrescar();
   }
@@ -130,15 +159,31 @@
     var m = M(), t = calc(m), q = function (k) { return document.querySelector('[data-k="' + k + '"]'); };
     function set(k, v, signo) { var e = q(k); if (!e) return; e.textContent = plata(v); if (signo) e.className = (e.className.replace(/\b(neg|pos)\b/g, '') + (v < 0 ? ' neg' : ' pos')).trim(); }
     set('egfijos', -t.fijos); set('saldoMensual', t.saldoMensual, true); set('cuentas', t.cuentas); set('saldoCuentas', t.saldoCuentas, true);
-    set('vars', t.vars); set('fijos', t.fijos); set('gastos', t.gastos); set('gastos2', t.gastos);
+    set('vars', t.vars); set('fijos', t.fijos); set('gastos', t.gastos); set('gastos2', t.gastos); set('pagtot', t.pagado);
     m.conceptos.forEach(function (c) { var e = q('rt:' + c.id); if (e) e.textContent = plata((c.fijo || 0) + (c.variable || 0)); });
     var egm = document.getElementById('egm'); if (egm && document.activeElement !== egm) egm.value = m.egManual == null ? grupos(t.vars) : grupos(m.egManual);
     var egh = document.getElementById('egh'); if (egh) egh.innerHTML = m.egManual == null ? 'Automático: suma de los gastos variables. Escribe otro monto para cambiarlo.' : 'Monto manual. <a href="#" data-act="egauto">Volver a automático</a>';
-    var pp = t.gastos ? Math.round(t.pagado / t.gastos * 100) : 0;
+    var pp = t.gastos ? Math.min(100, Math.round(t.pagado / t.gastos * 100)) : 0;
     document.getElementById('kpis').innerHTML =
       '<div class="kpi main"><div class="l">Saldo mensual (ingresos − gastos fijos)</div><div class="v ' + (t.saldoMensual < 0 ? 'neg' : 'pos') + '">' + plata(t.saldoMensual) + '</div><div class="sub">Después de gastos variables: <b class="' + (t.despues < 0 ? 'neg' : 'pos') + '">' + plata(t.despues) + '</b></div></div>' +
       '<div class="kpi"><div class="l">Ingresos</div><div class="v">' + plata(t.ing) + '</div></div><div class="kpi"><div class="l">Gastos fijos</div><div class="v">' + plata(t.fijos) + '</div></div><div class="kpi"><div class="l">Gastos variables</div><div class="v">' + plata(t.vars) + '</div></div>' +
-      '<div class="kpi"><div class="l">Pagado</div><div class="v">' + pp + '%</div><div class="prog"><i style="width:' + pp + '%"></i></div><div class="hint" style="margin-top:5px">' + plata(t.pagado) + ' de ' + plata(t.gastos) + '</div></div>';
+      (enMachote ? '' : '<div class="kpi"><div class="l">Pagado</div><div class="v">' + pp + '%</div><div class="prog"><i style="width:' + pp + '%"></i></div><div class="hint" style="margin-top:5px">' + plata(t.pagado) + ' de ' + plata(t.gastos) + '</div></div>');
+    // control de pagos: saldo que va quedando frente a lo que falta y al total del mes
+    var ctl = document.getElementById('ctl');
+    if (ctl) {
+      var mxb = Math.max(1, t.saldoAct, t.falta, t.gastos), dif = t.margen - t.margenPlan, tot = function (a, b2, extra) { return '<div class="tot"><span>' + a + '</span><span' + (extra ? ' class="' + extra + '"' : '') + '>' + b2 + '</span></div>'; };
+      ctl.innerHTML = '<h2>Control de pagos <small>saldo vs. lo que falta</small></h2>' +
+        tot('Dinero con el que cuentas <span class="hint">(ingresos + disponible)</span>', plata(t.disp)) +
+        tot('Total a pagar este mes', plata(t.gastos)) +
+        tot('Ya pagado <span class="hint">(' + t.nPag + ' de ' + m.conceptos.length + ' conceptos)</span>', plata(t.pagado)) +
+        '<div class="tot"><span><b>SALDO QUE VA QUEDANDO</b></span><span class="big ' + (t.saldoAct < 0 ? 'neg' : 'pos') + '">' + plata(t.saldoAct) + '</span></div>' +
+        '<div class="bars ctlb"><div class="b"><span>Saldo que queda</span><span class="t"><i style="width:' + Math.max(0, t.saldoAct) / mxb * 100 + '%;background:var(--pos)"></i></span><span>' + plata(t.saldoAct) + '</span></div>' +
+        '<div class="b"><span>Falta por pagar</span><span class="t"><i style="width:' + t.falta / mxb * 100 + '%;background:var(--R)"></i></span><span>' + plata(t.falta) + '</span></div>' +
+        '<div class="b"><span>Total del mes</span><span class="t"><i style="width:' + t.gastos / mxb * 100 + '%;background:var(--line)"></i></span><span>' + plata(t.gastos) + '</span></div></div>' +
+        (t.margen >= 0 ? '<div class="ctlv pos">Con lo que queda alcanza para lo que falta. Al terminar de pagar sobrarían <b>' + plata(t.margen) + '</b>.</div>' : '<div class="ctlv neg">Con lo que queda no alcanza: al terminar de pagar faltarían <b>' + plata(-t.margen) + '</b>.</div>') +
+        '<div class="hint" style="margin-top:6px">Lo planeado era terminar el mes con ' + plata(t.margenPlan) + (dif === 0 ? ' y vas igual.' : dif > 0 ? ': vas ' + plata(dif) + ' por encima de lo planeado.' : ': vas ' + plata(-dif) + ' por debajo de lo planeado.') + '</div>' +
+        '<div class="hint" style="margin-top:4px">Marca un concepto como pagado, o escribe en «Pagado» lo que realmente pagaste (puede ser distinto de lo planeado).</div>';
+    }
     // regla 50/30/20
     var pc = m.pct, tp = (pc.P || 0) + (pc.R || 0) + (pc.A || 0), base = t.ing;
     document.getElementById('pctwarn').innerHTML = tp === 100 ? '' : '<div class="warn" style="margin:-4px 0 8px;font-size:.82rem">Los tres porcentajes suman ' + tp + '%, deberían sumar 100%.</div>';
@@ -156,7 +201,7 @@
     document.getElementById('dest').innerHTML = arr.length ? arr.map(function (x) { return '<div class="b"><span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap" title="' + esc(x.n) + '">' + esc(x.n) + '</span><span class="t"><i style="width:' + (x.v / mx * 100) + '%;background:var(--' + x.cat + ')"></i></span><span>' + plata(x.v) + '</span></div>'; }).join('') : '<div class="empty">Aún no hay montos.</div>';
     // evolución
     var ks = mesesOrdenados().slice(-8), datos = ks.map(function (k) { var c = calc(P().meses[k]); return { k: k, ing: c.ing, g: c.gastos, s: c.ing - c.gastos }; }), top = Math.max(1, Math.max.apply(null, datos.map(function (d) { return Math.max(d.ing, d.g); })));
-    document.getElementById('evo').innerHTML = datos.length < 2 ? '<div class="empty">Cuando tengas más de un mes, aquí verás cómo van tus ingresos, gastos y saldo.</div>' :
+    var evoEl = document.getElementById('evo'); if (evoEl) evoEl.innerHTML = datos.length < 2 ? '<div class="empty">Cuando tengas más de un mes, aquí verás cómo van tus ingresos, gastos y saldo.</div>' :
       '<div style="display:flex;gap:10px;align-items:flex-end;height:120px">' + datos.map(function (d) { return '<div style="flex:1;display:flex;gap:3px;align-items:flex-end;height:100%"><i title="Ingresos ' + plata(d.ing) + '" style="flex:1;background:var(--line);height:' + Math.max(2, d.ing / top * 100) + '%;border-radius:4px 4px 0 0"></i><i title="Gastos ' + plata(d.g) + '" style="flex:1;background:var(--brand);height:' + Math.max(2, d.g / top * 100) + '%;border-radius:4px 4px 0 0"></i></div>'; }).join('') + '</div>' +
       '<div style="display:flex;gap:10px;margin-top:6px">' + datos.map(function (d) { return '<div style="flex:1;text-align:center;font-size:.74rem;font-weight:700">' + MESES[Number(d.k.split('-')[1]) - 1].slice(0, 3) + '<div class="' + (d.s < 0 ? 'neg' : 'pos') + '" style="font-weight:600">' + (d.s < 0 ? '-' : '') + grupos(Math.abs(d.s) / 1000) + 'k</div></div>'; }).join('') + '</div><div class="hint" style="margin-top:8px"><b style="color:#9aa8b2">■</b> Ingresos &nbsp; <b style="color:var(--brand)">■</b> Gastos &nbsp; Abajo: saldo del mes</div>';
   }
@@ -170,7 +215,15 @@
     if (f === 'pct') { var k = el.dataset.k2, v = leerMonto(el.value); if (v == null || v < 0 || v > 100) { el.value = m.pct[k] + '%'; return; } mut(function () { m.pct[k] = v; }, false); el.value = v + '%'; return; }
     if (f === 'egManual') { var txt = el.value.trim(); if (txt === '') { mut(function () { m.egManual = null; }, false); return; } var vv = leerMonto(txt); if (vv == null) { aviso('No entendí ese monto.'); refrescar(); return; } mut(function () { m.egManual = vv; }, false); el.value = grupos(vv); refrescar(); return; }
     if (!fila) return; var id = fila.dataset.id, lista = fila.dataset.lista || 'conceptos', item = buscar(m[lista], id); if (!item) return;
-    if (f === 'ok') { mut(function () { item.ok = el.checked; }, false); fila.classList.toggle('done', el.checked); return; }
+    if (f === 'ok') {
+      mut(function () { item.ok = el.checked; if (!el.checked) item.pag = null; }, false); fila.classList.toggle('done', el.checked);
+      var ip = fila.querySelector('[data-f="pag"]'); if (ip) { ip.value = grupos(pagadoDe(item)); ip.classList.toggle('zero', !pagadoDe(item)); } refrescar(); return; }
+    if (f === 'pag') {
+      var tx = el.value.trim(), tt = (item.fijo || 0) + (item.variable || 0), pv = tx === '' ? null : leerMonto(tx);
+      if (tx !== '' && (pv == null || pv < 0)) { aviso('No entendí ese monto. Puedes escribir 12000, 12k o 5000+3000.'); el.value = grupos(pagadoDe(item)); return; }
+      mut(function () { item.pag = pv; item.ok = pv != null && pv >= tt && tt > 0; }, false);
+      el.value = grupos(pagadoDe(item)); el.classList.toggle('zero', !pagadoDe(item)); fila.classList.toggle('done', item.ok);
+      var ck = fila.querySelector('[data-f="ok"]'); if (ck) ck.checked = item.ok; refrescar(); return; }
     if (f === 'nombre') { mut(function () { item.nombre = el.value.trim(); }, false); return; }
     var val = leerMonto(el.value); if (val == null) { aviso('No entendí ese monto. Puedes escribir 12000, 12k o 5000+3000.'); el.value = grupos(item[f] || 0); return; }
     mut(function () { item[f] = val; }, false); el.value = grupos(val); el.classList.toggle('zero', !val);
@@ -183,8 +236,11 @@
   $app.addEventListener('focusin', function (e) { if (e.target.matches('input.num, input[data-f="pct"]')) setTimeout(function () { e.target.select(); }, 0); });
   $app.addEventListener('click', function (e) {
     var el = e.target.closest('[data-act]'); if (!el) return; var act = el.dataset.act, m = M(), b = P(); if (act === 'mes') return;
-    if (act === 'bud') { D.activo = el.dataset.id; guardar(); pintar(); }
+    if (act === 'bud') { enMachote = false; D.activo = el.dataset.id; guardar(); pintar(); }
     else if (act === 'nbud') nuevoPresupuesto();
+    else if (act === 'machote') { enMachote = true; pintar(); window.scrollTo(0, 0); }
+    else if (act === 'salirmachote') { enMachote = false; pintar(); }
+    else if (act === 'machotedesde') machoteDesdeMes();
     else if (act === 'ren') renombrar();
     else if (act === 'undo') deshacer();
     else if (act === 'print') window.print();
@@ -235,9 +291,30 @@
   function nuevoMes() {
     var b = P(), ks = mesesOrdenados(), ult = ks[ks.length - 1], p = ult.split('-'), d = new Date(Number(p[0]), Number(p[1]), 1), k = keyDe(d);
     dialogo('<h3>Nuevo mes</h3><label class="f">Mes<select id="nm">' + (function () { var o = ''; for (var i = -1; i < 12; i++) { var dd = new Date(Number(p[0]), Number(p[1]) - 1 + i + 1, 1), kk = keyDe(dd); if (!b.meses[kk]) o += '<option value="' + kk + '"' + (kk === k ? ' selected' : '') + '>' + nombreMes(kk) + '</option>'; } return o; })() + '</select></label>' +
-      '<label class="f" style="display:flex;gap:8px;align-items:center;font-weight:500"><input type="checkbox" id="nc" checked> Copiar rubros y montos de ' + nombreMes(b.mes) + ' (los pagados se desmarcan)</label>', function () {
-      var kk = document.getElementById('nm').value, copiar = document.getElementById('nc').checked;
-      mut(function () { var nuevo = copiar ? clonar(M()) : mesVacio(Object.keys(b.meses).length === 0); if (copiar) { nuevo.conceptos.forEach(function (c) { c.ok = false; }); } else { var base = clonar(M()); nuevo.ingresos = base.ingresos.map(function (x) { x.monto = 0; x.id = uid(); return x; }); nuevo.conceptos = base.conceptos.map(function (c) { c.variable = 0; c.fijo = 0; c.ok = false; c.id = uid(); return c; }); nuevo.cuentas = base.cuentas.map(function (x) { x.monto = 0; x.id = uid(); return x; }); } if (copiar) { ['ingresos', 'conceptos', 'cuentas'].forEach(function (l) { nuevo[l].forEach(function (x) { x.id = uid(); }); }); } nuevo.egManual = null; b.meses[kk] = nuevo; b.mes = kk; });
+      '<label class="f">Empezar con<select id="nf"><option value="mach">El machote (rubros y montos de la plantilla)</option><option value="ceros">Los rubros del machote, sin montos</option><option value="copia">Copiar de ' + nombreMes(b.mes) + ' (rubros y montos)</option></select></label>' +
+      '<p class="hint">El machote es la plantilla de «' + esc(b.nombre) + '». Los pagos que marques en un mes nunca cambian el machote; solo lo cambias tú con «Editar machote».</p>', function () {
+      var kk = document.getElementById('nm').value, modo = document.getElementById('nf').value;
+      if (!kk) { aviso('Ya existen todos los meses disponibles.'); return false; }
+      mut(function () {
+        var nuevo;
+        if (modo === 'copia') {
+          nuevo = clonar(b.meses[b.mes]); nuevo.egManual = null;
+          ['ingresos', 'conceptos', 'cuentas'].forEach(function (l) { nuevo[l].forEach(function (x) { x.id = uid(); delete x.pag; if (l === 'conceptos') x.ok = false; }); });
+        } else {
+          nuevo = mesDesdeMachote(b);
+          if (modo === 'ceros') { nuevo.ingresos.forEach(function (x) { x.monto = 0; }); nuevo.cuentas.forEach(function (x) { x.monto = 0; }); nuevo.conceptos.forEach(function (c) { c.variable = 0; c.fijo = 0; }); }
+        }
+        b.meses[kk] = nuevo; b.mes = kk;
+      });
+    });
+  }
+  function machoteDesdeMes() {
+    var b = P(), ks = mesesOrdenados().reverse();
+    dialogo('<h3>Tomar los datos de un mes</h3><label class="f">Mes<select id="mm">' + ks.map(function (k) { return '<option value="' + k + '"' + (k === b.mes ? ' selected' : '') + '>' + nombreMes(k) + '</option>'; }).join('') + '</select></label>' +
+      '<p class="hint">El machote actual se reemplaza por los rubros y montos de ese mes (sin lo pagado). Los meses que ya existen no cambian. Puedes deshacerlo justo después.</p>', function () {
+      var k = document.getElementById('mm').value;
+      mut(function () { b.machote = limpiarParaMachote(clonar(b.meses[k])); });
+      aviso('Machote actualizado con los datos de ' + nombreMes(k) + '.', 'Deshacer', deshacer);
     });
   }
   function eliminarMes() {
@@ -249,7 +326,7 @@
   function nuevoPresupuesto() {
     dialogo('<h3>Nuevo presupuesto</h3><label class="f">Nombre<input type="text" id="np" value="Presupuesto ' + (D.orden.length + 1) + '"></label><label class="f">Empezar con<select id="nt"><option value="blanco">Todo en blanco</option><option value="copia">Los mismos rubros de «' + esc(P().nombre) + '» (sin montos)</option></select></label>', function () {
       var nom = document.getElementById('np').value.trim() || 'Presupuesto', tipo = document.getElementById('nt').value, id = uid(), k = keyDe(new Date()), mm;
-      if (tipo === 'copia') { mm = clonar(M()); mm.ingresos.forEach(function (x) { x.id = uid(); x.monto = 0; }); mm.conceptos.forEach(function (c) { c.id = uid(); c.variable = 0; c.fijo = 0; c.ok = false; }); mm.cuentas.forEach(function (x) { x.id = uid(); x.monto = 0; }); mm.egManual = null; } else mm = mesVacio(false);
+      if (tipo === 'copia') { mm = clonar(M()); mm.ingresos.forEach(function (x) { x.id = uid(); x.monto = 0; }); mm.conceptos.forEach(function (c) { c.id = uid(); c.variable = 0; c.fijo = 0; c.ok = false; delete c.pag; }); mm.cuentas.forEach(function (x) { x.id = uid(); x.monto = 0; }); mm.egManual = null; } else mm = mesVacio(false);
       mut(function () { var o = {}; o[k] = mm; D.p[id] = { nombre: nom, meses: o, mes: k }; D.orden.push(id); D.activo = id; });
     });
   }
@@ -260,10 +337,10 @@
   function csvMes() {
     var m = M(), t = calc(m), q = function (s) { return '"' + String(s).replace(/"/g, '""') + '"'; }, L = [];
     L.push([q(P().nombre), q(nombreMes(P().mes))].join(','), '', 'INGRESOS FIJOS'); m.ingresos.forEach(function (x) { L.push([q(x.nombre), x.monto].join(',')); });
-    L.push([q('Egresos fijos'), -t.fijos].join(','), [q('SALDO MENSUAL'), t.saldoMensual].join(','), '', ['Concepto', 'Categoría', 'Variable', 'Fijo', 'Total', 'Pagado'].map(q).join(','));
-    m.conceptos.forEach(function (c) { L.push([q(c.nombre), q(CATS[c.cat]), c.variable, c.fijo, c.variable + c.fijo, c.ok ? 'Sí' : 'No'].join(',')); });
-    L.push([q('SALDO PARCIAL'), '', t.vars, t.fijos, t.gastos, ''].join(','), '', 'DINERO DISPONIBLE'); m.cuentas.forEach(function (x) { L.push([q(x.nombre), x.monto].join(',')); });
-    L.push([q('Total disponible'), t.cuentas].join(','), [q('Gastos variables por pagar'), -t.eg].join(','), [q('Saldo'), t.saldoCuentas].join(','));
+    L.push([q('Egresos fijos'), -t.fijos].join(','), [q('SALDO MENSUAL'), t.saldoMensual].join(','), '', ['Concepto', 'Categoría', 'Variable', 'Fijo', 'Total', 'Pagado', 'Monto pagado'].map(q).join(','));
+    m.conceptos.forEach(function (c) { L.push([q(c.nombre), q(CATS[c.cat]), c.variable, c.fijo, c.variable + c.fijo, c.ok ? 'Sí' : 'No', pagadoDe(c)].join(',')); });
+    L.push([q('SALDO PARCIAL'), '', t.vars, t.fijos, t.gastos, '', t.pagado].join(','), '', 'DINERO DISPONIBLE'); m.cuentas.forEach(function (x) { L.push([q(x.nombre), x.monto].join(',')); });
+    L.push([q('Total disponible'), t.cuentas].join(','), [q('Gastos variables por pagar'), -t.eg].join(','), [q('Saldo'), t.saldoCuentas].join(','), '', 'CONTROL DE PAGOS', [q('Dinero con el que cuentas (ingresos + disponible)'), t.disp].join(','), [q('Total a pagar'), t.gastos].join(','), [q('Ya pagado'), t.pagado].join(','), [q('Saldo que va quedando'), t.saldoAct].join(','), [q('Falta por pagar'), t.falta].join(','));
     descargar('presupuesto-' + P().mes + '.csv', 'text/csv;charset=utf-8', '﻿' + L.join('\r\n')); aviso('Listo: se abre directo en Excel.');
   }
   // ---------- Importar Excel (.xlsx con el mismo formato del presupuesto) ----------
