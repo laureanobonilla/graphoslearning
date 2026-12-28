@@ -133,6 +133,7 @@ summary{cursor:pointer;min-height:44px;display:flex;align-items:center}
 .addv{display:flex;gap:8px;margin-top:18px;max-width:520px}
 .roles{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:12px}
 .esq{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px;margin:12px 0 18px}.ep{background:var(--card);border:1px solid var(--line);border-top:4px solid var(--plum);border-radius:12px;padding:10px 14px}.ep h4{margin:0 0 6px;font-size:16px}.ep ul{margin:0;padding-left:0;list-style:none;border-left:2px solid var(--line)}.ep li{padding:4px 0 4px 12px}.ep .empty{margin:0;font-size:13px;padding:0}.ep.sp{border-top-color:var(--mute);border-style:dashed}
+.vrow{display:grid;grid-template-columns:150px 1fr;gap:10px;padding:8px 0;border-top:1px solid var(--line);align-items:start}.vrow>b{font-size:13px}.vno{color:var(--acc2);font-size:13px}.vsi{color:var(--ok);font-size:13px;font-weight:700}.addvac{display:flex;gap:6px;margin-top:4px}.addvac input{flex:1;min-width:0}@media(max-width:560px){.vrow{grid-template-columns:1fr}}
 .en{margin:4px 0 10px;padding-left:18px}.en li{margin:4px 0}.en li.q{color:var(--acc2)}.en li.ok{color:var(--ok)}.esqv h4{margin:14px 0 4px}.esqv p{margin:4px 0}
 .rc{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;display:flex;flex-direction:column;gap:6px}
 .rc input{font-weight:700;border:0;background:none;font-size:17px;padding:4px 0}
@@ -230,7 +231,7 @@ const T=(t,o={})=>({id:nid(),t,done:false,off:false,...o});
 const HZ=['corto plazo','mediano plazo','largo plazo'];
 const PE=[['1s','1 semana'],['2s','2 semanas'],['3s','3 semanas'],['4s','4 semanas'],['1m','1 mes'],['2m','2 meses']];
 const PL=[['3m','3 meses'],['6m','6 meses'],['1a','1 año'],['2a','2 años'],['3a','3 años'],['4a','4 años'],['5a','5 años'],['10a','10 años'],['20a','20 años'],['40a','40 años']];
-const MTS=[['esp','Metas específicas'],['gen','Metas generales'],['perm','Metas permanentes'],['est','Estética e información'],['bib','Biblioteca']];
+const MTS=[['esp','Metas específicas'],['gen','Metas generales'],['perm','Metas permanentes'],['vac','Vacíos'],['est','Estética e información'],['bib','Biblioteca']];
 let MT='esp',PT='3m',PS='1s';try{MT=sessionStorage.getItem('7h-mt')||MT;PT=sessionStorage.getItem('7h-pt')||PT;PS=sessionStorage.getItem('7h-ps')||PS}catch(e){}
 if(!MTS.some(x=>x[0]===MT))MT='esp';if(PT!=='sin'&&!PL.some(x=>x[0]===PT))PT='3m';if(!PE.some(x=>x[0]===PS))PS='1s';
 /* Las CLAVES guardadas no cambian (para no romper datos ni SQL anteriores); solo los nombres:
@@ -337,14 +338,32 @@ const wkKey=()=>sumaDias(lunesDe(hoy()),7*WOFF);
 const semAct=()=>(S.W||[]).find(w=>w.k===wkKey());
 const dkDe=dia=>({'Lunes':['L'],'Martes':['M'],'Miércoles':['K'],'Jueves':['J'],'Viernes':['V'],'Sábado':['F'],'Domingo':['F'],'Fin de semana':['F'],'Lunes a viernes':['L','M','K','J','V'],'Todos los días':['L','M','K','J','V','F']})[dia]||[];
 const hechosW=it=>(it.x.match(/1/g)||[]).length;
-const VAC=[['Entregas de canciones a clientes',4,'foco','1'],['Ventas de canciones e idea de negocio',4,'foco','1'],['Estado de la Nación',3,'estudio','1'],['Casa',2,'casa','2'],['Lectura de estética',1,'estudio','2'],['Conflicto palestino-israelí',1,'estudio','2'],['Lectura de artículos: pilares',1,'estudio','2'],['Análisis: conversar con la IA o grabar audios',1,'ligero','2'],['Humor y espontaneidad',1,'ligero','3']];
+const CASA_DIA=3,esCasa=n=>/^\s*casa\s*$/i.test(n||'');
+const VAC=[['Entregas de canciones a clientes',4,'foco','1'],['Ventas de canciones e idea de negocio',4,'foco','1'],['Estado de la Nación',3,'estudio','1'],['Casa',3,'casa','2'],['Lectura de estética',1,'estudio','2'],['Conflicto palestino-israelí',1,'estudio','2'],['Lectura de artículos: pilares',1,'estudio','2'],['Análisis: conversar con la IA o grabar audios',1,'ligero','2'],['Humor y espontaneidad',1,'ligero','3']];
+/* Una sola vez: «Casa» = 3 pomodoros cada día (entre semana y fin de semana, que cuenta Sábado + Domingo = 6). */
+function migraCasa(){
+ S.MIG=S.MIG||{};if(S.MIG.casa3)return false;
+ const cs=S.B.filter(b=>esCasa(b.name));
+ let base=cs.find(b=>b.dia==='Lunes a viernes')||cs[0];
+ if(!base){base={id:nid(),name:'Casa',tipo:'casa',cant:CASA_DIA,dia:'Todos los días',rol:'',nota:'',vals:[]};S.B.push(base)}
+ else{base.dia='Todos los días';base.cant=CASA_DIA;S.B=S.B.filter(b=>b===base||!esCasa(b.name))}
+ const w0=lunesDe(hoy());
+ (S.W||[]).forEach(w=>{if(w.k<w0)return;
+  ['L','M','K','J','V','F'].forEach(d=>{const n=d==='F'?CASA_DIA*2:CASA_DIA,its=w.items.filter(i=>esCasa(i.nm)&&i.d===d);
+   if(!its.length){w.items.push({id:nid(),bid:w.vac?'vac':base.id,d,nm:'Casa',tp:'casa',pr:prio(base),x:'0'.repeat(n)});return}
+   const hechos=Math.min(n,its.reduce((a,i)=>a+hechosW(i),0)),a=its[0];
+   a.x='1'.repeat(hechos)+'0'.repeat(n-hechos);a.tp='casa';
+   if(its.length>1)w.items=w.items.filter(i=>i===a||!its.includes(i))})});
+ S.MIG.casa3=true;return true;
+}
 function crearVacaciones(){
  let w=semAct();if(w&&!w.vac&&w.items.some(i=>hechosW(i)))return -1;
  if(!w){w={k:wkKey(),items:[]};S.W.push(w)}
  w.vac=true;w.items=[];
  ['L','M','K','J','V'].forEach(d=>VAC.forEach(([nm,n,tp,pr])=>w.items.push({id:nid(),bid:'vac',d,nm,tp,pr,x:'0'.repeat(n)})));
  w.items.push({id:nid(),bid:'vac',d:'L',nm:'Revisar Supabase y que sigan activas las páginas clave',tp:'ligero',pr:'1',x:'00'});
- S.B.filter(b=>b.dia==='Fin de semana'&&nBloq(b)).forEach(b=>w.items.push({id:nid(),bid:b.id,d:'F',nm:b.name||'Bloque',tp:b.tipo,pr:prio(b),x:'0'.repeat(nBloq(b))}));
+ S.B.filter(b=>b.dia==='Fin de semana'&&nBloq(b)&&!esCasa(b.name)).forEach(b=>w.items.push({id:nid(),bid:b.id,d:'F',nm:b.name||'Bloque',tp:b.tipo,pr:prio(b),x:'0'.repeat(nBloq(b))}));
+ w.items.push({id:nid(),bid:'vac',d:'F',nm:'Casa',tp:'casa',pr:'2',x:'0'.repeat(CASA_DIA*2)});
  w.items.push({id:nid(),bid:'vac',d:'F',nm:'Estado de la Nación',tp:'estudio',pr:'2',x:'00'});
  return w.items.length;
 }
@@ -613,10 +632,32 @@ function vBib(){
  ${TBI.map(([k,l])=>{const L=S.BI.filter(b=>b.tipo===k);return `<h4 class="bg" style="margin:18px 0 6px">${l} · ${L.length}</h4>${L.length?`<div class="filas">${L.map(card).join('')}</div>`:'<p class="empty">Nada todavía.</p>'}`}).join('')}
  <form class="addbi"><select name="tp" aria-label="Tipo">${TBI.map(([k,l])=>`<option value="${k}">${l}</option>`).join('')}</select><input aria-label="Nueva lectura" placeholder="Título de la nueva lectura…"><button class="btn">Agregar</button></form>`;
 }
+function vVac(){
+ S.OB=S.OB||[];S.MG=S.MG||[];
+ const ES=new Set(PE.map(x=>x[0])),act=o=>o.estado!=='hecho',nomPl=k=>(PL.find(x=>x[0]===k)||PE.find(x=>x[0]===k)||[,k])[1];
+ const HZ=[['corto plazo',['3m','6m']],['mediano plazo',['1a','2a','3a','4a']],['largo plazo',['5a','10a','20a','40a']]];
+ const gens=S.OB.filter(o=>act(o)&&o.pl&&!ES.has(o.pl)),esps=S.OB.filter(o=>act(o)&&ES.has(o.pl));
+ const hijas=g=>gens.filter(o=>(o.mg||[]).includes(g.id)),espDe=g=>{const ids=hijas(g).map(o=>o.id);return esps.filter(e=>(e.mg||[]).includes(g.id)||(e.pg||[]).some(id=>ids.includes(id)))};
+ const lista=L=>L.length?`<ul class="en">${L.map(o=>`<li>${esc(o.name||'(sin nombre)')}</li>`).join('')}</ul>`:'';
+ const falt=g=>HZ.filter(([,ks])=>!hijas(g).some(o=>ks.includes(o.pl))).map(h=>h[0]);
+ const card=g=>{const H=hijas(g),E=espDe(g),F=falt(g),res=F.length?`<span class="vno">Falta: ${F.join(' · ')}${E.length?'':' · sin específicas'}</span>`:(E.length?'<span class="vsi">Cubierta</span>':'<span class="vno">Sin metas específicas</span>');
+  const filas=PL.map(([k,l])=>{const L=H.filter(o=>o.pl===k);return `<div class="vrow"><b>${l}</b><div>${L.length?lista(L):'<span class="vno">vacío</span>'}<form class="addvac" data-g="${g.id}" data-k="${k}"><input aria-label="Nueva meta a ${l}" placeholder="Agregar una meta a ${l}…"><button class="btn ghost">+</button></form></div></div>`}).join('');
+  return fila('vv'+g.id,g.name,res,`<p class="note">${g.def?esc(g.def):'Sin descripción.'}</p><div class="vrow"><b>Específicas (semanas)</b><div>${E.length?lista(E):'<span class="vno">ninguna en curso</span>'}</div></div>${filas}`)};
+ const sinG=gens.filter(o=>!(o.mg||[]).some(id=>S.MG.some(g=>g.id===id))),sinP=esps.filter(e=>!(e.mg||[]).length&&!(e.pg||[]).some(id=>gens.some(o=>o.id===id))),vacPl=PL.filter(([k])=>!gens.some(o=>o.pl===k));
+ const raros=[];
+ if(sinG.length)raros.push(`<h4>Metas generales sin meta permanente (${sinG.length})</h4>${lista(sinG)}`);
+ if(sinP.length)raros.push(`<h4>Metas específicas sin meta general ni permanente (${sinP.length})</h4>${lista(sinP)}`);
+ const sinPlazo=S.OB.filter(o=>act(o)&&!o.pl);if(sinPlazo.length)raros.push(`<h4>Metas sin plazo (${sinPlazo.length})</h4>${lista(sinPlazo)}`);
+ const conVacio=S.MG.filter(g=>falt(g).length).length;
+ return `<h3>Vacíos entre metas y plazos</h3><p class="note" style="max-width:64ch">Cada meta permanente debería tener metas generales en el corto plazo (3 a 6 meses), en el mediano (1 a 4 años) y en el largo (5 años o más), y metas específicas para las próximas semanas. Aquí ves dónde falta algo. Escribe en el campo de cada plazo para agregar una meta ya ligada a esa meta permanente.</p>
+ ${S.MG.length?`<p><b>${conVacio}</b> de ${S.MG.length} metas permanentes tienen algún horizonte vacío.${vacPl.length?` Plazos sin ninguna meta: ${vacPl.map(x=>x[1]).join(', ')}.`:''}</p><div class="filas">${S.MG.map(card).join('')}</div>`:'<p class="empty">Aún no hay metas permanentes.</p>'}
+ ${raros.join('')}`;
+}
 function vMet(){
  const rn=S.roles.map(r=>r.name);
  const cuerpo={
   perm:()=>vMG(),
+  vac:()=>vVac(),
   gen:()=>vObj(false),
   esp:()=>vObj(true),
   bib:()=>vBib(),
@@ -695,6 +736,7 @@ root.addEventListener('submit',e=>{e.preventDefault();const f=e.target;
   ADDW=false;render();save();toast('Bloque agregado');return}
  const inp=f.querySelector('input'),v=inp.value.trim();if(!v)return;
  if(f.classList.contains('addoe')){S.OE=S.OE||[];S.OE.push({id:nid(),ob:f.dataset.o,name:v,hecho:false,fecha:''});render();save();const n=root.querySelector('.addoe[data-o="'+f.dataset.o+'"] input');if(n)n.focus();return}
+ if(f.classList.contains('addvac')){S.OB=S.OB||[];S.OB.push({id:nid(),name:v,def:'',ini:hoy(),fin:'',estado:'activo',mg:[f.dataset.g],pg:[],pl:f.dataset.k});LK.add('fvv'+f.dataset.g);render();save();return}
  if(f.classList.contains('addob')){S.OB=S.OB||[];S.OB.push({id:nid(),name:v,def:'',ini:hoy(),fin:'',estado:'activo',mg:[],pg:[],pl:f.dataset.esp?PS:(PT==='sin'?'':PT)});render();save();const n=root.querySelector('.addob input');if(n)n.focus();return}
  if(f.classList.contains('addv')){S.V.push({id:nid(),name:v,tier:'req',def:''})}
  else if(f.classList.contains('addnt')){S.NT=S.NT||[];S.NT.push({id:nid(),name:v,fecha:hoy(),esq:'',txt:''})}
@@ -754,7 +796,7 @@ function api(opt){return token().then(t=>{opt=opt||{};opt.headers=Object.assign(
 function gate(msg,salir){root.innerHTML=`<header class="top"><div class="wrap"><div class="brand"><h1>Mi sistema · 7 hábitos</h1></div></div></header><section class="band"><div class="wrap" style="max-width:520px"><h2>Entrar</h2><p class="note">Esta página es privada. Inicia sesión con tu cuenta.</p>${msg?`<p style="color:var(--acc2);font-weight:700">${esc(msg)}</p>`:''}<button class="btn" id="gbtn" style="margin-top:14px">${salir?'Cerrar sesión':'Iniciar sesión'}</button></div></section>`;document.getElementById('gbtn').onclick=()=>salir?ID.logout():ID.open('login')}
 function cargar(){root.innerHTML='<section class="band"><div class="wrap"><p>Cargando…</p></div></section>';
  api().then(([st,j])=>{
-  if(st===200&&j.data){S=j.data;if(!S.H)S.H=[];if(!S.I)S.I=[];if(!S.MG)S.MG=[];if(!S.NT)S.NT=[];if(!S.OB)S.OB=[];if(!S.OE)S.OE=[];if(!S.B)S.B=[];if(!S.W)S.W=[];migraV();REV=j.rev||0;status('Listo · los cambios se guardan solos');render();
+  if(st===200&&j.data){S=j.data;if(!S.H)S.H=[];if(!S.I)S.I=[];if(!S.MG)S.MG=[];if(!S.NT)S.NT=[];if(!S.OB)S.OB=[];if(!S.OE)S.OE=[];if(!S.B)S.B=[];if(!S.W)S.W=[];migraV();REV=j.rev||0;const mc=migraCasa();status('Listo · los cambios se guardan solos');render();if(mc)save();
    try{const y=+sessionStorage.getItem('7h-scroll');if(y){sessionStorage.removeItem('7h-scroll');requestAnimationFrame(()=>scrollTo(0,y))}}catch(e){}
 }
   else if(st===200)gate('Aún no están cargados tus datos iniciales. Ejecuta el archivo SQL de arranque en Supabase y recarga.')
