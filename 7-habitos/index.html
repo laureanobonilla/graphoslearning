@@ -133,7 +133,7 @@ summary{cursor:pointer;min-height:44px;display:flex;align-items:center}
 .addv{display:flex;gap:8px;margin-top:18px;max-width:520px}
 .roles{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:12px}
 .esq{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px;margin:12px 0 18px}.ep{background:var(--card);border:1px solid var(--line);border-top:4px solid var(--plum);border-radius:12px;padding:10px 14px}.ep h4{margin:0 0 6px;font-size:16px}.ep ul{margin:0;padding-left:0;list-style:none;border-left:2px solid var(--line)}.ep li{padding:4px 0 4px 12px}.ep .empty{margin:0;font-size:13px;padding:0}.ep.sp{border-top-color:var(--mute);border-style:dashed}
-.vrow{display:grid;grid-template-columns:150px 1fr;gap:10px;padding:8px 0;border-top:1px solid var(--line);align-items:start}.vrow>b{font-size:13px}.vno{color:var(--acc2);font-size:13px}.vsi{color:var(--ok);font-size:13px;font-weight:700}.addvac{display:flex;gap:6px;margin-top:4px}.addvac input{flex:1;min-width:0}@media(max-width:560px){.vrow{grid-template-columns:1fr}}
+.vsug{display:flex;gap:10px;align-items:flex-start;justify-content:space-between;margin:6px 0;padding:8px 10px;border-left:3px solid var(--acc);background:var(--card);border-radius:0 8px 8px 0;font-size:13px}.vsug .btn{flex:none;padding:4px 10px}.vrow{display:grid;grid-template-columns:150px 1fr;gap:10px;padding:8px 0;border-top:1px solid var(--line);align-items:start}.vrow>b{font-size:13px}.vno{color:var(--acc2);font-size:13px}.vsi{color:var(--ok);font-size:13px;font-weight:700}.addvac{display:flex;gap:6px;margin-top:4px}.addvac input{flex:1;min-width:0}@media(max-width:560px){.vrow{grid-template-columns:1fr}}
 .en{margin:4px 0 10px;padding-left:18px}.en li{margin:4px 0}.en li.q{color:var(--acc2)}.en li.ok{color:var(--ok)}.esqv h4{margin:14px 0 4px}.esqv p{margin:4px 0}
 .rc{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;display:flex;flex-direction:column;gap:6px}
 .rc input{font-weight:700;border:0;background:none;font-size:17px;padding:4px 0}
@@ -632,6 +632,8 @@ function vBib(){
  ${TBI.map(([k,l])=>{const L=S.BI.filter(b=>b.tipo===k);return `<h4 class="bg" style="margin:18px 0 6px">${l} · ${L.length}</h4>${L.length?`<div class="filas">${L.map(card).join('')}</div>`:'<p class="empty">Nada todavía.</p>'}`}).join('')}
  <form class="addbi"><select name="tp" aria-label="Tipo">${TBI.map(([k,l])=>`<option value="${k}">${l}</option>`).join('')}</select><input aria-label="Nueva lectura" placeholder="Título de la nueva lectura…"><button class="btn">Agregar</button></form>`;
 }
+/* Sugerencias para llenar vacíos: viven en tus datos privados (S.SUG), no en este archivo público. Cada una: {r:regex del nombre de la meta permanente, pl, n, d}. */
+const SUG=()=>S.SUG||[];
 function vVac(){
  S.OB=S.OB||[];S.MG=S.MG||[];
  const ES=new Set(PE.map(x=>x[0])),act=o=>o.estado!=='hecho',nomPl=k=>(PL.find(x=>x[0]===k)||PE.find(x=>x[0]===k)||[,k])[1];
@@ -640,9 +642,10 @@ function vVac(){
  const hijas=g=>gens.filter(o=>(o.mg||[]).includes(g.id)),espDe=g=>{const ids=hijas(g).map(o=>o.id);return esps.filter(e=>(e.mg||[]).includes(g.id)||(e.pg||[]).some(id=>ids.includes(id)))};
  const lista=L=>L.length?`<ul class="en">${L.map(o=>`<li>${esc(o.name||'(sin nombre)')}</li>`).join('')}</ul>`:'';
  const falt=g=>HZ.filter(([,ks])=>!hijas(g).some(o=>ks.includes(o.pl))).map(h=>h[0]);
+ const norm=t=>(t||'').toLowerCase().trim(),sugs=(g,k)=>SUG().filter(x=>{try{return x.pl===k&&new RegExp(x.r,'i').test(norm(g.name))}catch(e){return false}}).filter(x=>!S.OB.some(o=>o.name===x.n&&(o.mg||[]).includes(g.id))).map(x=>`<div class="vsug"><span>Sugerencia: <b>${esc(x.n)}</b>. ${esc(x.d)}</span><button class="btn ghost" data-a="sugok" data-g="${g.id}" data-i="${SUG().indexOf(x)}">Agregar</button></div>`).join('');
  const card=g=>{const H=hijas(g),E=espDe(g),F=falt(g),res=F.length?`<span class="vno">Falta: ${F.join(' · ')}${E.length?'':' · sin específicas'}</span>`:(E.length?'<span class="vsi">Cubierta</span>':'<span class="vno">Sin metas específicas</span>');
-  const filas=PL.map(([k,l])=>{const L=H.filter(o=>o.pl===k);return `<div class="vrow"><b>${l}</b><div>${L.length?lista(L):'<span class="vno">vacío</span>'}<form class="addvac" data-g="${g.id}" data-k="${k}"><input aria-label="Nueva meta a ${l}" placeholder="Agregar una meta a ${l}…"><button class="btn ghost">+</button></form></div></div>`}).join('');
-  return fila('vv'+g.id,g.name,res,`<p class="note">${g.def?esc(g.def):'Sin descripción.'}</p><div class="vrow"><b>Específicas (semanas)</b><div>${E.length?lista(E):'<span class="vno">ninguna en curso</span>'}</div></div>${filas}`)};
+  const filas=PL.map(([k,l])=>{const L=H.filter(o=>o.pl===k);return `<div class="vrow"><b>${l}</b><div>${L.length?lista(L):'<span class="vno">vacío</span>'}${sugs(g,k)}<form class="addvac" data-g="${g.id}" data-k="${k}"><input aria-label="Nueva meta a ${l}" placeholder="Agregar una meta a ${l}…"><button class="btn ghost">+</button></form></div></div>`}).join('');
+  return fila('vv'+g.id,g.name,res,`<p class="note">${g.def?esc(g.def):'Sin descripción.'}</p><div class="vrow"><b>Específicas (semanas)</b><div>${E.length?lista(E):'<span class="vno">ninguna en curso</span>'}${sugs(g,'1s')}</div></div>${filas}`)};
  const sinG=gens.filter(o=>!(o.mg||[]).some(id=>S.MG.some(g=>g.id===id))),sinP=esps.filter(e=>!(e.mg||[]).length&&!(e.pg||[]).some(id=>gens.some(o=>o.id===id))),vacPl=PL.filter(([k])=>!gens.some(o=>o.pl===k));
  const raros=[];
  if(sinG.length)raros.push(`<h4>Metas generales sin meta permanente (${sinG.length})</h4>${lista(sinG)}`);
@@ -763,6 +766,7 @@ root.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b||b.
  else if(a==='pt'){PT=b.dataset.k;try{sessionStorage.setItem('7h-pt',PT)}catch(e){}render()}
  else if(a==='delbi'){del(S.BI,S.BI.find(x=>x.id===b.closest('.vc').dataset.bi),'Lectura')}
  else if(a==='deltm'){del(S.TM,S.TM.find(x=>x.id===b.closest('.vc').dataset.tm),'Tema')}
+ else if(a==='sugok'){const g=S.MG.find(x=>x.id===b.dataset.g),x=SUG()[+b.dataset.i];if(g&&x){S.OB.push({id:nid(),name:x.n,def:x.d,ini:hoy(),fin:'',estado:'activo',mg:[g.id],pg:[],pl:x.pl});LK.add('fvv'+g.id);render();save()}}
  else if(a==='delmg'){del(S.MG,S.MG.find(x=>x.id===b.closest('.vc').dataset.g),'Meta permanente')}
  else if(a==='iest'){const i=S.I.find(x=>x.id===b.closest('.ic').dataset.i);i.estado=b.dataset.e;render();save()}
  else if(a==='deli'){del(S.I,S.I.find(x=>x.id===b.closest('.ic').dataset.i),'Idea')}
