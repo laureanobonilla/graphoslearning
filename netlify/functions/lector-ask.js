@@ -40,7 +40,6 @@ exports.handler = async (event, context) => {
         if (!process.env.GEMINI_API_KEY) return json(503, { error: 'Falta GEMINI_API_KEY en Netlify.' });
         let b; try { b = JSON.parse(event.body || '{}'); } catch { return json(400, { error: 'Solicitud inválida' }); }
         const frase = cut(b.frase, 1600).trim();
-        if (!frase) return json(400, { error: 'Falta la frase.' });
         let texto = String(b.texto || ''), centro = Math.max(0, Math.min(texto.length, Number(b.centro) || 0));
         if (texto.length > 90000) { const i = Math.max(0, centro - 45000); texto = (i ? '[…]\n' : '') + texto.slice(i, i + 90000) + (i + 90000 < texto.length ? '\n[…]' : ''); }
         const cadena = (Array.isArray(b.cadena) ? b.cadena : []).slice(-8);
@@ -50,9 +49,12 @@ exports.handler = async (event, context) => {
             cadena.forEach((c, i) => { p += `${i + 1}. Frase: «${cut(c.frase, 600)}»\n   Mi pedido: ${pedido(c)}\n   Tu respuesta: ${cut(c.resp, 3500)}\n`; });
             p += '\n';
         }
-        p += b.origen === 'respuesta'
+        if (frase) p += b.origen === 'respuesta'
             ? `Ahora me genera una duda esta frase, tomada de tu respuesta anterior:\n«${frase}»\n\n`
             : `La frase del texto que me genera una duda es:\n«${frase}»\n\n`;
+        else p += b.origen === 'respuesta'
+            ? 'Mi pedido se refiere a tu última respuesta (la última de la conversación previa), tomada completa.\n\n'
+            : 'Mi pedido se refiere al texto completo.\n\n';
         p += 'Mi pedido: ' + pedido(b);
         const respuesta = await llamar(p, ['es', 'en'].includes(b.idioma) ? b.idioma : 'texto');
         return json(200, { text: respuesta });
