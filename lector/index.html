@@ -50,8 +50,11 @@ mark.flash{outline:2px solid var(--acc);outline-offset:1px}
 const API_D='/.netlify/functions/lector-docs',API_A='/.netlify/functions/lector-ask',ID=window.netlifyIdentity,root=document.getElementById('root'),bar=document.getElementById('bar');
 const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const uid=()=>Math.random().toString(36).slice(2,8)+Date.now().toString(36).slice(-4);
-const MODOS=[['explicar','Explícamela'],['relevante','¿Es relevante?'],['depurar','Depurar conceptos'],['supone','¿Qué supone?'],['ejemplo','Ejemplo'],['contra','Otra postura']];
-const ETQ=Object.fromEntries(MODOS),ESTADOS=[['abierta','Abierta'],['resuelta','Resuelta'],['descartada','Descartada']];
+const T={es:{mis:'Mis textos',nuevo:'Nuevo texto',exportar:'Exportar',exportarT:'Descargar el texto con tus dudas y conclusiones',borrar:'Borrar texto',seguro:'¿Seguro? Otro clic',salir:'Salir',guardado:'Guardado',guardando:'Guardando…',otraPestana:'Otra pestaña guardó antes: recarga la página',noGuardo:'No se pudo guardar',sinCon:'Sin conexión: no se guardó',gPriv:'Esta página es privada. Inicia sesión con tu cuenta.',gIni:'Iniciar sesión',gOut:'Cerrar sesión',gNoLoad:'No se pudo cargar el inicio de sesión. Recarga la página.',cargando:'Cargando…',abriendo:'Abriendo…',noEntrar:'No se pudo entrar.',noConectar:'No se pudo conectar. Recarga la página.',noAbrir:'No se pudo abrir ese texto.',noAcceso:'Esa cuenta no tiene acceso.',fTitulo:'Título',fTituloPh:'Por ejemplo: Capítulo 2, Hobbes',fTexto:'Texto',fTextoPh:'Pega aquí el texto que vas a leer (o carga un archivo .txt o .md).',empezar:'Empezar a leer',fHint:'El texto no se puede editar después, para que tus subrayados no se muevan. Si te equivocas, crea otro.',corto:'Pega un texto más largo.',largo:'El texto es demasiado largo (máximo 400.000 caracteres).',tEsta:'Esta frase',tTodas:'Todas las dudas',hint1:'Selecciona una frase del texto y elige qué quieres preguntar. Después, si algo de la respuesta te genera otra duda, selecciónalo ahí mismo y pregunta de nuevo: las dudas se ramifican y quedan guardadas.',hint2:'Para volver a una duda, toca la frase subrayada en el texto o busca en «Todas las dudas».',pregunta:'Pregunta',duda:'Duda',tuPregunta:'Tu pregunta: ',pensando:'Pensando…',reint:'Reintentar',sinResp:'Sin respuesta todavía.',otraVez:'Preguntar otra vez',estadoAria:'Estado',borrarN:'Borrar',der1:'duda derivada',derN:'dudas derivadas',mio:'Lo que entendí, con mis palabras…',filtroAria:'Filtrar',todas:'Todas',sinFiltro:'No hay dudas con ese filtro.',notasRama:n=>n+' notas en esta rama · ',barDe:'De la respuesta: ',libre:'Preguntar…',libPh:'Tu pregunta sobre esta frase…',enviar:'Preguntar',cerrar:'Cerrar',barAria:'Preguntar sobre la frase elegida',errCon:'Sin conexión. Intenta de nuevo.',errResp:'No se pudo obtener la respuesta.',borradas:n=>'Se borraron '+n+' notas.',borrada:'Nota borrada.',deshacer:'Deshacer',exDudas:'Mis dudas y conclusiones',exMio:'Lo que entendí',exOrig:'Texto original',exPreg:'Pregunta',resp:'Respuestas',rTexto:'Idioma del texto',ui:'Idioma de la página',sinTitulo:'(sin título)',ePlace:'Título',tabAria:'Mis dudas',modos:{explicar:'Explícamela',relevante:'¿Es relevante?',depurar:'Depurar conceptos',supone:'¿Qué supone?',ejemplo:'Ejemplo',contra:'Otra postura'},est:{abierta:'Abierta',resuelta:'Resuelta',descartada:'Descartada'}},
+en:{mis:'My texts',nuevo:'New text',exportar:'Export',exportarT:'Download the text with your questions and conclusions',borrar:'Delete text',seguro:'Sure? Click again',salir:'Sign out',guardado:'Saved',guardando:'Saving…',otraPestana:'Another tab saved first: reload the page',noGuardo:'Could not save',sinCon:'Offline: not saved',gPriv:'This page is private. Sign in with your account.',gIni:'Sign in',gOut:'Sign out',gNoLoad:'Could not load the sign-in. Reload the page.',cargando:'Loading…',abriendo:'Opening…',noEntrar:'Could not sign in.',noConectar:'Could not connect. Reload the page.',noAbrir:'Could not open that text.',noAcceso:'That account has no access.',fTitulo:'Title',fTituloPh:'For example: Chapter 2, Hobbes',fTexto:'Text',fTextoPh:'Paste the text you are going to read here (or load a .txt or .md file).',empezar:'Start reading',fHint:'The text cannot be edited later, so your highlights stay in place. If you make a mistake, create a new one.',corto:'Paste a longer text.',largo:'The text is too long (maximum 400,000 characters).',tEsta:'This phrase',tTodas:'All questions',hint1:'Select a phrase in the text and choose what you want to ask. Then, if something in the answer raises another question, select it right there and ask again: questions branch out and stay saved.',hint2:'To go back to a question, tap the highlighted phrase in the text or look under “All questions”.',pregunta:'Question',duda:'Query',tuPregunta:'Your question: ',pensando:'Thinking…',reint:'Retry',sinResp:'No answer yet.',otraVez:'Ask again',estadoAria:'Status',borrarN:'Delete',der1:'follow-up question',derN:'follow-up questions',mio:'What I understood, in my own words…',filtroAria:'Filter',todas:'All',sinFiltro:'No questions with that filter.',notasRama:n=>n+' notes in this branch · ',barDe:'From the answer: ',libre:'Ask…',libPh:'Your question about this phrase…',enviar:'Ask',cerrar:'Close',barAria:'Ask about the selected phrase',errCon:'No connection. Try again.',errResp:'Could not get an answer.',borradas:n=>n+' notes deleted.',borrada:'Note deleted.',deshacer:'Undo',exDudas:'My questions and conclusions',exMio:'What I understood',exOrig:'Original text',exPreg:'Question',resp:'Answers',rTexto:'Same language as the text',ui:'Page language',sinTitulo:'(untitled)',ePlace:'Title',tabAria:'My questions',modos:{explicar:'Explain it',relevante:'Is it relevant?',depurar:'Clarify concepts',supone:'What does it assume?',ejemplo:'Example',contra:'Other view'},est:{abierta:'Open',resuelta:'Resolved',descartada:'Dismissed'}}};
+let L=(()=>{try{return localStorage.getItem('lector-ui')||'es'}catch(e){return'es'}})();
+const t=k=>T[L][k],MK=['explicar','relevante','depurar','supone','ejemplo','contra'],MODOS=()=>MK.map(k=>[k,T[L].modos[k]]),ETQ=k=>T[L].modos[k]||t('duda'),ESTADOS=()=>['abierta','resuelta','descartada'].map(k=>[k,T[L].est[k]]);
+function detecta(x){const w=String(x||'').slice(0,4000).toLowerCase().match(/[a-záéíóúñ]+/g)||[];let en=0,es=0;const E=new Set('the and of to is that in it with as for was on are this be by not have from or at which but his her they their'.split(' ')),S=new Set('el la de que y en los se las por un con para una es del su al lo como más pero sus le ya o este sí porque esta entre cuando muy sin sobre también'.split(' '));w.forEach(a=>{if(E.has(a))en++;if(S.has(a))es++});return en>es*1.2?'en':'es'}
 let DOCS=[],D=null,VISTA='frase',SEL=[],CERRADAS=new Set(),FILTRO='todas',saveT=null,guardando=false,otra=false,pend=null,libreAbierto=false,borrado=null,toastT=null,delArm=false;
 const nota=id=>D.notas.find(n=>n.id===id),hijos=id=>D.notas.filter(n=>n.padre===id);
 const raizDe=n=>{while(n.padre)n=nota(n.padre);return n};
@@ -60,48 +63,51 @@ const clip=(s,n)=>{s=String(s||'').replace(/\s+/g,' ').trim();return s.length>n?
 const token=()=>{const u=ID&&ID.currentUser();return u?u.jwt():Promise.reject(new Error('sin sesión'))};
 async function api(url,body){const t=await token(),o={headers:{'Content-Type':'application/json',Authorization:'Bearer '+t}};if(body){o.method='POST';o.body=JSON.stringify(body)}const r=await fetch(url,o);let j={};try{j=await r.json()}catch(e){}return[r.status,j]}
 function estado(t,mal){const e=document.getElementById('est');if(e){e.textContent=t;e.className=mal?'mal':''}}
-function guardar(){estado('Guardando…');clearTimeout(saveT);saveT=setTimeout(guardarYa,700)}
+function guardar(){estado(t('guardando'));clearTimeout(saveT);saveT=setTimeout(guardarYa,700)}
 async function guardarYa(){
  if(!D)return;clearTimeout(saveT);if(guardando){otra=true;return}guardando=true;const d=D;
- try{const notas=d.notas.map(({cargando,error,...x})=>x);const[st,j]=await api(API_D,{accion:'guardar',id:d.id,titulo:d.titulo,data:{texto:d.texto,notas},rev:d.rev});
-  if(st===200){d.rev=j.rev;estado('Guardado')}else if(st===409)estado('Otra pestaña guardó antes: recarga la página',true);else estado((j&&j.error)||'No se pudo guardar',true)}
- catch(e){estado('Sin conexión: no se guardó',true)}
+ try{const notas=d.notas.map(({cargando,error,...x})=>x);const[st,j]=await api(API_D,{accion:'guardar',id:d.id,titulo:d.titulo,data:{texto:d.texto,notas,lang:d.lang,resp:d.resp},rev:d.rev});
+  if(st===200){d.rev=j.rev;estado(t('guardado'))}else if(st===409)estado(t('otraPestana'),true);else estado((j&&j.error)||t('noGuardo'),true)}
+ catch(e){estado(t('sinCon'),true)}
  guardando=false;if(otra){otra=false;guardarYa()}}
-function toast(t,accion,fn){const el=document.getElementById('toast');el.innerHTML=esc(t)+(accion?` <button>${esc(accion)}</button>`:'');el.classList.add('on');if(accion)el.querySelector('button').onclick=()=>{fn();el.classList.remove('on')};clearTimeout(toastT);toastT=setTimeout(()=>el.classList.remove('on'),8000)}
+function toast(tx,accion,fn){const el=document.getElementById('toast');el.innerHTML=esc(tx)+(accion?` <button>${esc(accion)}</button>`:'');el.classList.add('on');if(accion)el.querySelector('button').onclick=()=>{fn();el.classList.remove('on')};clearTimeout(toastT);toastT=setTimeout(()=>el.classList.remove('on'),8000)}
 /* ---------- acceso ---------- */
-function gate(msg,salir){root.innerHTML=`<div class="form"><h1>Lector</h1><p class="hint">Esta página es privada. Inicia sesión con tu cuenta.</p>${msg?`<p class="err">${esc(msg)}</p>`:''}<button class="btn p" id="gbtn">${salir?'Cerrar sesión':'Iniciar sesión'}</button></div>`;document.getElementById('gbtn').onclick=()=>salir?ID.logout():ID.open('login')}
+function gate(msg,salir){root.innerHTML=`<div class="form"><h1>Lector</h1><p class="hint">${t('gPriv')}</p>${msg?`<p class="err">${esc(msg)}</p>`:''}<button class="btn p" id="gbtn">${salir?t('gOut'):t('gIni')}</button></div>`;document.getElementById('gbtn').onclick=()=>salir?ID.logout():ID.open('login')}
 async function inicio(){
- root.innerHTML='<div class="form"><p class="hint">Cargando…</p></div>';
+ root.innerHTML='<div class="form"><p class="hint">'+t('cargando')+'</p></div>';
  try{const[st,j]=await api(API_D);
   if(st===200){DOCS=j.docs||[];const ult=localStorage.getItem('lector-ultimo');const id=DOCS.find(d=>d.id===ult)?ult:(DOCS[0]&&DOCS[0].id);if(id)abrir(id);else formNuevo()}
-  else if(st===403)gate(j.error||'Esa cuenta no tiene acceso.',true);else gate((j&&j.error)||'No se pudo entrar.')}
- catch(e){gate('No se pudo conectar. Recarga la página.')}}
+  else if(st===403)gate(j.error||t('noAcceso'),true);else gate((j&&j.error)||t('noEntrar'))}
+ catch(e){gate(t('noConectar'))}}
 async function abrir(id){
- root.innerHTML='<div class="form"><p class="hint">Abriendo…</p></div>';
+ root.innerHTML='<div class="form"><p class="hint">'+t('abriendo')+'</p></div>';
  const[st,j]=await api(API_D+'?id='+encodeURIComponent(id));
- if(st!==200){toast((j&&j.error)||'No se pudo abrir ese texto.');return formNuevo()}
- D={id:j.id,titulo:j.titulo||'',texto:j.data.texto,notas:j.data.notas||[],rev:j.rev};SEL=[];VISTA='frase';pend=null;CERRADAS=new Set();
+ if(st!==200){toast((j&&j.error)||t('noAbrir'));return formNuevo()}
+ D={id:j.id,titulo:j.titulo||'',texto:j.data.texto,notas:j.data.notas||[],rev:j.rev,lang:j.data.lang||detecta(j.data.texto),resp:j.data.resp||'texto'};ponIdioma(D.lang);SEL=[];VISTA='frase';pend=null;CERRADAS=new Set();
  try{localStorage.setItem('lector-ultimo',id)}catch(e){}
  armar()}
 /* ---------- pantallas ---------- */
-function cabecera(){return`<header class="top"><h1>Lector</h1><select id="sdoc" aria-label="Mis textos">${DOCS.map(d=>`<option value="${esc(d.id)}"${D&&d.id===D.id?' selected':''}>${esc(d.titulo||'(sin título)')}</option>`).join('')}${D?'':'<option selected>—</option>'}</select><button class="btn" id="bnuevo">Nuevo texto</button><span class="sp"></span><span id="est"></span>${D?'<button class="btn" id="bexp" title="Descargar el texto con tus dudas y conclusiones">Exportar</button><button class="btn" id="bdel">Borrar texto</button>':''}<button class="btn" id="bsalir">Salir</button></header>`}
+function ponIdioma(l){L=l;try{localStorage.setItem('lector-ui',l)}catch(e){}document.documentElement.lang=l}
+function cabecera(){return`<header class="top"><h1>Lector</h1><select id="sdoc" aria-label="${t('mis')}">${DOCS.map(d=>`<option value="${esc(d.id)}"${D&&d.id===D.id?' selected':''}>${esc(d.titulo||t('sinTitulo'))}</option>`).join('')}${D?'':'<option selected>—</option>'}</select><button class="btn" id="bnuevo">${t('nuevo')}</button><span class="sp"></span><span id="est"></span>${D?`<select id="sresp" aria-label="${t('resp')}" title="${t('resp')}"><option value="texto"${D.resp==='texto'?' selected':''}>${t('resp')}: ${t('rTexto')}</option><option value="es"${D.resp==='es'?' selected':''}>${t('resp')}: Español</option><option value="en"${D.resp==='en'?' selected':''}>${t('resp')}: English</option></select>`:''}<select id="sui" aria-label="${t('ui')}" title="${t('ui')}"><option value="es"${L==='es'?' selected':''}>ES</option><option value="en"${L==='en'?' selected':''}>EN</option></select>${D?`<button class="btn" id="bexp" title="${t('exportarT')}">${t('exportar')}</button><button class="btn" id="bdel">${t('borrar')}</button>`:''}<button class="btn" id="bsalir">${t('salir')}</button></header>`}
 function ganchos(){
  document.getElementById('sdoc').onchange=e=>{if(e.target.value)abrir(e.target.value)};
+ document.getElementById('sui').onchange=e=>{ponIdioma(e.target.value);if(D){D.lang=L;guardar();armar()}else formNuevo()};
+ const sr=document.getElementById('sresp');if(sr)sr.onchange=e=>{D.resp=e.target.value;guardar()};
  document.getElementById('bnuevo').onclick=formNuevo;document.getElementById('bsalir').onclick=()=>ID.logout();
  const x=document.getElementById('bexp');if(x)x.onclick=exportar;
- const b=document.getElementById('bdel');if(b)b.onclick=()=>{if(!delArm){delArm=true;b.textContent='¿Seguro? Otro clic';setTimeout(()=>{delArm=false;b.textContent='Borrar texto'},4000);return}borraDoc()}}
+ const b=document.getElementById('bdel');if(b)b.onclick=()=>{if(!delArm){delArm=true;b.textContent=t('seguro');setTimeout(()=>{delArm=false;b.textContent=t('borrar')},4000);return}borraDoc()}}
 function formNuevo(){
  D=null;pend=null;muestraBar();
- root.innerHTML=cabecera()+`<form class="form" id="fn"><h2>Nuevo texto</h2><label>Título<input type="text" id="nt" placeholder="Por ejemplo: Capítulo 2, Hobbes" maxlength="200"></label><label>Texto<textarea id="ntx" placeholder="Pega aquí el texto que vas a leer (o carga un archivo .txt o .md)."></textarea></label><div class="ctl"><input type="file" id="nf" accept=".txt,.md,text/plain,text/markdown"><span class="sp"></span><button class="btn p" type="submit">Empezar a leer</button></div><p class="hint">El texto no se puede editar después, para que tus subrayados no se muevan. Si te equivocas, crea otro.</p></form>`;
+ root.innerHTML=cabecera()+`<form class="form" id="fn"><h2>${t('nuevo')}</h2><label>${t('fTitulo')}<input type="text" id="nt" placeholder="${t('fTituloPh')}" maxlength="200"></label><label>${t('fTexto')}<textarea id="ntx" placeholder="${t('fTextoPh')}"></textarea></label><div class="ctl"><input type="file" id="nf" accept=".txt,.md,text/plain,text/markdown"><span class="sp"></span><button class="btn p" type="submit">${t('empezar')}</button></div><p class="hint">${t('fHint')}</p></form>`;
  ganchos();
  document.getElementById('nf').onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{document.getElementById('ntx').value=String(r.result||'');if(!document.getElementById('nt').value)document.getElementById('nt').value=f.name.replace(/\.[^.]+$/,'')};r.readAsText(f)};
- document.getElementById('fn').onsubmit=async e=>{e.preventDefault();const texto=document.getElementById('ntx').value.replace(/\r\n?/g,'\n').trim();if(texto.length<20){toast('Pega un texto más largo.');return}if(texto.length>400000){toast('El texto es demasiado largo (máximo 400.000 caracteres).');return}
-  D={id:uid(),titulo:document.getElementById('nt').value.trim()||clip(texto,50),texto,notas:[],rev:0};DOCS.unshift({id:D.id,titulo:D.titulo});try{localStorage.setItem('lector-ultimo',D.id)}catch(e){}
+ document.getElementById('fn').onsubmit=async e=>{e.preventDefault();const texto=document.getElementById('ntx').value.replace(/\r\n?/g,'\n').trim();if(texto.length<20){toast(t('corto'));return}if(texto.length>400000){toast(t('largo'));return}
+  const lg=detecta(texto);ponIdioma(lg);D={id:uid(),titulo:document.getElementById('nt').value.trim()||clip(texto,50),texto,notas:[],rev:0,lang:lg,resp:'texto'};DOCS.unshift({id:D.id,titulo:D.titulo});try{localStorage.setItem('lector-ultimo',D.id)}catch(e){}
   SEL=[];VISTA='frase';armar();guardarYa()}}
 function armar(){
- root.innerHTML=cabecera()+`<main class="lec"><section class="lado"><input id="tit" value="${esc(D.titulo)}" aria-label="Título" maxlength="200"><div id="txt" class="txt"></div></section><aside class="panel"><div class="ptabs" role="tablist"><button role="tab" data-v="frase">Esta frase</button><button role="tab" data-v="todas">Todas las dudas</button></div><div id="pbody"></div></aside></main>`;
- ganchos();estado('Guardado');
- document.getElementById('tit').oninput=e=>{D.titulo=e.target.value;const d=DOCS.find(x=>x.id===D.id);if(d){d.titulo=D.titulo;const o=document.querySelector('#sdoc option:checked');if(o)o.textContent=D.titulo||'(sin título)'}guardar()};
+ root.innerHTML=cabecera()+`<main class="lec"><section class="lado"><input id="tit" value="${esc(D.titulo)}" aria-label="${t('ePlace')}" maxlength="200"><div id="txt" class="txt"></div></section><aside class="panel"><div class="ptabs" role="tablist"><button role="tab" data-v="frase">${t('tEsta')}</button><button role="tab" data-v="todas">${t('tTodas')}</button></div><div id="pbody"></div></aside></main>`;
+ ganchos();estado(t('guardado'));
+ document.getElementById('tit').oninput=e=>{D.titulo=e.target.value;const d=DOCS.find(x=>x.id===D.id);if(d){d.titulo=D.titulo;const o=document.querySelector('#sdoc option:checked');if(o)o.textContent=D.titulo||t('sinTitulo')}guardar()};
  document.querySelector('.ptabs').onclick=e=>{const b=e.target.closest('button');if(b){VISTA=b.dataset.v;pintaPanel()}};
  pintaTexto();pintaPanel()}
 /* ---------- subrayados ---------- */
@@ -120,25 +126,25 @@ function md(s){
  cierraP();cierraL();return h}
 /* ---------- panel ---------- */
 function tarjeta(n){
- const hs=hijos(n.id),cab=n.modo==='libre'?'Pregunta':(ETQ[n.modo]||'Duda');
+ const hs=hijos(n.id),cab=n.modo==='libre'?t('pregunta'):ETQ(n.modo);
  let cuerpo;
- if(n.cargando)cuerpo='<p class="pen">Pensando…</p>';
- else if(n.error)cuerpo=`<p class="err">${esc(n.error)}</p><button class="mini" data-a="otra" data-id="${n.id}">Reintentar</button>`;
- else if(!n.resp)cuerpo=`<p class="pen">Sin respuesta todavía.</p><button class="mini" data-a="otra" data-id="${n.id}">Preguntar otra vez</button>`;
+ if(n.cargando)cuerpo='<p class="pen">'+t('pensando')+'</p>';
+ else if(n.error)cuerpo=`<p class="err">${esc(n.error)}</p><button class="mini" data-a="otra" data-id="${n.id}">${t('reint')}</button>`;
+ else if(!n.resp)cuerpo=`<p class="pen">${t('sinResp')}</p><button class="mini" data-a="otra" data-id="${n.id}">${t('otraVez')}</button>`;
  else cuerpo=`<div class="resp" data-r="${n.id}">${md(n.resp)}</div>`;
- return`<details class="nota e-${n.estado}" data-n="${n.id}"${CERRADAS.has(n.id)?'':' open'}><summary><span class="md">${esc(cab)}</span><q>${esc(clip(n.frase,110))}</q></summary><div class="cuerpo">${n.modo==='libre'&&n.libre?`<p class="preg">Tu pregunta: ${esc(n.libre)}</p>`:''}${cuerpo}
- <div class="ctl"><select data-a="est" data-id="${n.id}" aria-label="Estado">${ESTADOS.map(([k,l])=>`<option value="${k}"${n.estado===k?' selected':''}>${l}</option>`).join('')}</select><button class="mini" data-a="del" data-id="${n.id}">Borrar</button>${hs.length?`<span class="hint">${hs.length} ${hs.length>1?'dudas derivadas':'duda derivada'}</span>`:''}</div>
- <textarea class="mio" data-mio="${n.id}" placeholder="Lo que entendí, con mis palabras…">${esc(n.mio||'')}</textarea>${hs.map(tarjeta).join('')}</div></details>`}
+ return`<details class="nota e-${n.estado}" data-n="${n.id}"${CERRADAS.has(n.id)?'':' open'}><summary><span class="md">${esc(cab)}</span><q>${esc(clip(n.frase,110))}</q></summary><div class="cuerpo">${n.modo==='libre'&&n.libre?`<p class="preg">${t('tuPregunta')}${esc(n.libre)}</p>`:''}${cuerpo}
+ <div class="ctl"><select data-a="est" data-id="${n.id}" aria-label="${t('estadoAria')}">${ESTADOS().map(([k,l])=>`<option value="${k}"${n.estado===k?' selected':''}>${l}</option>`).join('')}</select><button class="mini" data-a="del" data-id="${n.id}">${t('borrarN')}</button>${hs.length?`<span class="hint">${hs.length} ${hs.length>1?t('derN'):t('der1')}</span>`:''}</div>
+ <textarea class="mio" data-mio="${n.id}" placeholder="${t('mio')}">${esc(n.mio||'')}</textarea>${hs.map(tarjeta).join('')}</div></details>`}
 function pintaPanel(){
  const pb=document.getElementById('pbody');if(!pb)return;
- document.querySelectorAll('.ptabs button').forEach(b=>{b.setAttribute('aria-selected',b.dataset.v===VISTA);if(b.dataset.v==='todas')b.textContent='Todas las dudas ('+D.notas.length+')'});
+ document.querySelectorAll('.ptabs button').forEach(b=>{b.setAttribute('aria-selected',b.dataset.v===VISTA);if(b.dataset.v==='todas')b.textContent=t('tTodas')+' ('+D.notas.length+')'});
  const act=document.activeElement,key=act&&act.dataset&&act.dataset.mio,ss=key?act.selectionStart:0,sc=pb.scrollTop;
  if(VISTA==='frase'){
   const R=SEL.map(nota).filter(Boolean);
-  pb.innerHTML=R.length?R.map(tarjeta).join(''):`<p class="hint">Selecciona una frase del texto y elige qué quieres preguntar. Después, si algo de la respuesta te genera otra duda, selecciónalo ahí mismo y pregunta de nuevo: las dudas se ramifican y quedan guardadas.</p><p class="hint">Para volver a una duda, toca la frase subrayada en el texto o busca en «Todas las dudas».</p>`}
+  pb.innerHTML=R.length?R.map(tarjeta).join(''):`<p class="hint">${t('hint1')}</p><p class="hint">${t('hint2')}</p>`}
  else{
   const L=D.notas.filter(n=>!n.padre&&(FILTRO==='todas'||n.estado===FILTRO)).sort((a,b)=>a.ini-b.ini||a.t-b.t);
-  pb.innerHTML=`<div class="ctl"><select id="filtro" aria-label="Filtrar">${[['todas','Todas'],...ESTADOS].map(([k,l])=>`<option value="${k}"${FILTRO===k?' selected':''}>${l}</option>`).join('')}</select></div>`+(L.length?L.map(n=>{const tot=cuenta(n);return`<button class="fila" data-go="${n.id}"><span class="pt ${n.estado}"></span> <span class="md">${esc(n.modo==='libre'?'Pregunta':ETQ[n.modo]||'Duda')}</span> <q>${esc(clip(n.frase,90))}</q><small>${tot>1?tot+' notas en esta rama · ':''}${esc(clip(n.mio||n.resp,110))}</small></button>`}).join(''):'<p class="hint">No hay dudas con ese filtro.</p>')}
+  pb.innerHTML=`<div class="ctl"><select id="filtro" aria-label="${t('filtroAria')}">${[['todas',t('todas')],...ESTADOS()].map(([k,l])=>`<option value="${k}"${FILTRO===k?' selected':''}>${l}</option>`).join('')}</select></div>`+(L.length?L.map(n=>{const tot=cuenta(n);return`<button class="fila" data-go="${n.id}"><span class="pt ${n.estado}"></span> <span class="md">${esc(n.modo==='libre'?t('pregunta'):ETQ(n.modo))}</span> <q>${esc(clip(n.frase,90))}</q><small>${tot>1?t('notasRama')(tot):''}${esc(clip(n.mio||n.resp,110))}</small></button>`}).join(''):'<p class="hint">'+t('sinFiltro')+'</p>')}
  pintaHijas(pb);pb.scrollTop=sc;
  if(key){const t=pb.querySelector(`[data-mio="${key}"]`);if(t){t.focus();try{t.setSelectionRange(ss,ss)}catch(e){}}}}
 const cuenta=n=>1+hijos(n.id).reduce((a,h)=>a+cuenta(h),0);
@@ -158,7 +164,7 @@ function leeSeleccion(){
 function muestraBar(){
  if(!pend){bar.classList.remove('on');bar.innerHTML='';libreAbierto=false;return}
  bar.classList.add('on');
- bar.innerHTML=`<div class="q">${pend.padre?'De la respuesta: ':''}«${esc(clip(pend.frase,160))}»</div>`+MODOS.map(([k,l])=>`<button class="btn" data-m="${k}">${l}</button>`).join('')+(libreAbierto?`<input id="lib" placeholder="Tu pregunta sobre esta frase…" maxlength="1500"><button class="btn p" data-m="enviar">Preguntar</button>`:'<button class="btn" data-m="libre">Preguntar…</button>')+'<button class="btn" data-m="x" aria-label="Cerrar">✕</button>';
+ bar.setAttribute('aria-label',t('barAria'));bar.innerHTML=`<div class="q">${pend.padre?t('barDe'):''}«${esc(clip(pend.frase,160))}»</div>`+MODOS().map(([k,l])=>`<button class="btn" data-m="${k}">${l}</button>`).join('')+(libreAbierto?`<input id="lib" placeholder="${t('libPh')}" maxlength="1500"><button class="btn p" data-m="enviar">${t('enviar')}</button>`:`<button class="btn" data-m="libre">${t('libre')}</button>`)+`<button class="btn" data-m="x" aria-label="${t('cerrar')}">✕</button>`;
  if(libreAbierto){const i=document.getElementById('lib');i.focus();i.onkeydown=e=>{if(e.key==='Enter'&&i.value.trim())crea('libre',i.value.trim())}}}
 let selT=null;document.addEventListener('selectionchange',()=>{clearTimeout(selT);selT=setTimeout(()=>{if(!D)return;if(libreAbierto&&document.activeElement&&document.activeElement.id==='lib')return;const p=leeSeleccion();if(p||!libreAbierto){pend=p;libreAbierto=false;muestraBar()}},140)});
 bar.addEventListener('mousedown',e=>{if(e.target.id!=='lib')e.preventDefault()});
@@ -180,9 +186,9 @@ async function pregunta(n){
  n.cargando=true;n.error='';pintaPanel();
  const cad=[];let a=n.padre?nota(n.padre):null;while(a){cad.unshift({frase:a.frase,modo:a.modo,libre:a.libre,resp:a.resp});a=a.padre?nota(a.padre):null}
  const raiz=raizDe(n);
- try{const[st,j]=await api(API_A,{titulo:D.titulo,texto:D.texto,centro:raiz.ini,frase:n.frase,origen:n.padre?'respuesta':'texto',modo:n.modo,libre:n.libre,cadena:cad});
-  if(st===200&&j.text)n.resp=j.text;else n.error=(j&&j.error)||'No se pudo obtener la respuesta.'}
- catch(e){n.error='Sin conexión. Intenta de nuevo.'}
+ try{const[st,j]=await api(API_A,{titulo:D.titulo,texto:D.texto,centro:raiz.ini,frase:n.frase,origen:n.padre?'respuesta':'texto',modo:n.modo,libre:n.libre,cadena:cad,idioma:D.resp==='es'||D.resp==='en'?D.resp:'texto'});
+  if(st===200&&j.text)n.resp=j.text;else n.error=(j&&j.error)||t('errResp')}
+ catch(e){n.error=t('errCon')}
  n.cargando=false;if(D&&nota(n.id)){pintaPanel();guardar()}}
 /* ---------- eventos del panel y del texto ---------- */
 document.addEventListener('click',e=>{
@@ -198,7 +204,7 @@ document.addEventListener('click',e=>{
  if(b.dataset.a==='otra'){pregunta(n)}
  else if(b.dataset.a==='del'){const quita=new Set([n.id]);let cambio=true;while(cambio){cambio=false;D.notas.forEach(x=>{if(x.padre&&quita.has(x.padre)&&!quita.has(x.id)){quita.add(x.id);cambio=true}})}
   borrado=D.notas.filter(x=>quita.has(x.id));D.notas=D.notas.filter(x=>!quita.has(x.id));SEL=SEL.filter(i=>!quita.has(i));pintaTexto();pintaPanel();guardar();
-  toast(borrado.length>1?'Se borraron '+borrado.length+' notas.':'Nota borrada.','Deshacer',()=>{D.notas.push(...borrado);borrado=null;pintaTexto();pintaPanel();guardar()})}});
+  toast(borrado.length>1?t('borradas')(borrado.length):t('borrada'),t('deshacer'),()=>{D.notas.push(...borrado);borrado=null;pintaTexto();pintaPanel();guardar()})}});
 document.addEventListener('change',e=>{
  if(!D)return;const t=e.target;
  if(t.id==='filtro'){FILTRO=t.value;pintaPanel()}
@@ -206,15 +212,15 @@ document.addEventListener('change',e=>{
 document.addEventListener('input',e=>{if(!D)return;const k=e.target.dataset&&e.target.dataset.mio;if(k){const n=nota(k);if(n){n.mio=e.target.value;guardar()}}});
 document.addEventListener('toggle',e=>{const d=e.target;if(d.tagName==='DETAILS'&&d.dataset.n){if(d.open)CERRADAS.delete(d.dataset.n);else CERRADAS.add(d.dataset.n)}},true);
 /* ---------- borrar texto y exportar ---------- */
-async function borraDoc(){const id=D.id;const[st,j]=await api(API_D,{accion:'borrar',id});if(st!==200){toast((j&&j.error)||'No se pudo borrar.');return}
+async function borraDoc(){const id=D.id;const[st,j]=await api(API_D,{accion:'borrar',id});if(st!==200){toast((j&&j.error)||t('noGuardo'));return}
  DOCS=DOCS.filter(d=>d.id!==id);D=null;try{localStorage.removeItem('lector-ultimo')}catch(e){}if(DOCS.length)abrir(DOCS[0].id);else formNuevo()}
 function exportar(){
- const ramas=(id,pr)=>hijos(id).map(h=>{const sp='  '.repeat(pr);return`${sp}- **${h.modo==='libre'?'Pregunta':ETQ[h.modo]}** sobre «${h.frase}» (${h.estado})\n${h.libre?sp+'  Pregunta: '+h.libre+'\n':''}${(h.resp||'').split('\n').map(l=>sp+'  > '+l).join('\n')}\n${h.mio?sp+'  **Lo que entendí:** '+h.mio+'\n':''}${ramas(h.id,pr+1)}`}).join('');
- let s=`# ${D.titulo}\n\n## Mis dudas y conclusiones\n\n`;
- D.notas.filter(n=>!n.padre).sort((a,b)=>a.ini-b.ini).forEach(n=>{s+=`### «${n.frase}»\n**${n.modo==='libre'?'Pregunta':ETQ[n.modo]}** (${n.estado})\n${n.libre?'Pregunta: '+n.libre+'\n':''}\n${(n.resp||'').split('\n').map(l=>'> '+l).join('\n')}\n\n${n.mio?'**Lo que entendí:** '+n.mio+'\n\n':''}${ramas(n.id,0)}\n`});
- s+=`\n---\n\n## Texto original\n\n${D.texto}\n`;
+ const ramas=(id,pr)=>hijos(id).map(h=>{const sp='  '.repeat(pr);return`${sp}- **${h.modo==='libre'?t('exPreg'):ETQ(h.modo)}** «${h.frase}» (${T[L].est[h.estado]})\n${h.libre?sp+'  '+t('exPreg')+': '+h.libre+'\n':''}${(h.resp||'').split('\n').map(l=>sp+'  > '+l).join('\n')}\n${h.mio?sp+'  **'+t('exMio')+':** '+h.mio+'\n':''}${ramas(h.id,pr+1)}`}).join('');
+ let s=`# ${D.titulo}\n\n## ${t('exDudas')}\n\n`;
+ D.notas.filter(n=>!n.padre).sort((a,b)=>a.ini-b.ini).forEach(n=>{s+=`### «${n.frase}»\n**${n.modo==='libre'?t('exPreg'):ETQ(n.modo)}** (${T[L].est[n.estado]})\n${n.libre?t('exPreg')+': '+n.libre+'\n':''}\n${(n.resp||'').split('\n').map(l=>'> '+l).join('\n')}\n\n${n.mio?'**'+t('exMio')+':** '+n.mio+'\n\n':''}${ramas(n.id,0)}\n`});
+ s+=`\n---\n\n## ${t('exOrig')}\n\n${D.texto}\n`;
  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([s],{type:'text/markdown'}));a.download=(D.titulo||'lector').replace(/[^\w\- áéíóúñÁÉÍÓÚÑ]+/g,'').trim().slice(0,60)+'.md';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)}
 /* ---------- arranque ---------- */
-if(!ID)gate('No se pudo cargar el inicio de sesión. Recarga la página.');
-else{root.innerHTML='<div class="form"><p class="hint">Cargando…</p></div>';ID.on('login',()=>{ID.close();inicio()});ID.on('logout',()=>location.reload());ID.on('init',u=>{if(u)inicio();else gate()});ID.init()}
+if(!ID)gate(t('gNoLoad'));
+else{root.innerHTML='<div class="form"><p class="hint">'+t('cargando')+'</p></div>';ID.on('login',()=>{ID.close();inicio()});ID.on('logout',()=>location.reload());ID.on('init',u=>{if(u)inicio();else gate()});ID.init()}
 </script></body></html>

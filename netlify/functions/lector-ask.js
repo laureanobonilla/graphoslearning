@@ -10,10 +10,11 @@ const MODOS = {
     ejemplo: 'Dame un ejemplo concreto y cotidiano que lo ilustre.',
     contra: 'Presenta la mejor objeción o postura contraria, con justicia, y cómo podría responder el autor.'
 };
-const SISTEMA = 'Eres un asistente de lectura crítica para una sola persona que estudia textos complejos. Responde siempre en español, con claridad y sin rodeos, en unas 150 palabras (más solo si la pregunta lo exige). Párrafos cortos; usa **negrita** solo para lo esencial y listas solo si ayudan. Distingue lo que el texto dice de lo que tú infieres. No inventes citas, datos ni pasajes que no estén en el texto; si algo es ambiguo o falta contexto, dilo.';
+const SISTEMA = 'Eres un asistente de lectura crítica para una sola persona que estudia textos complejos. Responde con claridad y sin rodeos, en unas 150 palabras (más solo si la pregunta lo exige). Párrafos cortos; usa **negrita** solo para lo esencial y listas solo si ayudan. Distingue lo que el texto dice de lo que tú infieres. No inventes citas, datos ni pasajes que no estén en el texto; si algo es ambiguo o falta contexto, dilo.';
 const cut = (s, n) => String(s || '').slice(0, n);
 const pedido = (x) => (x && MODOS[x.modo]) ? MODOS[x.modo] : cut(x && x.libre, 1500) || 'Explícamelo.';
-async function llamar(prompt) {
+const IDIOMA = { es: ' Responde siempre en español, aunque el texto esté en otro idioma.', en: ' Always reply in English, even if the text is in another language.', texto: ' Responde en el mismo idioma en que está escrito el texto que estoy leyendo (si el texto está en inglés, responde en inglés), sin importar el idioma en que esté escrito mi pedido.' };
+async function llamar(prompt, idioma) {
     const ai = new GoogleGenAI({ apiKey: process.env.GEMINI_API_KEY });
     const model = process.env.LECTOR_MODEL || 'gemini-3.8-flash';
     const intentos = [{ thinkingConfig: { thinkingLevel: 'low' } }, {}];
@@ -21,7 +22,7 @@ async function llamar(prompt) {
     for (const extra of intentos) {
         try {
             const r = await Promise.race([
-                ai.models.generateContent({ model, contents: prompt, config: { systemInstruction: SISTEMA, maxOutputTokens: 1800, temperature: 0.4, ...extra } }),
+                ai.models.generateContent({ model, contents: prompt, config: { systemInstruction: SISTEMA + (IDIOMA[idioma] || IDIOMA.texto), maxOutputTokens: 1800, temperature: 0.4, ...extra } }),
                 new Promise((_, rej) => setTimeout(() => rej(new Error('tiempo agotado')), 22000))
             ]);
             const t = (r && r.text || '').trim();
@@ -53,7 +54,7 @@ exports.handler = async (event, context) => {
             ? `Ahora me genera una duda esta frase, tomada de tu respuesta anterior:\n«${frase}»\n\n`
             : `La frase del texto que me genera una duda es:\n«${frase}»\n\n`;
         p += 'Mi pedido: ' + pedido(b);
-        const respuesta = await llamar(p);
+        const respuesta = await llamar(p, ['es', 'en'].includes(b.idioma) ? b.idioma : 'texto');
         return json(200, { text: respuesta });
     } catch (e) { console.error('[lector-ask]', e.message); return json(502, { error: 'La IA no respondió (' + String(e.message).slice(0, 80) + '). Intenta de nuevo.' }); }
 };
