@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex, nofollow"><title>Lector</title>
+<style>
+/* IDEA: el texto es el centro y cada duda es un subrayado; las dudas sobre las respuestas se ramifican como notas al margen. */
+:root{color-scheme:light dark;--bg:light-dark(#f3f5f4,#101517);--paper:light-dark(#fff,#182023);--ink:light-dark(#17222b,#e6eceb);--mute:light-dark(#586670,#95a5a2);--line:light-dark(#d9e0de,#2a383b);--acc:light-dark(#0f5c63,#5fc2c9);--on:light-dark(#fff,#0b1214);
+ --m-abierta:light-dark(#ffe8a3,#5d4a12);--m-resuelta:light-dark(#c8eed8,#1d4a32);--m-descartada:light-dark(#e3e7e6,#2b3638);--warn:light-dark(#a3360f,#ff9b78)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;padding-bottom:84px}
+button,select,input,textarea{font:inherit;color:inherit}
+.top{display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:10px 16px;background:var(--paper);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5}
+.top h1{font-size:18px;margin:0 6px 0 0;letter-spacing:.2px}
+.top select{max-width:260px;height:36px;border:1px solid var(--line);border-radius:8px;background:var(--bg);padding:0 8px}
+.btn{height:36px;padding:0 14px;border-radius:8px;border:1px solid var(--line);background:var(--paper);cursor:pointer}
+.btn:hover{border-color:var(--acc)}.btn.p{background:var(--acc);color:var(--on);border-color:var(--acc);font-weight:600}
+.sp{flex:1}#est{font-size:13px;color:var(--mute)}#est.mal{color:var(--warn);font-weight:600}
+.lec{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(320px,1fr);gap:18px;max-width:1380px;margin:0 auto;padding:18px 16px;align-items:start}
+.lado{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:22px clamp(16px,3vw,40px)}
+#tit{width:100%;border:0;background:none;font:600 22px/1.3 Georgia,"Iowan Old Style","Palatino Linotype",serif;padding:2px 0 10px;border-bottom:1px solid var(--line);margin-bottom:14px}
+.txt{white-space:pre-wrap;font:18px/1.75 Georgia,"Iowan Old Style","Palatino Linotype",serif;max-width:68ch;overflow-wrap:anywhere}
+mark{color:inherit;border-radius:3px;cursor:pointer}
+mark.m-abierta{background:var(--m-abierta)}mark.m-resuelta{background:var(--m-resuelta)}mark.m-descartada{background:var(--m-descartada);text-decoration:underline dotted;text-underline-offset:3px}
+mark.flash{outline:2px solid var(--acc);outline-offset:1px}
+.panel{position:sticky;top:64px;max-height:calc(100vh - 150px);display:flex;flex-direction:column;background:var(--paper);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.ptabs{display:flex;border-bottom:1px solid var(--line)}.ptabs button{flex:1;height:42px;border:0;background:none;cursor:pointer;color:var(--mute);font-weight:600}
+.ptabs button[aria-selected=true]{color:var(--ink);box-shadow:inset 0 -3px 0 var(--acc)}
+#pbody{overflow:auto;padding:12px 14px 18px}
+.hint{color:var(--mute);font-size:14px;line-height:1.55}
+.nota{border:1px solid var(--line);border-left:4px solid var(--m-abierta);border-radius:10px;margin:10px 0;background:var(--bg)}
+.nota.e-resuelta{border-left-color:#4caf7d}.nota.e-descartada{border-left-color:#9aa8a6;opacity:.85}
+.nota .nota{margin:10px 8px 10px 10px;background:var(--paper)}
+.nota>summary{cursor:pointer;list-style:none;padding:9px 11px;display:flex;gap:8px;align-items:baseline;flex-wrap:wrap}.nota>summary::-webkit-details-marker{display:none}
+.md{font-size:12px;font-weight:700;color:var(--acc);white-space:nowrap}.nota q{font:italic 14px Georgia,serif;quotes:"«" "»"}
+.cuerpo{padding:0 12px 12px}.preg{margin:0 0 6px;font-size:13px;color:var(--mute)}
+.resp{font-size:15px;line-height:1.6;overflow-wrap:anywhere}.resp p{margin:0 0 9px}.resp ul,.resp ol{margin:0 0 9px;padding-left:20px}
+.pen{color:var(--mute);font-style:italic}.err{color:var(--warn);font-size:14px}
+.ctl{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:8px 0}.ctl select{height:32px;border:1px solid var(--line);border-radius:8px;background:var(--paper);padding:0 6px}
+.mini{height:30px;padding:0 10px;border:1px solid var(--line);border-radius:8px;background:var(--paper);cursor:pointer;font-size:13px}.mini:hover{border-color:var(--acc)}
+.mio{width:100%;min-height:54px;resize:vertical;border:1px solid var(--line);border-radius:8px;padding:8px 10px;background:var(--paper);margin-top:4px}
+.fila{display:block;width:100%;text-align:left;border:1px solid var(--line);border-radius:10px;background:var(--bg);padding:9px 11px;margin:8px 0;cursor:pointer}.fila:hover{border-color:var(--acc)}
+.fila small{display:block;color:var(--mute);margin-top:2px}.pt{display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--m-abierta);border:1px solid #0003}.pt.resuelta{background:#4caf7d}.pt.descartada{background:#9aa8a6}
+#bar{position:fixed;left:0;right:0;bottom:0;z-index:8;background:var(--paper);border-top:1px solid var(--line);padding:10px 14px;display:none;gap:8px;align-items:center;flex-wrap:wrap;box-shadow:0 -6px 20px #0002}
+#bar.on{display:flex}#bar .q{flex:1 0 100%;font:italic 14px Georgia,serif;color:var(--mute);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#bar .btn{height:34px;padding:0 11px;font-size:14px}#lib{flex:1 1 260px;height:34px;border:1px solid var(--acc);border-radius:8px;padding:0 10px;background:var(--bg)}
+.form{max-width:760px;margin:24px auto;padding:0 16px}.form input[type=text],.form textarea{width:100%;border:1px solid var(--line);border-radius:10px;background:var(--paper);padding:10px 12px;margin:6px 0 12px}.form textarea{min-height:300px;font:16px/1.6 Georgia,serif}
+#toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:9px 15px;border-radius:10px;display:none;gap:12px;align-items:center;z-index:9}#toast.on{display:flex}#toast button{background:none;border:0;color:var(--acc);font-weight:700;cursor:pointer}
+@media(max-width:900px){.lec{grid-template-columns:minmax(0,1fr)}.panel{position:static;max-height:none}.top select{max-width:170px}}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+</style></head><body><script src="https://identity.netlify.com/v1/netlify-identity-widget.js"></script><div id="root"></div><div id="bar" role="toolbar" aria-label="Preguntar sobre la frase elegida"></div><div id="toast" role="status"></div>
+<script>
+const API_D='/.netlify/functions/lector-docs',API_A='/.netlify/functions/lector-ask',ID=window.netlifyIdentity,root=document.getElementById('root'),bar=document.getElementById('bar');
+const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const uid=()=>Math.random().toString(36).slice(2,8)+Date.now().toString(36).slice(-4);
+const MODOS=[['explicar','Explícamela'],['relevante','¿Es relevante?'],['depurar','Depurar conceptos'],['supone','¿Qué supone?'],['ejemplo','Ejemplo'],['contra','Otra postura']];
+const ETQ=Object.fromEntries(MODOS),ESTADOS=[['abierta','Abierta'],['resuelta','Resuelta'],['descartada','Descartada']];
+let DOCS=[],D=null,VISTA='frase',SEL=[],CERRADAS=new Set(),FILTRO='todas',saveT=null,guardando=false,otra=false,pend=null,libreAbierto=false,borrado=null,toastT=null,delArm=false;
+const nota=id=>D.notas.find(n=>n.id===id),hijos=id=>D.notas.filter(n=>n.padre===id);
+const raizDe=n=>{while(n.padre)n=nota(n.padre);return n};
+const clip=(s,n)=>{s=String(s||'').replace(/\s+/g,' ').trim();return s.length>n?s.slice(0,n-1)+'…':s};
+/* ---------- red ---------- */
+const token=()=>{const u=ID&&ID.currentUser();return u?u.jwt():Promise.reject(new Error('sin sesión'))};
+async function api(url,body){const t=await token(),o={headers:{'Content-Type':'application/json',Authorization:'Bearer '+t}};if(body){o.method='POST';o.body=JSON.stringify(body)}const r=await fetch(url,o);let j={};try{j=await r.json()}catch(e){}return[r.status,j]}
+function estado(t,mal){const e=document.getElementById('est');if(e){e.textContent=t;e.className=mal?'mal':''}}
+function guardar(){estado('Guardando…');clearTimeout(saveT);saveT=setTimeout(guardarYa,700)}
+async function guardarYa(){
+ if(!D)return;clearTimeout(saveT);if(guardando){otra=true;return}guardando=true;const d=D;
+ try{const notas=d.notas.map(({cargando,error,...x})=>x);const[st,j]=await api(API_D,{accion:'guardar',id:d.id,titulo:d.titulo,data:{texto:d.texto,notas},rev:d.rev});
+  if(st===200){d.rev=j.rev;estado('Guardado')}else if(st===409)estado('Otra pestaña guardó antes: recarga la página',true);else estado((j&&j.error)||'No se pudo guardar',true)}
+ catch(e){estado('Sin conexión: no se guardó',true)}
+ guardando=false;if(otra){otra=false;guardarYa()}}
+function toast(t,accion,fn){const el=document.getElementById('toast');el.innerHTML=esc(t)+(accion?` <button>${esc(accion)}</button>`:'');el.classList.add('on');if(accion)el.querySelector('button').onclick=()=>{fn();el.classList.remove('on')};clearTimeout(toastT);toastT=setTimeout(()=>el.classList.remove('on'),8000)}
+/* ---------- acceso ---------- */
+function gate(msg,salir){root.innerHTML=`<div class="form"><h1>Lector</h1><p class="hint">Esta página es privada. Inicia sesión con tu cuenta.</p>${msg?`<p class="err">${esc(msg)}</p>`:''}<button class="btn p" id="gbtn">${salir?'Cerrar sesión':'Iniciar sesión'}</button></div>`;document.getElementById('gbtn').onclick=()=>salir?ID.logout():ID.open('login')}
+async function inicio(){
+ root.innerHTML='<div class="form"><p class="hint">Cargando…</p></div>';
+ try{const[st,j]=await api(API_D);
+  if(st===200){DOCS=j.docs||[];const ult=localStorage.getItem('lector-ultimo');const id=DOCS.find(d=>d.id===ult)?ult:(DOCS[0]&&DOCS[0].id);if(id)abrir(id);else formNuevo()}
+  else if(st===403)gate(j.error||'Esa cuenta no tiene acceso.',true);else gate((j&&j.error)||'No se pudo entrar.')}
+ catch(e){gate('No se pudo conectar. Recarga la página.')}}
+async function abrir(id){
+ root.innerHTML='<div class="form"><p class="hint">Abriendo…</p></div>';
+ const[st,j]=await api(API_D+'?id='+encodeURIComponent(id));
+ if(st!==200){toast((j&&j.error)||'No se pudo abrir ese texto.');return formNuevo()}
+ D={id:j.id,titulo:j.titulo||'',texto:j.data.texto,notas:j.data.notas||[],rev:j.rev};SEL=[];VISTA='frase';pend=null;CERRADAS=new Set();
+ try{localStorage.setItem('lector-ultimo',id)}catch(e){}
+ armar()}
+/* ---------- pantallas ---------- */
+function cabecera(){return`<header class="top"><h1>Lector</h1><select id="sdoc" aria-label="Mis textos">${DOCS.map(d=>`<option value="${esc(d.id)}"${D&&d.id===D.id?' selected':''}>${esc(d.titulo||'(sin título)')}</option>`).join('')}${D?'':'<option selected>—</option>'}</select><button class="btn" id="bnuevo">Nuevo texto</button><span class="sp"></span><span id="est"></span>${D?'<button class="btn" id="bexp" title="Descargar el texto con tus dudas y conclusiones">Exportar</button><button class="btn" id="bdel">Borrar texto</button>':''}<button class="btn" id="bsalir">Salir</button></header>`}
+function ganchos(){
+ document.getElementById('sdoc').onchange=e=>{if(e.target.value)abrir(e.target.value)};
+ document.getElementById('bnuevo').onclick=formNuevo;document.getElementById('bsalir').onclick=()=>ID.logout();
+ const x=document.getElementById('bexp');if(x)x.onclick=exportar;
+ const b=document.getElementById('bdel');if(b)b.onclick=()=>{if(!delArm){delArm=true;b.textContent='¿Seguro? Otro clic';setTimeout(()=>{delArm=false;b.textContent='Borrar texto'},4000);return}borraDoc()}}
+function formNuevo(){
+ D=null;pend=null;muestraBar();
+ root.innerHTML=cabecera()+`<form class="form" id="fn"><h2>Nuevo texto</h2><label>Título<input type="text" id="nt" placeholder="Por ejemplo: Capítulo 2, Hobbes" maxlength="200"></label><label>Texto<textarea id="ntx" placeholder="Pega aquí el texto que vas a leer (o carga un archivo .txt o .md)."></textarea></label><div class="ctl"><input type="file" id="nf" accept=".txt,.md,text/plain,text/markdown"><span class="sp"></span><button class="btn p" type="submit">Empezar a leer</button></div><p class="hint">El texto no se puede editar después, para que tus subrayados no se muevan. Si te equivocas, crea otro.</p></form>`;
+ ganchos();
+ document.getElementById('nf').onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{document.getElementById('ntx').value=String(r.result||'');if(!document.getElementById('nt').value)document.getElementById('nt').value=f.name.replace(/\.[^.]+$/,'')};r.readAsText(f)};
+ document.getElementById('fn').onsubmit=async e=>{e.preventDefault();const texto=document.getElementById('ntx').value.replace(/\r\n?/g,'\n').trim();if(texto.length<20){toast('Pega un texto más largo.');return}if(texto.length>400000){toast('El texto es demasiado largo (máximo 400.000 caracteres).');return}
+  D={id:uid(),titulo:document.getElementById('nt').value.trim()||clip(texto,50),texto,notas:[],rev:0};DOCS.unshift({id:D.id,titulo:D.titulo});try{localStorage.setItem('lector-ultimo',D.id)}catch(e){}
+  SEL=[];VISTA='frase';armar();guardarYa()}}
+function armar(){
+ root.innerHTML=cabecera()+`<main class="lec"><section class="lado"><input id="tit" value="${esc(D.titulo)}" aria-label="Título" maxlength="200"><div id="txt" class="txt"></div></section><aside class="panel"><div class="ptabs" role="tablist"><button role="tab" data-v="frase">Esta frase</button><button role="tab" data-v="todas">Todas las dudas</button></div><div id="pbody"></div></aside></main>`;
+ ganchos();estado('Guardado');
+ document.getElementById('tit').oninput=e=>{D.titulo=e.target.value;const d=DOCS.find(x=>x.id===D.id);if(d){d.titulo=D.titulo;const o=document.querySelector('#sdoc option:checked');if(o)o.textContent=D.titulo||'(sin título)'}guardar()};
+ document.querySelector('.ptabs').onclick=e=>{const b=e.target.closest('button');if(b){VISTA=b.dataset.v;pintaPanel()}};
+ pintaTexto();pintaPanel()}
+/* ---------- subrayados ---------- */
+function marcar(cont,ini,fin,id,cls){
+ const tw=document.createTreeWalker(cont,NodeFilter.SHOW_TEXT),L=[];let pos=0,n;
+ while(n=tw.nextNode()){L.push([n,pos,pos+n.data.length]);pos+=n.data.length}
+ L.forEach(([n,s,e])=>{const a=Math.max(ini,s),b=Math.min(fin,e);if(a>=b)return;let mid=n;if(a>s)mid=n.splitText(a-s);if(b<e)mid.splitText(b-a);const m=document.createElement('mark');m.dataset.n=id;m.className=cls;mid.parentNode.insertBefore(m,mid);m.appendChild(mid)})}
+function pintaTexto(){const t=document.getElementById('txt');if(!t)return;t.textContent=D.texto;D.notas.filter(n=>!n.padre).sort((a,b)=>(b.fin-b.ini)-(a.fin-a.ini)).forEach(n=>marcar(t,n.ini,n.fin,n.id,'m-'+n.estado))}
+function md(s){
+ const inl=t=>t.replace(/\*\*(.+?)\*\*/g,'<strong>$1</strong>').replace(/(^|[^*])\*(?!\s)(.+?)\*(?!\*)/g,'$1<em>$2</em>');
+ let h='',lista=null,par=[];const cierraP=()=>{if(par.length){h+='<p>'+inl(par.join(' '))+'</p>';par=[]}},cierraL=()=>{if(lista){h+='</'+lista+'>';lista=null}};
+ esc(s).split('\n').forEach(l=>{const li=l.match(/^\s*([-*•]|\d+[.)])\s+(.*)$/),hd=l.match(/^#{1,6}\s+(.*)$/);
+  if(li){cierraP();const tp=/\d/.test(li[1])?'ol':'ul';if(lista!==tp){cierraL();h+='<'+tp+'>';lista=tp}h+='<li>'+inl(li[2])+'</li>'}
+  else if(hd){cierraP();cierraL();h+='<p><strong>'+inl(hd[1])+'</strong></p>'}
+  else if(!l.trim()){cierraP();cierraL()}else{cierraL();par.push(l.trim())}});
+ cierraP();cierraL();return h}
+/* ---------- panel ---------- */
+function tarjeta(n){
+ const hs=hijos(n.id),cab=n.modo==='libre'?'Pregunta':(ETQ[n.modo]||'Duda');
+ let cuerpo;
+ if(n.cargando)cuerpo='<p class="pen">Pensando…</p>';
+ else if(n.error)cuerpo=`<p class="err">${esc(n.error)}</p><button class="mini" data-a="otra" data-id="${n.id}">Reintentar</button>`;
+ else if(!n.resp)cuerpo=`<p class="pen">Sin respuesta todavía.</p><button class="mini" data-a="otra" data-id="${n.id}">Preguntar otra vez</button>`;
+ else cuerpo=`<div class="resp" data-r="${n.id}">${md(n.resp)}</div>`;
+ return`<details class="nota e-${n.estado}" data-n="${n.id}"${CERRADAS.has(n.id)?'':' open'}><summary><span class="md">${esc(cab)}</span><q>${esc(clip(n.frase,110))}</q></summary><div class="cuerpo">${n.modo==='libre'&&n.libre?`<p class="preg">Tu pregunta: ${esc(n.libre)}</p>`:''}${cuerpo}
+ <div class="ctl"><select data-a="est" data-id="${n.id}" aria-label="Estado">${ESTADOS.map(([k,l])=>`<option value="${k}"${n.estado===k?' selected':''}>${l}</option>`).join('')}</select><button class="mini" data-a="del" data-id="${n.id}">Borrar</button>${hs.length?`<span class="hint">${hs.length} ${hs.length>1?'dudas derivadas':'duda derivada'}</span>`:''}</div>
+ <textarea class="mio" data-mio="${n.id}" placeholder="Lo que entendí, con mis palabras…">${esc(n.mio||'')}</textarea>${hs.map(tarjeta).join('')}</div></details>`}
+function pintaPanel(){
+ const pb=document.getElementById('pbody');if(!pb)return;
+ document.querySelectorAll('.ptabs button').forEach(b=>{b.setAttribute('aria-selected',b.dataset.v===VISTA);if(b.dataset.v==='todas')b.textContent='Todas las dudas ('+D.notas.length+')'});
+ const act=document.activeElement,key=act&&act.dataset&&act.dataset.mio,ss=key?act.selectionStart:0,sc=pb.scrollTop;
+ if(VISTA==='frase'){
+  const R=SEL.map(nota).filter(Boolean);
+  pb.innerHTML=R.length?R.map(tarjeta).join(''):`<p class="hint">Selecciona una frase del texto y elige qué quieres preguntar. Después, si algo de la respuesta te genera otra duda, selecciónalo ahí mismo y pregunta de nuevo: las dudas se ramifican y quedan guardadas.</p><p class="hint">Para volver a una duda, toca la frase subrayada en el texto o busca en «Todas las dudas».</p>`}
+ else{
+  const L=D.notas.filter(n=>!n.padre&&(FILTRO==='todas'||n.estado===FILTRO)).sort((a,b)=>a.ini-b.ini||a.t-b.t);
+  pb.innerHTML=`<div class="ctl"><select id="filtro" aria-label="Filtrar">${[['todas','Todas'],...ESTADOS].map(([k,l])=>`<option value="${k}"${FILTRO===k?' selected':''}>${l}</option>`).join('')}</select></div>`+(L.length?L.map(n=>{const tot=cuenta(n);return`<button class="fila" data-go="${n.id}"><span class="pt ${n.estado}"></span> <span class="md">${esc(n.modo==='libre'?'Pregunta':ETQ[n.modo]||'Duda')}</span> <q>${esc(clip(n.frase,90))}</q><small>${tot>1?tot+' notas en esta rama · ':''}${esc(clip(n.mio||n.resp,110))}</small></button>`}).join(''):'<p class="hint">No hay dudas con ese filtro.</p>')}
+ pintaHijas(pb);pb.scrollTop=sc;
+ if(key){const t=pb.querySelector(`[data-mio="${key}"]`);if(t){t.focus();try{t.setSelectionRange(ss,ss)}catch(e){}}}}
+const cuenta=n=>1+hijos(n.id).reduce((a,h)=>a+cuenta(h),0);
+function pintaHijas(pb){D.notas.filter(n=>n.padre).sort((a,b)=>(b.fin-b.ini)-(a.fin-a.ini)).forEach(n=>{const c=pb.querySelector(`.resp[data-r="${n.padre}"]`);if(c)marcar(c,n.ini,n.fin,n.id,'m-'+n.estado)})}
+function irA(id){const n=nota(id);if(!n)return;const r=raizDe(n);SEL=[r.id];VISTA='frase';pintaPanel();
+ if(!n.padre){const m=document.querySelector(`#txt mark[data-n="${id}"]`);if(m){m.scrollIntoView({block:'center',behavior:'smooth'});m.classList.add('flash');setTimeout(()=>m.classList.remove('flash'),1600)}}
+ else{const d=document.querySelector(`#pbody details[data-n="${id}"]`);if(d){let p=d;while(p){if(p.tagName==='DETAILS')p.open=true;p=p.parentElement}d.scrollIntoView({block:'nearest',behavior:'smooth'})}}}
+/* ---------- selección y barra ---------- */
+function leeSeleccion(){
+ const s=getSelection();if(!s.rangeCount||s.isCollapsed)return null;const r=s.getRangeAt(0),raw=r.toString(),frase=raw.replace(/\s+/g,' ').trim();if(frase.length<2)return null;
+ const t=document.getElementById('txt');let cont=null,padre=null;
+ if(t&&t.contains(r.commonAncestorContainer))cont=t;
+ else{const el=r.commonAncestorContainer.nodeType===1?r.commonAncestorContainer:r.commonAncestorContainer.parentElement,rs=el&&el.closest('.resp');if(rs&&rs.contains(r.commonAncestorContainer)){cont=rs;padre=rs.dataset.r}}
+ if(!cont)return null;
+ const pre=document.createRange();pre.selectNodeContents(cont);pre.setEnd(r.startContainer,r.startOffset);const lead=raw.length-raw.trimStart().length,ini=pre.toString().length+lead;
+ return{padre,ini,fin:ini+raw.trim().length,frase:frase.slice(0,1600)}}
+function muestraBar(){
+ if(!pend){bar.classList.remove('on');bar.innerHTML='';libreAbierto=false;return}
+ bar.classList.add('on');
+ bar.innerHTML=`<div class="q">${pend.padre?'De la respuesta: ':''}«${esc(clip(pend.frase,160))}»</div>`+MODOS.map(([k,l])=>`<button class="btn" data-m="${k}">${l}</button>`).join('')+(libreAbierto?`<input id="lib" placeholder="Tu pregunta sobre esta frase…" maxlength="1500"><button class="btn p" data-m="enviar">Preguntar</button>`:'<button class="btn" data-m="libre">Preguntar…</button>')+'<button class="btn" data-m="x" aria-label="Cerrar">✕</button>';
+ if(libreAbierto){const i=document.getElementById('lib');i.focus();i.onkeydown=e=>{if(e.key==='Enter'&&i.value.trim())crea('libre',i.value.trim())}}}
+let selT=null;document.addEventListener('selectionchange',()=>{clearTimeout(selT);selT=setTimeout(()=>{if(!D)return;if(libreAbierto&&document.activeElement&&document.activeElement.id==='lib')return;const p=leeSeleccion();if(p||!libreAbierto){pend=p;libreAbierto=false;muestraBar()}},140)});
+bar.addEventListener('mousedown',e=>{if(e.target.id!=='lib')e.preventDefault()});
+bar.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const m=b.dataset.m;
+ if(m==='x'){pend=null;getSelection().removeAllRanges();muestraBar()}
+ else if(m==='libre'){libreAbierto=true;muestraBar()}
+ else if(m==='enviar'){const v=document.getElementById('lib').value.trim();if(v)crea('libre',v)}
+ else crea(m,'')});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&pend){pend=null;getSelection().removeAllRanges();muestraBar()}});
+/* ---------- crear y preguntar ---------- */
+async function crea(modo,libre){
+ const p=pend;if(!p||!D)return;
+ const n={id:uid(),padre:p.padre||null,ini:p.ini,fin:p.fin,frase:p.frase,modo,libre,resp:'',estado:'abierta',mio:'',t:Date.now()};
+ D.notas.push(n);getSelection().removeAllRanges();pend=null;muestraBar();
+ const r=raizDe(n);if(!SEL.includes(r.id))SEL=[r.id];VISTA='frase';
+ if(!n.padre)pintaTexto();
+ pintaPanel();irA(n.id);guardar();await pregunta(n)}
+async function pregunta(n){
+ n.cargando=true;n.error='';pintaPanel();
+ const cad=[];let a=n.padre?nota(n.padre):null;while(a){cad.unshift({frase:a.frase,modo:a.modo,libre:a.libre,resp:a.resp});a=a.padre?nota(a.padre):null}
+ const raiz=raizDe(n);
+ try{const[st,j]=await api(API_A,{titulo:D.titulo,texto:D.texto,centro:raiz.ini,frase:n.frase,origen:n.padre?'respuesta':'texto',modo:n.modo,libre:n.libre,cadena:cad});
+  if(st===200&&j.text)n.resp=j.text;else n.error=(j&&j.error)||'No se pudo obtener la respuesta.'}
+ catch(e){n.error='Sin conexión. Intenta de nuevo.'}
+ n.cargando=false;if(D&&nota(n.id)){pintaPanel();guardar()}}
+/* ---------- eventos del panel y del texto ---------- */
+document.addEventListener('click',e=>{
+ if(!D)return;
+ const mk=e.target.closest('mark');
+ if(mk&&getSelection().isCollapsed){
+  if(mk.closest('#txt')){const ids=[];let m=mk;while(m){ids.push(m.dataset.n);m=m.parentElement&&m.parentElement.closest('mark')}SEL=ids;VISTA='frase';pintaPanel()}
+  else if(mk.closest('.resp'))irA(mk.dataset.n);return}
+ const b=e.target.closest('[data-a]'),g=e.target.closest('[data-go]');
+ if(g){irA(g.dataset.go);return}
+ if(!b||!document.getElementById('pbody').contains(b))return;
+ const n=nota(b.dataset.id);if(!n)return;
+ if(b.dataset.a==='otra'){pregunta(n)}
+ else if(b.dataset.a==='del'){const quita=new Set([n.id]);let cambio=true;while(cambio){cambio=false;D.notas.forEach(x=>{if(x.padre&&quita.has(x.padre)&&!quita.has(x.id)){quita.add(x.id);cambio=true}})}
+  borrado=D.notas.filter(x=>quita.has(x.id));D.notas=D.notas.filter(x=>!quita.has(x.id));SEL=SEL.filter(i=>!quita.has(i));pintaTexto();pintaPanel();guardar();
+  toast(borrado.length>1?'Se borraron '+borrado.length+' notas.':'Nota borrada.','Deshacer',()=>{D.notas.push(...borrado);borrado=null;pintaTexto();pintaPanel();guardar()})}});
+document.addEventListener('change',e=>{
+ if(!D)return;const t=e.target;
+ if(t.id==='filtro'){FILTRO=t.value;pintaPanel()}
+ else if(t.dataset&&t.dataset.a==='est'){const n=nota(t.dataset.id);if(n){n.estado=t.value;pintaTexto();pintaPanel();guardar()}}});
+document.addEventListener('input',e=>{if(!D)return;const k=e.target.dataset&&e.target.dataset.mio;if(k){const n=nota(k);if(n){n.mio=e.target.value;guardar()}}});
+document.addEventListener('toggle',e=>{const d=e.target;if(d.tagName==='DETAILS'&&d.dataset.n){if(d.open)CERRADAS.delete(d.dataset.n);else CERRADAS.add(d.dataset.n)}},true);
+/* ---------- borrar texto y exportar ---------- */
+async function borraDoc(){const id=D.id;const[st,j]=await api(API_D,{accion:'borrar',id});if(st!==200){toast((j&&j.error)||'No se pudo borrar.');return}
+ DOCS=DOCS.filter(d=>d.id!==id);D=null;try{localStorage.removeItem('lector-ultimo')}catch(e){}if(DOCS.length)abrir(DOCS[0].id);else formNuevo()}
+function exportar(){
+ const ramas=(id,pr)=>hijos(id).map(h=>{const sp='  '.repeat(pr);return`${sp}- **${h.modo==='libre'?'Pregunta':ETQ[h.modo]}** sobre «${h.frase}» (${h.estado})\n${h.libre?sp+'  Pregunta: '+h.libre+'\n':''}${(h.resp||'').split('\n').map(l=>sp+'  > '+l).join('\n')}\n${h.mio?sp+'  **Lo que entendí:** '+h.mio+'\n':''}${ramas(h.id,pr+1)}`}).join('');
+ let s=`# ${D.titulo}\n\n## Mis dudas y conclusiones\n\n`;
+ D.notas.filter(n=>!n.padre).sort((a,b)=>a.ini-b.ini).forEach(n=>{s+=`### «${n.frase}»\n**${n.modo==='libre'?'Pregunta':ETQ[n.modo]}** (${n.estado})\n${n.libre?'Pregunta: '+n.libre+'\n':''}\n${(n.resp||'').split('\n').map(l=>'> '+l).join('\n')}\n\n${n.mio?'**Lo que entendí:** '+n.mio+'\n\n':''}${ramas(n.id,0)}\n`});
+ s+=`\n---\n\n## Texto original\n\n${D.texto}\n`;
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([s],{type:'text/markdown'}));a.download=(D.titulo||'lector').replace(/[^\w\- áéíóúñÁÉÍÓÚÑ]+/g,'').trim().slice(0,60)+'.md';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)}
+/* ---------- arranque ---------- */
+if(!ID)gate('No se pudo cargar el inicio de sesión. Recarga la página.');
+else{root.innerHTML='<div class="form"><p class="hint">Cargando…</p></div>';ID.on('login',()=>{ID.close();inicio()});ID.on('logout',()=>location.reload());ID.on('init',u=>{if(u)inicio();else gate()});ID.init()}
+</script></body></html>
